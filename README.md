@@ -1,44 +1,34 @@
 # SafeScreenAI
 
-Repo huấn luyện mô hình cho môn Machine Learning. Pipeline đầu tiên huấn luyện một CNN nhỏ trên byte UTF-8 để phân loại bình luận độc hại trong ViCTSD. Nhóm có thể chạy trên CPU, một GPU hoặc hai T4 từ cùng mã nguồn.
+Repo huấn luyện mô hình cho SafeScreenAI, lớp lọc nội dung theo độ tuổi trên điện thoại. Ý tưởng và kiến trúc: [`docs/overview/idea.md`](docs/overview/idea.md). Cấu trúc thư mục và quy ước: [`AGENTS.md`](AGENTS.md). Cách viết tài liệu, plan, ADR: [`docs/README.md`](docs/README.md).
 
-## Bố cục
+Huấn luyện chạy trên Kaggle Notebook với **GPU T4 ×2**.
 
-```text
-configs/victsd.json          Cấu hình thí nghiệm được lưu trong Git
-scripts/train_victsd.py     Đọc CSV, huấn luyện, đánh giá và lưu kết quả
-notebooks/kaggle_train.ipynb Notebook mẫu để clone và gọi script
-docs/idea.md                Đề cương SafeScreenAI
-data/                       Dữ liệu cục bộ, Git bỏ qua
-runs/                       Kết quả cục bộ, Git bỏ qua
-pyproject.toml, uv.lock     Môi trường công cụ tải dữ liệu
-```
+## Cài đặt
 
-## Chạy trên Kaggle
-
-1. Commit và push các thay đổi lên GitHub của nhóm. Mỗi thành viên dùng nhánh riêng và mở PR vào `main`. Khi chốt thí nghiệm để báo cáo, tạo tag trên commit tương ứng và push tag lên GitHub.
-2. Tạo Kaggle Notebook từ [`notebooks/kaggle_train.ipynb`](notebooks/kaggle_train.ipynb) bằng cách import file hoặc chép các cell vào notebook mới. Bật **Internet** để clone, chọn **GPU T4 ×2** ở **Accelerator**. Notebook dùng Python và PyTorch của image Kaggle. [Kaggle Notebooks](https://www.kaggle.com/docs/notebooks) · [Kaggle Docker images](https://github.com/Kaggle/docker-python)
-3. **Add Input** bộ dữ liệu ViCTSD. Điền `DATA_DIR` bằng thư mục chứa `ViCTSD_train.csv` và `ViCTSD_valid.csv` dưới `/kaggle/input`. Để đánh giá test, cần thêm `ViCTSD_test.csv` trong cùng thư mục. Notebook hiển thị các đường dẫn tìm thấy nếu `DATA_DIR` chưa đúng. ViCTSD dành cho nghiên cứu. Nếu nhóm tự tạo Kaggle Dataset cho bài học, kiểm tra điều kiện chia sẻ của nguồn và cấp quyền riêng cho thành viên cần truy cập. [ViCTSD](https://huggingface.co/datasets/tarudesu/ViCTSD) · [Kaggle Datasets](https://www.kaggle.com/docs/datasets)
-4. Điền `REPO_URL`, `GIT_REF` và chạy các cell. `GIT_REF` nhận tên nhánh hoặc tag. Với repo riêng tư, tạo một token GitHub có quyền đọc repo, thêm token vào **Kaggle Secrets**, cấp quyền cho notebook và điền tên secret ở `GITHUB_SECRET`. Với fine-grained token, chọn đúng repo và quyền **Contents: Read-only**. Điền URL GitHub bình thường trong `REPO_URL`. [GitHub token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) · [Kaggle Secrets](https://www.kaggle.com/product-feedback/114053)
-5. Giữ `SMOKE = True` ở lần đầu để thử một epoch với 128 dòng mỗi split được dùng. Sau đó đổi `SMOKE = False` để chạy toàn bộ dữ liệu và dùng **Save & Run All** để Kaggle chạy lại từ phiên sạch và lưu output. Đặt `EVALUATE_TEST = True` sau khi đã chốt cấu hình. [Kaggle notebook versions](https://www.kaggle.com/docs/notebooks)
-
-`NUM_GPUS = 0` chạy CPU, `1` chạy một GPU, `2` chạy DDP với một tiến trình mỗi GPU. CUDA dùng FP16. `batch_size` là số mẫu mỗi tiến trình, nên với hai GPU, batch toàn cục là `2 × batch_size`. Khi so sánh tốc độ, giữ batch toàn cục cố định. CNN mẫu nhỏ nên ưu tiên smoke test để kiểm tra đường chạy DDP trước khi dành quota cho mô hình lớn hơn. [PyTorch torchrun](https://docs.pytorch.org/docs/stable/elastic/run.html) · [PyTorch AMP](https://docs.pytorch.org/docs/stable/amp.html)
-
-## Chạy trên máy cá nhân
-
-Từ thư mục repo, đồng bộ công cụ tải dữ liệu rồi cài PyTorch CPU vào môi trường cục bộ. Trên máy Linux có GPU, chọn wheel CUDA phù hợp với driver theo hướng dẫn PyTorch. Khi dùng môi trường cục bộ, gọi trực tiếp Python trong `.venv` sau khi cài PyTorch. [uv sync](https://docs.astral.sh/uv/concepts/projects/sync/) · [Cài PyTorch](https://pytorch.org/get-started/locally/)
+Cần [uv](https://docs.astral.sh/uv/). Chọn bản PyTorch theo máy:
 
 ```bash
-uv sync --locked
-uv run --locked hf download tarudesu/ViCTSD --repo-type dataset \
-  --include 'ViCTSD_*.csv' --local-dir data/ViCTSD
-uv pip install --python .venv/bin/python --index-url https://download.pytorch.org/whl/cpu 'torch>=2.4'
-.venv/bin/python scripts/train_victsd.py --device cpu --smoke \
-  --data-dir data/ViCTSD --output-dir runs/victsd-smoke
+uv sync --locked --extra cpu     # không có GPU NVIDIA
+uv sync --locked --extra cu126   # GPU NVIDIA, driver CUDA 12 (≥ 525)
 ```
 
-Nếu đã có ba file CSV trong `data/ViCTSD`, bỏ qua lệnh tải. Dùng thư mục output mới mỗi lần chạy. Trên máy hai GPU có thể gọi cùng script bằng `.venv/bin/python -m torch.distributed.run --standalone --nproc-per-node=2` và đổi sang `--device cuda`.
+Luôn truyền `--extra` khi chạy `uv sync`. Nếu thiếu, uv gỡ PyTorch khỏi `.venv`.
 
-## Chia sẻ kết quả trong nhóm
+## Dữ liệu
 
-Kaggle ghi mỗi lần chạy vào `/kaggle/working/runs/victsd-…`. `run.json` chứa Git commit, cấu hình, phiên bản PyTorch/CUDA, số GPU và SHA-256 của file dữ liệu. `metrics.json` lưu macro-F1, precision/recall/F1 của lớp toxic và ma trận nhầm lẫn. `best.pt` là trọng số của epoch có validation macro-F1 cao nhất. Trong báo cáo, ghi tag Git và liên kết phiên bản Kaggle đã lưu để thành viên khác tìm lại cấu hình và checkpoint.
+Dữ liệu không commit vào Git. Ở máy cá nhân, đặt mỗi bộ trong `data/<Dataset>/` và giữ nguyên cấu trúc gốc. Trên Kaggle, gắn qua **Add Input**. Các nguồn dự kiến dùng được liệt kê trong `docs/overview/idea.md`. Phần lớn chỉ dành cho nghiên cứu, nên kiểm tra điều kiện chia sẻ trước khi tạo Kaggle Dataset riêng.
+
+## Huấn luyện trên Kaggle
+
+1. Push code lên GitHub.
+2. Import [`notebooks/kaggle_train.ipynb`](notebooks/kaggle_train.ipynb) vào Kaggle. Bật **Internet**, chọn **GPU T4 ×2**, gắn dữ liệu qua **Add Input**.
+3. Điền `GIT_REF` (nhánh hoặc tag), `SCRIPT` và `DATA_DIR`. `REPO_URL` đã trỏ sẵn tới repo của nhóm. Repo riêng tư: lưu GitHub token (quyền **Contents: Read-only**) vào **Add-ons → Secrets** rồi điền tên secret vào `GITHUB_SECRET`.
+4. Chạy với `SMOKE = True` trước. Khi ổn, đặt `SMOKE = False` và dùng **Save & Run All**.
+
+`NUM_GPUS`: `0` chạy CPU, `1` chạy một GPU, `2` chạy DDP qua `torchrun`. Kết quả ghi vào `/kaggle/working/runs/<task>-<timestamp>/`.
+
+## Quy trình nhóm
+
+- Mỗi người làm trên nhánh riêng, mở PR vào `main`.
+- Kết quả đưa vào báo cáo: ghi tag Git và link phiên bản Kaggle Notebook đã lưu.
