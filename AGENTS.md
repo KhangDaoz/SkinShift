@@ -21,12 +21,12 @@ src/safescreenai/      Code dùng chung, import được từ mọi script
   data/                Đọc và tiền xử lý dữ liệu, mỗi dataset một module
   features/            Tạo và chọn đặc trưng
   models/              Code định nghĩa mô hình, mỗi họ mô hình một module
-  evaluation/          Metric, ma trận nhầm lẫn, ROC, phân tích lỗi
+  evaluation/          Đánh giá mô hình
   runtime.py           Device, DDP (torchrun), metadata lần chạy
 scripts/               Entry point: prepare_<dataset>.py, train_<task>.py, evaluate_<task>.py
-configs/               Siêu tham số: <task>.json, mỗi mô hình một file
+configs/               Siêu tham số: <task>.json
 notebooks/             kaggle_train.ipynb (runner Kaggle), eda_<dataset>.ipynb
-app/                   Triển khai: api.py (FastAPI), streamlit_app.py, README.md
+app/                   Triển khai: API, demo, hướng dẫn
 reports/figures/       Biểu đồ EDA và đánh giá, có commit
 tests/                 Unit test cho src/ (tạo khi có code cần test)
 docs/                  Tài liệu dự án, quy ước trong docs/README.md
@@ -58,26 +58,26 @@ Quy tắc:
 | Bước | Code | Output |
 | --- | --- | --- |
 | 1. Thu thập & hiểu dữ liệu | — | `docs/datasets/<dataset>.md`: nguồn, kích thước, ý nghĩa trường và nhãn |
-| 2. EDA | `notebooks/eda_<dataset>.ipynb` | `reports/figures/`, tối thiểu 4 biểu đồ |
+| 2. EDA | `notebooks/eda_<dataset>.ipynb` | `reports/figures/` |
 | 3. Tiền xử lý | `src/safescreenai/data/`, `scripts/prepare_<dataset>.py` | Dữ liệu đã xử lý ở thư mục mới |
 | 4. Feature engineering | `src/safescreenai/features/` | Lý do chọn đặc trưng ghi trong ADR |
 | 5. Huấn luyện & tinh chỉnh | `scripts/train_<task>.py`, `configs/` | `runs/<task>-<time>/` |
 | 6. Đánh giá | `src/safescreenai/evaluation/`, `scripts/evaluate_<task>.py` | `metrics.json`, `reports/figures/` |
 | 7. Đóng gói model | Bước export trong script | `artifacts/<task>/<version>/` |
-| 8. Triển khai | `app/`, `Dockerfile` | API `/predict`, demo Streamlit, `app/README.md` |
+| 8. Triển khai | `app/`, `Dockerfile` | API, demo, hướng dẫn triển khai |
 
-- **Chống rò rỉ dữ liệu:** scaler, encoder, bộ chọn đặc trưng chỉ fit trên tập train, rồi áp dụng cho validation và test.
-- **Huấn luyện:** so sánh tối thiểu 2 mô hình, mỗi mô hình một config. Tìm siêu tham số bằng GridSearch, RandomSearch hoặc Optuna; khai báo không gian tìm kiếm trong config.
-- **Đánh giá:** báo cáo nhiều chỉ số, có ma trận nhầm lẫn và ROC nếu là bài toán phân lớp. Phân tích vài ca sai điển hình.
-- **Artifact:** mỗi version một thư mục, gồm file model (`.pt` hoặc `.joblib`) và `model.json` ghi version model, Git commit, hash dữ liệu, metric.
-- **Triển khai:** `app/` chỉ load model từ `artifacts/`, không import code huấn luyện. `/predict` trả JSON. Sơ đồ kiến trúc đặt trong `docs/overview/`.
+- **Chống rò rỉ dữ liệu:** bước nào học từ dữ liệu thì chỉ fit trên tập train, rồi áp dụng cho validation và test.
+- **Huấn luyện:** mỗi mô hình và cấu hình được so sánh có config riêng trong `configs/`.
+- **Đánh giá:** dùng các chỉ số phù hợp bài toán, kèm phân tích lỗi.
+- **Artifact:** mỗi version một thư mục, kèm metadata đủ để truy lại code, dữ liệu và kết quả đánh giá.
+- **Triển khai:** `app/` chỉ load model từ `artifacts/`, không import code huấn luyện. Sơ đồ kiến trúc đặt trong `docs/overview/`.
 
 ## Quy ước script huấn luyện
 
 Notebook Kaggle gọi mọi script theo cùng một cách, nên mỗi `scripts/train_<task>.py` phải:
 
 - Nhận `--data-dir`, `--output-dir`, `--config`, `--device {cpu,cuda}`, `--smoke` (chạy thử rất nhỏ), `--evaluate-test`.
-- Mô hình PyTorch: chạy được trên CPU, một GPU và `torchrun --nproc-per-node=2`. Dùng `resolve_runtime` và `process_group` trong `runtime.py`. Mô hình sklearn không cần DDP, lưu bằng `joblib`.
+- Mô hình PyTorch: chạy được trên CPU, một GPU và `torchrun --nproc-per-node=2`. Dùng `resolve_runtime` và `process_group` trong `runtime.py`. Mô hình không dùng PyTorch không cần DDP.
 - Ghi vào `--output-dir` mới: `run.json` (commit, config, môi trường, hash dữ liệu), `metrics.json` và checkpoint tốt nhất. Dưới DDP, chỉ tiến trình chính ghi file.
 - Chọn mô hình theo validation. Chỉ dùng test khi có `--evaluate-test`.
 
