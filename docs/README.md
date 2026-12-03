@@ -7,6 +7,7 @@ Thư mục này chứa tài liệu dự án. Hướng dẫn cài đặt và ch�
 | Đường dẫn | Nội dung |
 | --- | --- |
 | [`overview/`](overview/) | Tài liệu chung về dự án. Hiện có [`idea.md`](overview/idea.md): đề cương, giải pháp, kiến trúc, dữ liệu tham khảo |
+| [`datasets/`](datasets/) | Mô tả từng dataset: nguồn, license, kích thước, ý nghĩa trường và nhãn, nhận xét EDA |
 | [`plans/`](plans/) | Kế hoạch công việc: mục tiêu, phạm vi, các bước, tiêu chí hoàn thành |
 | [`decisions/`](decisions/) | Quyết định kỹ thuật (ADR): bối cảnh, các lựa chọn, quyết định, hệ quả |
 
@@ -31,6 +32,11 @@ Một plan thường kết thúc bằng một hoặc nhiều ADR.
 - Copy [`decisions/TEMPLATE.md`](decisions/TEMPLATE.md) làm điểm bắt đầu.
 - ADR mở ở trạng thái **Đề xuất** trong PR. Khi PR được duyệt, chuyển sang **Chấp nhận**.
 - Không sửa nội dung ADR đã chấp nhận. Muốn đổi quyết định thì viết ADR mới, đổi trạng thái ADR cũ thành **Bị thay thế bởi NNNN**.
+
+### Dataset (`datasets/`)
+
+- Tên file: `<dataset>.md` theo tên thư mục trong `data/`, viết thường, ví dụ `victsd.md`.
+- Viết ở bước 1 của pipeline, bổ sung nhận xét sau khi làm EDA.
 
 ### Tài liệu chung (`overview/`)
 

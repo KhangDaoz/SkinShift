@@ -1,5 +1,6 @@
 /data/
 /runs/
+/artifacts/
 /.venv/
 __pycache__/
 .ruff_cache/
