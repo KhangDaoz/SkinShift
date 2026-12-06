@@ -1,7 +1,7 @@
 [project]
-name = "safescreenai"
+name = "skinshift"
 version = "0.1.0"
-description = "Training code for SafeScreenAI child-safety content models."
+description = "Training code for SkinShift skin lesion classification under dermoscopy-to-smartphone domain shift."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []

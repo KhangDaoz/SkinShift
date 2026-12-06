@@ -1,6 +1,6 @@
-# SafeScreenAI
+# SkinShift
 
-Repo huấn luyện mô hình cho SafeScreenAI, lớp lọc nội dung theo độ tuổi trên điện thoại. Ý tưởng và kiến trúc: [`docs/overview/idea.md`](docs/overview/idea.md). Cấu trúc thư mục và quy ước: [`AGENTS.md`](AGENTS.md). Cách viết tài liệu, plan, ADR: [`docs/README.md`](docs/README.md). Các bước từ dữ liệu tới triển khai: mục **Pipeline 8 bước** trong [`AGENTS.md`](AGENTS.md#pipeline-8-bước).
+Repo huấn luyện mô hình cho SkinShift, đề tài phân loại tổn thương da khi đổi từ ảnh soi da (HAM10000) sang ảnh điện thoại (PAD-UFES-20). Ý tưởng và kiến trúc: [`docs/overview/idea.md`](docs/overview/idea.md). Cấu trúc thư mục và quy ước: [`AGENTS.md`](AGENTS.md). Cách viết tài liệu, plan, ADR: [`docs/README.md`](docs/README.md). Các bước từ dữ liệu tới triển khai: mục **Pipeline 8 bước** trong [`AGENTS.md`](AGENTS.md#pipeline-8-bước).
 
 Huấn luyện chạy trên Kaggle Notebook với **GPU T4 ×2**.
 
