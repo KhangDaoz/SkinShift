@@ -23,7 +23,7 @@ src/skinshift/         Code dùng chung, import được từ mọi script
   models/              Code định nghĩa mô hình, mỗi họ mô hình một module
   evaluation/          Đánh giá mô hình
   runtime.py           Device, DDP (torchrun), metadata lần chạy
-scripts/               Entry point: prepare_<dataset>.py, train_<task>.py, evaluate_<task>.py
+scripts/               Entry point: <việc>_<task>.py (prepare_, extract_, train_, evaluate_, ...)
 configs/               Siêu tham số: <task>.json
 notebooks/             kaggle_train.ipynb (runner Kaggle), eda_<dataset>.ipynb
 app/                   Triển khai: API, demo, hướng dẫn
@@ -61,7 +61,7 @@ Quy tắc:
 | 2. EDA | `notebooks/eda_<dataset>.ipynb` | `reports/figures/` |
 | 3. Tiền xử lý | `src/skinshift/data/`, `scripts/prepare_<dataset>.py` | Dữ liệu đã xử lý ở thư mục mới |
 | 4. Feature engineering | `src/skinshift/features/` | Lý do chọn đặc trưng ghi trong ADR |
-| 5. Huấn luyện & tinh chỉnh | `scripts/train_<task>.py`, `configs/` | `runs/<task>-<time>/` |
+| 5. Huấn luyện & tinh chỉnh | `scripts/train_<task>.py`, `configs/` | `runs/<script>-<time>/` |
 | 6. Đánh giá | `src/skinshift/evaluation/`, `scripts/evaluate_<task>.py` | `metrics.json`, `reports/figures/` |
 | 7. Đóng gói model | Bước export trong script | `artifacts/<task>/<version>/` |
 | 8. Triển khai | `app/`, `Dockerfile` | API, demo, hướng dẫn triển khai |
@@ -72,14 +72,24 @@ Quy tắc:
 - **Artifact:** mỗi version một thư mục, kèm metadata đủ để truy lại code, dữ liệu và kết quả đánh giá.
 - **Triển khai:** `app/` chỉ load model từ `artifacts/`, không import code huấn luyện. Sơ đồ kiến trúc đặt trong `docs/overview/`.
 
-## Quy ước script huấn luyện
+## Quy ước script
 
-Notebook Kaggle gọi mọi script theo cùng một cách, nên mỗi `scripts/train_<task>.py` phải:
+Notebook Kaggle gọi mọi script trong `scripts/` theo cùng một cách. Tên script: `<việc>_<task>.py`, ví dụ `prepare_`, `extract_`, `train_`, `evaluate_`.
 
-- Nhận `--data-dir`, `--output-dir`, `--config`, `--device {cpu,cuda}`, `--smoke` (chạy thử rất nhỏ), `--evaluate-test`.
-- Mô hình PyTorch: chạy được trên CPU, một GPU và `torchrun --nproc-per-node=2`. Dùng `resolve_runtime` và `process_group` trong `runtime.py`. Mô hình không dùng PyTorch không cần DDP.
-- Ghi vào `--output-dir` mới: `run.json` (commit, config, môi trường, hash dữ liệu), `metrics.json` và checkpoint tốt nhất. Dưới DDP, chỉ tiến trình chính ghi file.
-- Chọn mô hình theo validation. Chỉ dùng test khi có `--evaluate-test`.
+Mọi script:
+
+- Nhận `--data-dir`, `--output-dir`, `--config`, `--device {cpu,cuda}`, `--smoke` (chạy thử rất nhỏ). Script không dùng PyTorch vẫn nhận `--device` và bỏ qua.
+- Ghi vào `--output-dir` mới: `run.json` (commit, config, môi trường, hash dữ liệu) và kết quả của script.
+
+Script dùng PyTorch:
+
+- Chạy được trên CPU, một GPU và `torchrun --nproc-per-node=2`. Dùng `resolve_runtime` và `process_group` trong `runtime.py`.
+- Dưới DDP, chỉ tiến trình chính ghi file.
+
+Script chọn hoặc đánh giá mô hình:
+
+- Nhận thêm `--evaluate-test`. Ghi `metrics.json` và mô hình tốt nhất (checkpoint hoặc file model).
+- Chọn mô hình theo validation hoặc cross-validation trên tập train. Chỉ dùng test khi có `--evaluate-test`.
 
 ## Kaggle
 
@@ -97,7 +107,7 @@ Notebook Kaggle gọi mọi script theo cùng một cách, nên mỗi `scripts/t
 
 1. `uv run ruff format .` và `uv run ruff check .` không còn lỗi.
 2. Nếu có test trong `tests/`: `uv run pytest` pass.
-3. Sửa script huấn luyện: chạy `--smoke --device cpu` tới hết.
+3. Sửa script trong `scripts/`: chạy `--smoke --device cpu` tới hết.
 4. Code GPU hoặc DDP không kiểm được trên máy không có GPU. Ghi rõ là cần chạy smoke test trên Kaggle với `NUM_GPUS = 2`.
 
 ## Git

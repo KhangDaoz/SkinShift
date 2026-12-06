@@ -26,7 +26,7 @@ Dữ liệu không commit vào Git. Ở máy cá nhân, đặt mỗi bộ trong 
 3. Điền `GIT_REF` (nhánh hoặc tag), `SCRIPT` và `DATA_DIR`. `REPO_URL` đã trỏ sẵn tới repo của nhóm. Repo riêng tư: lưu GitHub token (quyền **Contents: Read-only**) vào **Add-ons → Secrets** rồi điền tên secret vào `GITHUB_SECRET`.
 4. Chạy với `SMOKE = True` trước. Khi ổn, đặt `SMOKE = False` và dùng **Save & Run All**.
 
-`NUM_GPUS`: `0` chạy CPU, `1` chạy một GPU, `2` chạy DDP qua `torchrun`. Kết quả ghi vào `/kaggle/working/runs/<task>-<timestamp>/`.
+`NUM_GPUS`: `0` chạy CPU, `1` chạy một GPU, `2` chạy DDP qua `torchrun`. Kết quả ghi vào `/kaggle/working/runs/<script>-<timestamp>/`, với `<script>` là tên file script bỏ đuôi `.py`.
 
 ## Quy trình nhóm
 
