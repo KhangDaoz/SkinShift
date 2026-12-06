@@ -4,7 +4,7 @@ Quy định chung cho repo, áp dụng cho cả thành viên nhóm và AI coding
 
 ## Dự án
 
-Repo huấn luyện mô hình cho SkinShift (xem `docs/overview/idea.md`). Dự án đang ở giai đoạn ý tưởng: chưa chốt task, dataset hay mô hình. Huấn luyện chạy trên Kaggle Notebook (GPU T4 ×2). Máy cá nhân dùng để viết code và chạy thử nhỏ.
+Repo huấn luyện mô hình cho SkinShift (xem `docs/overview/idea.md`). Đề tài: phân loại tổn thương da khi đổi từ ảnh soi da (HAM10000) sang ảnh điện thoại (PAD-UFES-20). Huấn luyện chạy trên Kaggle Notebook (GPU T4 ×2). Máy cá nhân dùng để viết code và chạy thử nhỏ.
 
 ## Lệnh
 
