@@ -2,14 +2,14 @@ version = 1
 revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
-    "extra != 'extra-12-safescreenai-cpu' and extra == 'extra-12-safescreenai-cu126'",
-    "sys_platform != 'darwin' and extra == 'extra-12-safescreenai-cpu' and extra != 'extra-12-safescreenai-cu126'",
-    "sys_platform == 'darwin' and extra == 'extra-12-safescreenai-cpu' and extra != 'extra-12-safescreenai-cu126'",
-    "extra != 'extra-12-safescreenai-cpu' and extra != 'extra-12-safescreenai-cu126'",
+    "extra != 'extra-9-skinshift-cpu' and extra == 'extra-9-skinshift-cu126'",
+    "sys_platform != 'darwin' and extra == 'extra-9-skinshift-cpu' and extra != 'extra-9-skinshift-cu126'",
+    "sys_platform == 'darwin' and extra == 'extra-9-skinshift-cpu' and extra != 'extra-9-skinshift-cu126'",
+    "extra != 'extra-9-skinshift-cpu' and extra != 'extra-9-skinshift-cu126'",
 ]
 conflicts = [[
-    { package = "safescreenai", extra = "cpu" },
-    { package = "safescreenai", extra = "cu126" },
+    { package = "skinshift", extra = "cpu" },
+    { package = "skinshift", extra = "cu126" },
 ]]
 
 [[package]]
@@ -1160,14 +1160,23 @@ wheels = [
 ]
 
 [[package]]
-name = "safescreenai"
+name = "setuptools"
+version = "84.2.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/70/b3/c19426f783614d625699a4b247faf628ea9ab1db228674491767b417f9e1/setuptools-84.2.1.tar.gz", hash = "sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc", size = 1230289, upload-time = "2026-10-20T19:01:37.742Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl", hash = "sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2", size = 876263, upload-time = "2026-10-20T19:01:35.678Z" },
+]
+
+[[package]]
+name = "skinshift"
 version = "0.1.0"
 source = { editable = "." }
 
 [package.optional-dependencies]
 cpu = [
-    { name = "torch", version = "2.15.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-12-safescreenai-cpu') or (extra == 'extra-12-safescreenai-cpu' and extra == 'extra-12-safescreenai-cu126')" },
-    { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-12-safescreenai-cpu') or (extra == 'extra-12-safescreenai-cpu' and extra == 'extra-12-safescreenai-cu126')" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-9-skinshift-cpu') or (extra == 'extra-9-skinshift-cpu' and extra == 'extra-9-skinshift-cu126')" },
+    { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-9-skinshift-cpu') or (extra == 'extra-9-skinshift-cpu' and extra == 'extra-9-skinshift-cu126')" },
 ]
 cu126 = [
     { name = "torch", version = "2.14.1+cu126", source = { registry = "https://download.pytorch.org/whl/cu126" } },
@@ -1182,8 +1191,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "torch", marker = "extra == 'cpu'", specifier = ">=2.4", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "safescreenai", extra = "cpu" } },
-    { name = "torch", marker = "extra == 'cu126'", specifier = ">=2.4", index = "https://download.pytorch.org/whl/cu126", conflict = { package = "safescreenai", extra = "cu126" } },
+    { name = "torch", marker = "extra == 'cpu'", specifier = ">=2.4", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "skinshift", extra = "cpu" } },
+    { name = "torch", marker = "extra == 'cu126'", specifier = ">=2.4", index = "https://download.pytorch.org/whl/cu126", conflict = { package = "skinshift", extra = "cu126" } },
 ]
 provides-extras = ["cpu", "cu126"]
 
@@ -1192,15 +1201,6 @@ dev = [
     { name = "huggingface-hub", specifier = ">=2.5.0" },
     { name = "kaggle", specifier = ">=2.2.5" },
     { name = "ruff", specifier = ">=0.14" },
-]
-
-[[package]]
-name = "setuptools"
-version = "84.2.1"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/70/b3/c19426f783614d625699a4b247faf628ea9ab1db228674491767b417f9e1/setuptools-84.2.1.tar.gz", hash = "sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc", size = 1230289, upload-time = "2026-10-20T19:01:37.742Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl", hash = "sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2", size = 876263, upload-time = "2026-10-20T19:01:35.678Z" },
 ]
 
 [[package]]
@@ -1230,7 +1230,7 @@ version = "2.14.1+cu126"
 source = { registry = "https://download.pytorch.org/whl/cu126" }
 dependencies = [
     { name = "cuda-bindings", marker = "python_full_version < '3.15' and sys_platform == 'linux'" },
-    { name = "cuda-toolkit", extra = ["cublas", "cudart", "cufft", "cufile", "cupti", "curand", "cusolver", "cusparse", "nvrtc", "nvtx"], marker = "(sys_platform == 'linux' or extra == 'extra-12-safescreenai-cpu') and extra == 'extra-12-safescreenai-cu126'" },
+    { name = "cuda-toolkit", extra = ["cublas", "cudart", "cufft", "cufile", "cupti", "curand", "cusolver", "cusparse", "nvrtc", "nvtx"], marker = "(sys_platform == 'linux' or extra == 'extra-9-skinshift-cpu') and extra == 'extra-9-skinshift-cu126'" },
     { name = "filelock" },
     { name = "fsspec" },
     { name = "jinja2" },

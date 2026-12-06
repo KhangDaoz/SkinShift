@@ -4,7 +4,7 @@ Quy định chung cho repo, áp dụng cho cả thành viên nhóm và AI coding
 
 ## Dự án
 
-Repo huấn luyện mô hình cho SafeScreenAI (xem `docs/overview/idea.md`). Dự án đang ở giai đoạn ý tưởng: chưa chốt task, dataset hay mô hình. Huấn luyện chạy trên Kaggle Notebook (GPU T4 ×2). Máy cá nhân dùng để viết code và chạy thử nhỏ.
+Repo huấn luyện mô hình cho SkinShift (xem `docs/overview/idea.md`). Dự án đang ở giai đoạn ý tưởng: chưa chốt task, dataset hay mô hình. Huấn luyện chạy trên Kaggle Notebook (GPU T4 ×2). Máy cá nhân dùng để viết code và chạy thử nhỏ.
 
 ## Lệnh
 
@@ -17,7 +17,7 @@ uv run ruff check .
 ## Cấu trúc thư mục
 
 ```text
-src/safescreenai/      Code dùng chung, import được từ mọi script
+src/skinshift/         Code dùng chung, import được từ mọi script
   data/                Đọc và tiền xử lý dữ liệu, mỗi dataset một module
   features/            Tạo và chọn đặc trưng
   models/              Code định nghĩa mô hình, mỗi họ mô hình một module
@@ -42,12 +42,12 @@ Dockerfile             Đóng gói app/ (tạo ở bước 8)
 
 Dễ nhầm:
 
-- `src/safescreenai/models/` chứa **code** mô hình. `artifacts/` chứa **file model đã train**.
+- `src/skinshift/models/` chứa **code** mô hình. `artifacts/` chứa **file model đã train**.
 - `runs/` chứa mọi lần chạy. `artifacts/` chỉ chứa model đã chốt để đưa vào `app/`.
 
 Quy tắc:
 
-- Code dùng từ hai nơi trở lên đưa vào `src/safescreenai/`. Code chỉ một script dùng thì giữ trong script đó.
+- Code dùng từ hai nơi trở lên đưa vào `src/skinshift/`. Code chỉ một script dùng thì giữ trong script đó.
 - Notebook chỉ dùng cho EDA và chạy Kaggle. Logic tái sử dụng đặt trong `src/`.
 - Mỗi dataset một notebook EDA. Mỗi notebook chỉ một người sửa tại một thời điểm, vì `.ipynb` merge rất dễ conflict.
 - Không hard-code siêu tham số trong script; đặt trong `configs/`.
@@ -59,10 +59,10 @@ Quy tắc:
 | --- | --- | --- |
 | 1. Thu thập & hiểu dữ liệu | — | `docs/datasets/<dataset>.md`: nguồn, kích thước, ý nghĩa trường và nhãn |
 | 2. EDA | `notebooks/eda_<dataset>.ipynb` | `reports/figures/` |
-| 3. Tiền xử lý | `src/safescreenai/data/`, `scripts/prepare_<dataset>.py` | Dữ liệu đã xử lý ở thư mục mới |
-| 4. Feature engineering | `src/safescreenai/features/` | Lý do chọn đặc trưng ghi trong ADR |
+| 3. Tiền xử lý | `src/skinshift/data/`, `scripts/prepare_<dataset>.py` | Dữ liệu đã xử lý ở thư mục mới |
+| 4. Feature engineering | `src/skinshift/features/` | Lý do chọn đặc trưng ghi trong ADR |
 | 5. Huấn luyện & tinh chỉnh | `scripts/train_<task>.py`, `configs/` | `runs/<task>-<time>/` |
-| 6. Đánh giá | `src/safescreenai/evaluation/`, `scripts/evaluate_<task>.py` | `metrics.json`, `reports/figures/` |
+| 6. Đánh giá | `src/skinshift/evaluation/`, `scripts/evaluate_<task>.py` | `metrics.json`, `reports/figures/` |
 | 7. Đóng gói model | Bước export trong script | `artifacts/<task>/<version>/` |
 | 8. Triển khai | `app/`, `Dockerfile` | API, demo, hướng dẫn triển khai |
 

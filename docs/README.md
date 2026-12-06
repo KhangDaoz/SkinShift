@@ -1,4 +1,4 @@
-# Tài liệu SafeScreenAI
+# Tài liệu SkinShift
 
 Thư mục này chứa tài liệu dự án. Hướng dẫn cài đặt và chạy nằm ở [`README.md`](../README.md) gốc. Cấu trúc code và quy ước làm việc nằm ở [`AGENTS.md`](../AGENTS.md).
 
