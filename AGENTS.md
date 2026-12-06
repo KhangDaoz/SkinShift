@@ -105,7 +105,7 @@ Notebook Kaggle gọi mọi script theo cùng một cách, nên mỗi `scripts/t
 - Không commit thẳng lên `main`. Tạo nhánh và mở PR.
 - Commit message theo [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <mô tả>`. `scope` có thể bỏ.
   - `type`: `feat` (tính năng mới), `fix` (sửa lỗi), `docs` (tài liệu), `refactor` (đổi cấu trúc, không đổi hành vi), `test`, `perf`, `build` (dependency, `pyproject.toml`, `uv.lock`), `ci`, `chore`.
-  - Ví dụ: `feat(data): add ViHSD reader`, `docs(decisions): add 0001-chon-dataset-text`, `build: add torch cu126 extra`.
+  - Ví dụ: `feat(data): add dataset reader`, `docs(decisions): add 0001-chon-metric-chinh`, `build: add torch cu126 extra`.
   - Mô tả ngắn, thể mệnh lệnh, không chấm cuối, dòng đầu tối đa 72 ký tự. Mỗi commit chỉ làm một việc.
 - **Tuyệt đối không** ghi công AI trong commit hoặc PR: không có `Co-Authored-By: Claude …`, không có `Generated with Claude Code` hay dòng tương tự của bất kỳ AI agent nào.
 - Kết quả dùng cho báo cáo phải chạy từ một tag Git.

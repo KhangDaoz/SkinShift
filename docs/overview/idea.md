@@ -4,7 +4,7 @@
 
 > **Môn học:** Machine Learning · **Nhóm:** 2 người · **Thời gian:** 10 ngày · **Môi trường:** Kaggle Notebook, GPU T4 ×2
 >
-> Đây là bản rút gọn để thống nhất và kiểm chứng hướng đi. Bản đầy đủ nằm ở [`de-tai-da-lieu-chi-tiet.md`](de-tai-da-lieu-chi-tiet.md), còn chi tiết triển khai sẽ được ghi trong `docs/plans/` và `docs/decisions/`.
+> Đây là bản rút gọn để thống nhất và kiểm chứng hướng đi. Chi tiết triển khai sẽ được ghi trong `docs/plans/` và `docs/decisions/`.
 
 ## 1. Vấn đề và giả thuyết
 
