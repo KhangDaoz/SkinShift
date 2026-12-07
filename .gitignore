@@ -7,3 +7,20 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 kaggle.json
+
+# LaTeX build output
+reports/*.aux
+reports/*.bbl
+reports/*.bcf
+reports/*.blg
+reports/*.fdb_latexmk
+reports/*.fls
+reports/*.lof
+reports/*.log
+reports/*.lot
+reports/*.out
+reports/*.run.xml
+reports/*.synctex.gz
+reports/*.toc
+reports/*.xdv
+reports/*.pdf

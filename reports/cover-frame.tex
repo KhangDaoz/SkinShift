@@ -1,0 +1,9 @@
+% Khung đôi dùng chung cho hai trang bìa.
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=1.5pt]
+    ([xshift=2.5cm,yshift=-1.75cm]current page.north west) rectangle
+    ([xshift=-1.5cm,yshift=1.75cm]current page.south east);
+  \draw[line width=0.5pt]
+    ([xshift=2.65cm,yshift=-1.9cm]current page.north west) rectangle
+    ([xshift=-1.65cm,yshift=1.9cm]current page.south east);
+\end{tikzpicture}

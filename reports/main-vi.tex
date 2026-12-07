@@ -1,0 +1,299 @@
+% Báo cáo môn Machine Learning: SkinShift (bản tiếng Việt).
+% Biên dịch: latexmk main-vi.tex trong reports/ (XeLaTeX + biber, cấu hình ở .latexmkrc).
+% Văn phong và trình bày theo mục "Báo cáo" trong AGENTS.md.
+% Định dạng theo hướng dẫn trình bày đồ án PTIT; nội dung theo checklist CLAIM 2024 và TRIPOD+AI.
+\documentclass[a4paper,oneside]{report}
+
+% ---------- Cỡ chữ, phông chữ ----------
+% PTIT: Times New Roman 13. TeX Gyre Termes là bản tương đương Times, có sẵn trong TeX Live.
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+  Extension      = .otf,
+  UprightFont    = *-regular,
+  BoldFont       = *-bold,
+  ItalicFont     = *-italic,
+  BoldItalicFont = *-bolditalic,
+]
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{texgyretermes-math.otf}  % Phông công thức co giãn theo cỡ 13pt.
+\usepackage[english,vietnamese]{babel}
+\usepackage{icomma}     % Dấu phẩy thập phân trong công thức: $0,85$.
+\usepackage[autostyle=false,style=english]{csquotes}
+
+% ---------- Trang, đoạn ----------
+% PTIT: lề trái 30 mm, phải 20 mm, trên 25 mm, dưới 25 mm; giãn dòng 1,15–1,3;
+% khoảng cách đoạn lớn hơn khoảng cách dòng. UET: thụt đầu dòng 1 cm.
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}  % Giảm dòng tràn lề khi khó ngắt từ.
+\usepackage{indentfirst}
+\usepackage{enumitem}
+\setlist{itemsep=0pt,topsep=3pt}
+
+% ---------- Đề mục ----------
+% PTIT: tên chương in hoa, đậm, dạng "CHƯƠNG 1: TÊN CHƯƠNG"; mục 1.1 và 1.1.1 đậm;
+% cấp a., b. nghiêng; không có dấu chấm hoặc hai chấm sau tiêu đề.
+% Mục lục và đánh số đến cấp 3 (1.1.1), cấp 4 đánh a., b., c.
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\renewcommand{\thesubsubsection}{\alph{subsubsection}}
+\usepackage{titlesec}
+\titleformat{\chapter}[block]{\centering\bfseries\large}{\MakeUppercase{\chaptertitlename}\ \thechapter:}{0.4em}{\MakeUppercase}
+\titleformat{name=\chapter,numberless}[block]{\centering\bfseries\large}{}{0pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}{\bfseries\normalsize}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\bfseries\normalsize}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\itshape\normalsize}{\thesubsubsection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{6pt}{6pt}
+
+% ---------- Hình, bảng, công thức ----------
+% Đánh số theo chương (Hình 1.1, Bảng 2.3, (3.1)). Tên bảng đặt trên bảng, tên hình đặt dưới hình.
+\usepackage{graphicx}
+\usepackage{tikz}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\usepackage{caption}
+\captionsetup{labelsep=colon,font=small}
+\captionsetup[table]{position=top}
+
+% ---------- Tài liệu tham khảo ----------
+% Trích dẫn số [n]; nhóm theo ngôn ngữ; tên tác giả Việt giữ nguyên thứ tự họ tên.
+% biblatex chưa hỗ trợ tiếng Việt: dùng chuỗi tiếng Anh ("and", "et al.", "pp.").
+\usepackage[backend=biber,style=numeric,sorting=nyt,defernumbers=true,language=english,autolang=none,urldate=iso,seconds=true]{biblatex}
+\DeclareLanguageMapping{vietnamese}{english}
+\addbibresource{references.bib}
+\appto{\bibsetup}{\sloppy}
+
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+% Chữ xám đánh dấu chỗ cần viết. Đổi thành \newcommand{\nhap}[1]{} khi nộp.
+\newcommand{\nhap}[1]{{\color{gray}[#1]}}
+
+\begin{document}
+
+% ================= TRANG BÌA =================
+\pagenumbering{Alph}  % Tránh trùng số trang i với phần đầu.
+\begin{titlepage}
+  \centering
+  \vspace*{0.6cm}
+  \input{cover-frame}%
+  {\large\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG\par}
+  {\large\bfseries KHOA CÔNG NGHỆ THÔNG TIN I\par}
+  \vspace{0.6cm}
+  {\large\bfseries MÔN HỌC MÁY\par}
+  \vfill
+  \includegraphics[width=5cm]{logo}\par
+  \vfill
+  {\Large\bfseries BÁO CÁO BÀI TẬP LỚN\par}
+  {\Large\bfseries PHÂN LOẠI TỔN THƯƠNG DA\\
+    KHI ĐỔI TỪ ẢNH SOI DA\\
+    SANG ẢNH ĐIỆN THOẠI\par}
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Giảng viên hướng dẫn} & \nhap{họ tên} \\[0.15cm]
+    \textbf{Sinh viên thực hiện}  & \nhap{họ tên, mã sinh viên} \\[0.15cm]
+                                 & \nhap{họ tên, mã sinh viên} \\[0.15cm]
+    \textbf{Lớp}                  & \nhap{mã lớp} \\[0.15cm]
+    \textbf{Nhóm}                 & \nhap{số nhóm} \\
+  \end{tabular}
+  \vfill
+  {\large\bfseries HÀ NỘI -- 2026\par}
+  \vspace*{0.65cm}
+\end{titlepage}
+
+% ================= PHẦN ĐẦU (số La Mã chữ thường) =================
+\pagenumbering{roman}
+
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+\nhap{Khoảng 300 từ: bối cảnh, nguồn dữ liệu và cỡ mẫu, cách chia tập, phương pháp, chỉ số chính kèm khoảng tin cậy, kết luận, đường dẫn mã nguồn (CLAIM mục 2).}
+
+\noindent Từ khóa: \nhap{tối đa 4 cụm, ví dụ: dịch chuyển miền, phân loại tổn thương da, conformal prediction, mô hình nền tảng}
+
+\chapter*{Phân công công việc}
+\addcontentsline{toc}{chapter}{Phân công công việc}
+\noindent
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+  \toprule
+  Thành viên & Công việc \\
+  \midrule
+  \nhap{họ tên} & \nhap{các việc phụ trách} \\
+  \nhap{họ tên} & \nhap{các việc phụ trách} \\
+  \bottomrule
+\end{tabularx}
+
+\tableofcontents
+\listoffigures
+\addcontentsline{toc}{chapter}{\listfigurename}
+\listoftables
+\addcontentsline{toc}{chapter}{\listtablename}
+
+\chapter*{Danh mục thuật ngữ viết tắt}
+\addcontentsline{toc}{chapter}{Danh mục thuật ngữ viết tắt}
+% Xếp theo thứ tự a, b, c. Mỗi dòng: viết tắt, tiếng Anh đầy đủ, nghĩa tiếng Việt.
+\noindent
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+  \toprule
+  Viết tắt & Tiếng Anh & Tiếng Việt \\
+  \midrule
+  AK      & Actinic keratosis & Dày sừng quang hóa \\
+  BCC     & Basal cell carcinoma & Ung thư tế bào đáy \\
+  BKL     & Benign keratosis-like lesion & Tổn thương dạng dày sừng lành tính \\
+  CI      & Confidence interval & Khoảng tin cậy \\
+  CP      & Conformal prediction & Dự đoán phù hợp \\
+  CV      & Cross-validation & Kiểm định chéo \\
+  ECE     & Expected calibration error & Sai số hiệu chuẩn kỳ vọng \\
+  MEL     & Melanoma & Ung thư hắc tố \\
+  NEV     & Nevus & Nốt ruồi \\
+  PCA     & Principal component analysis & Phân tích thành phần chính \\
+  SCC     & Squamous cell carcinoma & Ung thư tế bào vảy \\
+  SEK     & Seborrheic keratosis & Dày sừng tiết bã \\
+  ViT     & Vision transformer & Mô hình Transformer cho ảnh \\
+  \bottomrule
+\end{tabularx}
+
+% ================= MỞ ĐẦU (bắt đầu đánh số trang chính thức) =================
+\cleardoublepage
+\pagenumbering{arabic}
+
+\chapter*{Mở đầu}
+\addcontentsline{toc}{chapter}{Mở đầu}
+
+\nhap{Trình bày lý do chọn đề tài, mục tiêu, phạm vi và hướng tiếp cận (CLAIM mục 3--6).}
+
+% ================= CHƯƠNG 1 =================
+\chapter{Phát biểu bài toán và các nghiên cứu liên quan}
+
+\section{Mô tả bài toán}
+\nhap{Mô tả dịch chuyển miền giữa ảnh soi da và ảnh điện thoại, đầu vào và đầu ra của bài toán (TRIPOD+AI mục 15).}
+
+\section{Các nghiên cứu liên quan}
+\nhap{Tóm lược nghiên cứu về phân loại tổn thương da, dịch chuyển miền, kết hợp thông tin lâm sàng và định lượng độ bất định \cite{daneshjou2022disparities,groh2021fitzpatrick,yan2023epvt,pacheco2020impact,lu2022fair}.}
+
+\section{Giải pháp và giả thuyết nghiên cứu}
+\nhap{Tóm tắt hướng tiếp cận và nêu cách kiểm chứng các giả thuyết (CLAIM mục 4).}
+
+Bảng~\ref{tab:gia-thuyet} liệt kê bốn giả thuyết và phương pháp kiểm chứng từng giả thuyết.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Giả thuyết nghiên cứu và phương pháp kiểm chứng}
+  \label{tab:gia-thuyet}
+  \begin{tabularx}{\linewidth}{@{}lLL@{}}
+    \toprule
+    Mã & Giả thuyết & Phương pháp kiểm chứng \\
+    \midrule
+    H1 & Mô hình học trên ảnh soi da giảm mạnh trên ảnh điện thoại, nặng nhất ở MEL & So sánh E1 với E2, xem riêng recall của MEL \\
+    H2 & Dữ liệu lâm sàng giúp mô hình, nhất là khi ảnh kém chất lượng & So sánh chỉ dùng ảnh với dùng ảnh và lâm sàng, tách nhóm ảnh nét và ảnh mờ \\
+    H3 & Độ bền của đặc trưng phụ thuộc vào cách học hơn là kiến trúc & So sánh mức suy giảm giữa các cặp backbone chỉ khác một yếu tố \\
+    H4 & Conformal prediction mất cam kết khi đổi miền và khôi phục được khi hiệu chuẩn lại & Đo độ bao phủ trong ba kịch bản của E5 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ================= CHƯƠNG 2 =================
+\chapter{Cơ sở lý thuyết}
+
+\section{Biểu diễn đặc trưng ảnh}
+\nhap{Trình bày các phương pháp trích xuất đặc trưng từ mô hình tiền huấn luyện \cite{tan2019efficientnet,simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation}.}
+
+\section{Giảm chiều và phân loại}
+\nhap{Trình bày PCA và các bộ phân loại dùng trong nghiên cứu \cite{cortes1995support,breiman2001random,chen2016xgboost,hollmann2025tabpfn,priorlabs2025tabpfn25}.}
+
+\section{Hiệu chuẩn và định lượng độ bất định}
+\nhap{Giải thích hiệu chuẩn xác suất, sai số hiệu chuẩn kỳ vọng \cite{guo2017calibration} và tập dự đoán conformal \cite{angelopoulos2021gentle,vovk2005algorithmic}.}
+
+\begin{equation}
+  \mathrm{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \left| \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \right|
+  \label{eq:ece}
+\end{equation}
+
+% ================= CHƯƠNG 3 =================
+\chapter{Dữ liệu và phương pháp}
+
+\section{Dữ liệu và nguồn gốc nhãn}
+\nhap{Mô tả HAM10000 và PAD-UFES-20, nguồn và độ tin cậy của nhãn, số mẫu qua các bước chọn lọc và đặc điểm từng tập \cite{tschandl2018ham10000,pacheco2020padufes20} (CLAIM mục 7--8, 13--18, 35--36).}
+
+Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về năm lớp chẩn đoán chung. Hai lớp \texttt{df} và \texttt{vasc} của HAM10000 bị loại vì PAD-UFES-20 không có.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Ánh xạ nhãn gốc về năm lớp chẩn đoán chung}
+  \label{tab:gop-nhan}
+  \begin{tabularx}{\linewidth}{@{}lLll@{}}
+    \toprule
+    Lớp chung & Ý nghĩa & HAM10000 & PAD-UFES-20 \\
+    \midrule
+    AK/SCC  & Dày sừng quang hóa và ung thư tế bào vảy & \texttt{akiec} & ACK, SCC \\
+    BCC     & Ung thư tế bào đáy                       & \texttt{bcc}   & BCC \\
+    BKL/SEK & Dày sừng lành tính                       & \texttt{bkl}   & SEK \\
+    MEL     & Ung thư hắc tố                           & \texttt{mel}   & MEL \\
+    NEV     & Nốt ruồi                                 & \texttt{nv}    & NEV \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Chia tập và tiền xử lý}
+\nhap{Nêu vai trò từng tập, cách chia theo tổn thương hoặc bệnh nhân, cách xử lý ảnh và dữ liệu lâm sàng (CLAIM mục 9--10, 12, 19--21, 33).}
+
+\section{Quy trình huấn luyện và dự đoán}
+\nhap{Trình bày sơ đồ quy trình, từ trích xuất và kết hợp đặc trưng đến phân loại và hiệu chuẩn (CLAIM mục 22--27).}
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=\linewidth]{pipeline}
+%   \caption{Sơ đồ quy trình tổng thể của SkinShift}
+%   \label{fig:pipeline}
+% \end{figure}
+
+% ================= CHƯƠNG 4 =================
+\chapter{Kết quả thực nghiệm và phân tích}
+
+\section{Thiết lập thực nghiệm}
+\nhap{Mô tả kịch bản đánh giá, cách chọn mô hình, chỉ số đánh giá và cách tính khoảng tin cậy (CLAIM mục 23, 25--30).}
+
+\section{Kết quả thực nghiệm}
+\nhap{Báo cáo hiệu năng cùng miền và khác miền, kèm khoảng tin cậy và kết quả theo nhóm con (CLAIM mục 32--33, 37--38).}
+
+\section{Phân tích và thảo luận}
+\nhap{Phân tích lỗi và đối chiếu kết quả với các giả thuyết. Thảo luận ý nghĩa và phạm vi áp dụng của kết quả (CLAIM mục 39--41).}
+
+% ================= KẾT LUẬN =================
+\chapter*{Kết luận}
+\addcontentsline{toc}{chapter}{Kết luận}
+
+\nhap{Tóm tắt kết quả và đóng góp chính, nêu hạn chế và hướng phát triển (CLAIM mục 40--41).}
+
+% ================= TÀI LIỆU THAM KHẢO =================
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\printbibheading
+% Bỏ chú thích khi có tài liệu tiếng Việt (keywords = {vi}):
+% \printbibliography[keyword=vi,heading=subbibliography,title={Tài liệu tiếng Việt}]
+% Ngắt từ theo tiếng Anh cho tài liệu tiếng Anh.
+\begin{otherlanguage}{english}
+\printbibliography[keyword=en,heading=subbibliography,title={Tài liệu tiếng Anh}]
+\printbibliography[keyword=web,heading=subbibliography,title={Trang web}]
+\end{otherlanguage}
+
+% ================= PHỤ LỤC =================
+\appendix
+\chapter{Cấu hình siêu tham số và nguồn gốc thực nghiệm}
+\nhap{Bảng siêu tham số đầy đủ, tag Git, đường dẫn phiên bản Kaggle Notebook, nơi tải dữ liệu và mã nguồn (CLAIM mục 43, TRIPOD+AI mục 18e, 18f).}
+
+\chapter{Bảng đối chiếu checklist CLAIM}
+\nhap{44 mục của CLAIM 2024 \cite{tejani2024claim}: Có, Không hoặc Không áp dụng, kèm vị trí trong báo cáo. Bổ sung các mục 12e, 14, 15, 16, 20c, 27a của TRIPOD+AI \cite{collins2024tripodai}.}
+
+\end{document}
