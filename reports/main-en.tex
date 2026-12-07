@@ -1,0 +1,298 @@
+% Machine Learning course report: SkinShift (English version).
+% Build: latexmk main-en.tex in reports/ (XeLaTeX + biber, configured in .latexmkrc).
+% Mirrors the structure of main-vi.tex. Keep both in sync.
+% Layout follows the PTIT thesis guideline; content follows CLAIM 2024 and TRIPOD+AI.
+\documentclass[a4paper,oneside]{report}
+
+% ---------- Cỡ chữ, phông chữ ----------
+% PTIT: Times New Roman 13. TeX Gyre Termes là bản tương đương Times, có sẵn trong TeX Live.
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+  Extension      = .otf,
+  UprightFont    = *-regular,
+  BoldFont       = *-bold,
+  ItalicFont     = *-italic,
+  BoldItalicFont = *-bolditalic,
+]
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{texgyretermes-math.otf}  % Phông công thức co giãn theo cỡ 13pt.
+\usepackage[english]{babel}
+\addto\captionsenglish{%
+  \renewcommand{\listfigurename}{List of figures}%
+  \renewcommand{\listtablename}{List of tables}%
+}
+\usepackage{csquotes}
+
+% ---------- Trang, đoạn ----------
+% PTIT: lề trái 30 mm, phải 20 mm, trên 25 mm, dưới 25 mm; giãn dòng 1,15–1,3;
+% khoảng cách đoạn lớn hơn khoảng cách dòng. UET: thụt đầu dòng 1 cm.
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}  % Giảm dòng tràn lề khi khó ngắt từ.
+\usepackage{indentfirst}
+\usepackage{enumitem}
+\setlist{itemsep=0pt,topsep=3pt}
+
+% ---------- Đề mục ----------
+% PTIT: tên chương in hoa, đậm, dạng "CHƯƠNG 1: TÊN CHƯƠNG"; mục 1.1 và 1.1.1 đậm;
+% cấp a., b. nghiêng; không có dấu chấm hoặc hai chấm sau tiêu đề.
+% Mục lục và đánh số đến cấp 3 (1.1.1), cấp 4 đánh a., b., c.
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\renewcommand{\thesubsubsection}{\alph{subsubsection}}
+\usepackage{titlesec}
+\titleformat{\chapter}[block]{\centering\bfseries\large}{\MakeUppercase{\chaptertitlename}\ \thechapter:}{0.4em}{\MakeUppercase}
+\titleformat{name=\chapter,numberless}[block]{\centering\bfseries\large}{}{0pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}{\bfseries\normalsize}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\bfseries\normalsize}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\itshape\normalsize}{\thesubsubsection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{6pt}{6pt}
+
+% ---------- Hình, bảng, công thức ----------
+% Đánh số theo chương (Hình 1.1, Bảng 2.3, (3.1)). Tên bảng đặt trên bảng, tên hình đặt dưới hình.
+\usepackage{graphicx}
+\usepackage{tikz}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\usepackage{caption}
+\captionsetup{labelsep=colon,font=small}
+\captionsetup[table]{position=top}
+
+% ---------- Tài liệu tham khảo ----------
+% Trích dẫn số [n]; nhóm theo ngôn ngữ; tên tác giả Việt giữ nguyên thứ tự họ tên.
+\usepackage[backend=biber,style=numeric,sorting=nyt,defernumbers=true,urldate=iso,seconds=true]{biblatex}
+\DefineBibliographyStrings{english}{bibliography = {References}}
+\addbibresource{references.bib}
+\appto{\bibsetup}{\sloppy}
+
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+% Gray placeholder text. Redefine as \newcommand{\draft}[1]{} before submission.
+\newcommand{\draft}[1]{{\color{gray}[#1]}}
+
+\begin{document}
+
+% ================= TITLE PAGE =================
+\pagenumbering{Alph}
+\begin{titlepage}
+  \centering
+  \vspace*{0.6cm}
+  \input{cover-frame}%
+  {\large\bfseries POSTS AND TELECOMMUNICATIONS\\
+    INSTITUTE OF TECHNOLOGY\par}
+  {\large\bfseries FACULTY OF INFORMATION TECHNOLOGY I\par}
+  \vspace{0.6cm}
+  {\large\bfseries MACHINE LEARNING\par}
+  \vfill
+  \includegraphics[width=5cm]{logo}\par
+  \vfill
+  {\Large\bfseries COURSE PROJECT REPORT\par}
+  {\Large\bfseries SKIN LESION CLASSIFICATION\\
+    UNDER DOMAIN SHIFT FROM DERMOSCOPIC\\
+    TO SMARTPHONE IMAGES\par}
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Supervisor} & \draft{name} \\[0.15cm]
+    \textbf{Students}   & \draft{name, student ID} \\[0.15cm]
+                        & \draft{name, student ID} \\[0.15cm]
+    \textbf{Class}      & \draft{class code} \\[0.15cm]
+    \textbf{Group}      & \draft{group number} \\
+  \end{tabular}
+  \vfill
+  {\large\bfseries HANOI -- 2026\par}
+  \vspace*{0.65cm}
+\end{titlepage}
+
+% ================= FRONT MATTER (lowercase roman) =================
+\pagenumbering{roman}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\draft{About 300 words: context, data sources and sample sizes, data partitioning, method, main metrics with confidence intervals, conclusion, code availability (CLAIM item 2).}
+
+\noindent Keywords: \draft{up to four, e.g. domain shift, skin lesion classification, conformal prediction, foundation models}
+
+\chapter*{Task allocation}
+\addcontentsline{toc}{chapter}{Task allocation}
+\noindent
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+  \toprule
+  Member & Responsibilities \\
+  \midrule
+  \draft{name} & \draft{tasks} \\
+  \draft{name} & \draft{tasks} \\
+  \bottomrule
+\end{tabularx}
+
+\tableofcontents
+\listoffigures
+\addcontentsline{toc}{chapter}{\listfigurename}
+\listoftables
+\addcontentsline{toc}{chapter}{\listtablename}
+
+\chapter*{List of abbreviations}
+\addcontentsline{toc}{chapter}{List of abbreviations}
+\noindent
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+  \toprule
+  Abbreviation & Definition \\
+  \midrule
+  AK      & Actinic keratosis \\
+  BCC     & Basal cell carcinoma \\
+  BKL     & Benign keratosis-like lesion \\
+  CI      & Confidence interval \\
+  CP      & Conformal prediction \\
+  CV      & Cross-validation \\
+  ECE     & Expected calibration error \\
+  MEL     & Melanoma \\
+  NEV     & Nevus \\
+  PCA     & Principal component analysis \\
+  SCC     & Squamous cell carcinoma \\
+  SEK     & Seborrheic keratosis \\
+  ViT     & Vision transformer \\
+  \bottomrule
+\end{tabularx}
+
+% ================= INTRODUCTION (arabic page numbers start here) =================
+\cleardoublepage
+\pagenumbering{arabic}
+
+\chapter*{Introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+
+\draft{State the motivation, objectives, scope, and approach (CLAIM items 3--6).}
+
+% ================= CHAPTER 1 =================
+\chapter{Problem formulation and related work}
+
+\section{Problem description}
+\draft{Describe the shift from dermoscopic to smartphone images and define the task inputs and outputs (TRIPOD+AI item 15).}
+
+\section{Related work}
+\draft{Summarize prior work on skin lesion classification, domain shift, use of clinical information, and uncertainty quantification \cite{daneshjou2022disparities,groh2021fitzpatrick,yan2023epvt,pacheco2020impact,lu2022fair}.}
+
+\section{Proposed approach and research hypotheses}
+\draft{Summarize the approach and explain how the hypotheses will be tested (CLAIM item 4).}
+
+Table~\ref{tab:hypotheses} lists the four hypotheses and the procedure used to validate each one.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Research hypotheses and corresponding validation procedures}
+  \label{tab:hypotheses}
+  \begin{tabularx}{\linewidth}{@{}lLL@{}}
+    \toprule
+    ID & Hypothesis & Validation procedure \\
+    \midrule
+    H1 & A model trained on dermoscopic images degrades sharply on smartphone images, most of all on MEL & Compare E1 with E2, focusing on MEL recall \\
+    H2 & Clinical data helps the model, especially on low-quality images & Image-only versus image plus clinical data, split by sharp and blurry images \\
+    H3 & Feature robustness depends more on the training paradigm than on the architecture & Compare degradation across backbone pairs that differ in one factor \\
+    H4 & Conformal prediction loses its guarantee under shift and recovers after recalibration & Measure coverage in the three E5 scenarios \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ================= CHAPTER 2 =================
+\chapter{Theoretical foundations}
+
+\section{Image feature representations}
+\draft{Describe feature extraction from pretrained models \cite{tan2019efficientnet,simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation}.}
+
+\section{Dimensionality reduction and classification}
+\draft{Describe PCA and the classifiers used in the study \cite{cortes1995support,breiman2001random,chen2016xgboost,hollmann2025tabpfn,priorlabs2025tabpfn25}.}
+
+\section{Calibration and uncertainty quantification}
+\draft{Explain probability calibration, expected calibration error \cite{guo2017calibration}, and conformal prediction sets \cite{angelopoulos2021gentle,vovk2005algorithmic}.}
+
+\begin{equation}
+  \mathrm{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \left| \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \right|
+  \label{eq:ece}
+\end{equation}
+
+% ================= CHAPTER 3 =================
+\chapter{Data and methods}
+
+\section{Datasets and reference standard}
+\draft{Describe HAM10000 and PAD-UFES-20, the source and reliability of the labels, sample selection counts, and the characteristics of each partition \cite{tschandl2018ham10000,pacheco2020padufes20} (CLAIM items 7--8, 13--18, 35--36).}
+
+Table~\ref{tab:labels} maps the original labels of both datasets to five shared diagnostic classes. HAM10000 classes \texttt{df} and \texttt{vasc} are excluded because PAD-UFES-20 lacks them.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Mapping of original labels to five shared diagnostic classes}
+  \label{tab:labels}
+  \begin{tabularx}{\linewidth}{@{}lLll@{}}
+    \toprule
+    Class   & Meaning                                     & HAM10000       & PAD-UFES-20 \\
+    \midrule
+    AK/SCC  & Actinic keratosis, squamous cell carcinoma & \texttt{akiec} & ACK, SCC \\
+    BCC     & Basal cell carcinoma                        & \texttt{bcc}   & BCC \\
+    BKL/SEK & Benign keratosis                            & \texttt{bkl}   & SEK \\
+    MEL     & Melanoma                                    & \texttt{mel}   & MEL \\
+    NEV     & Nevus                                       & \texttt{nv}    & NEV \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Data splitting and preprocessing}
+\draft{Describe the purpose of each partition, grouping by lesion or patient, and preprocessing of images and clinical data (CLAIM items 9--10, 12, 19--21, 33).}
+
+\section{Training and prediction pipeline}
+\draft{Present the pipeline diagram, from feature extraction and fusion through classification and calibration (CLAIM items 22--27).}
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=\linewidth]{pipeline}
+%   \caption{Overview of the SkinShift pipeline}
+%   \label{fig:pipeline}
+% \end{figure}
+
+% ================= CHAPTER 4 =================
+\chapter{Experimental results and analysis}
+
+\section{Experimental setup}
+\draft{Describe the evaluation scenarios, model selection, evaluation metrics, and confidence interval estimation (CLAIM items 23, 25--30).}
+
+\section{Experimental results}
+\draft{Report in-domain and cross-domain performance, with confidence intervals and subgroup results (CLAIM items 32--33, 37--38).}
+
+\section{Analysis and discussion}
+\draft{Analyze errors and assess the hypotheses against the results. Discuss the implications and scope of the findings (CLAIM items 39--41).}
+
+% ================= CONCLUSION =================
+\chapter*{Conclusion}
+\addcontentsline{toc}{chapter}{Conclusion}
+
+\draft{Summarize the main results and contributions, limitations, and future directions (CLAIM items 40--41).}
+
+% ================= REFERENCES =================
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\printbibheading
+% Uncomment once Vietnamese sources exist (keywords = {vi}):
+% \printbibliography[keyword=vi,heading=subbibliography,title={Vietnamese-language publications}]
+\printbibliography[keyword=en,heading=subbibliography,title={English-language publications}]
+\printbibliography[keyword=web,heading=subbibliography,title={Online resources}]
+
+% ================= APPENDICES =================
+\appendix
+\chapter{Hyperparameter settings and experiment provenance}
+\draft{Full hyperparameter table, Git tag, Kaggle Notebook version link, data and code availability (CLAIM item 43, TRIPOD+AI items 18e, 18f).}
+
+\chapter{CLAIM checklist}
+\draft{The 44 CLAIM 2024 items \cite{tejani2024claim}: Yes, No or N/A, with the location in this report. Add TRIPOD+AI items 12e, 14, 15, 16, 20c, 27a \cite{collins2024tripodai}.}
+
+\end{document}

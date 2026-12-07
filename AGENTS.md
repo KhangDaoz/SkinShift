@@ -27,7 +27,8 @@ scripts/               Entry point: <việc>_<task>.py (prepare_, extract_, trai
 configs/               Siêu tham số: <task>.json
 notebooks/             kaggle_train.ipynb (runner Kaggle), eda_<dataset>.ipynb
 app/                   Triển khai: API, demo, hướng dẫn
-reports/figures/       Biểu đồ EDA và đánh giá, có commit
+reports/               Báo cáo LaTeX: main-vi.tex, main-en.tex, references.bib
+  figures/             Biểu đồ EDA và đánh giá, có commit
 tests/                 Unit test cho src/ (tạo khi có code cần test)
 docs/                  Tài liệu dự án, quy ước trong docs/README.md
   overview/            Tài liệu chung: đề cương, kiến trúc
@@ -102,6 +103,21 @@ Script chọn hoặc đánh giá mô hình:
 - Python 3.12, type hint cho hàm public. Ruff cho format và lint.
 - Ưu tiên thư viện chuẩn và PyTorch. Chỉ thêm dependency khi cần.
 - Thông báo lỗi trong code viết bằng tiếng Anh. Tài liệu viết bằng tiếng Việt.
+
+## Báo cáo
+
+- Giữ cùng cấu trúc và nội dung giữa `reports/main-vi.tex` và `reports/main-en.tex`. Dùng chung `reports/references.bib`.
+- Ưu tiên mẫu của giảng viên. Giữ định dạng thống nhất bằng preamble LaTeX và dùng tiêu đề ngắn, rõ nội dung.
+- Viết câu rõ chủ ngữ, đi thẳng vào phương pháp, số liệu hoặc nhận định có căn cứ. Bỏ lời dẫn chung chung, nhận xét phóng đại và câu lặp ý. Giữ thuật ngữ nhất quán và giải thích chữ viết tắt ở lần đầu.
+- **Viết hoa.** Trong đề mục và chú thích, viết hoa chữ đầu như câu văn. Giữ nguyên tên riêng, tên mô hình, tên bộ dữ liệu và chữ viết tắt. Chữ in hoa ở bìa và đầu chương do định dạng LaTeX quy định.
+- **Dấu câu.** Đặt dấu sát chữ đứng trước và cách chữ đứng sau một khoảng trắng. Không chèn khoảng trắng sát phía trong ngoặc. Dùng dấu chấm cuối câu hoàn chỉnh và bỏ dấu chấm, dấu hai chấm ở cuối đề mục. Đặt trích dẫn trước dấu chấm câu, dùng `~\cite{...}` trong LaTeX.
+- **Dấu chấm phẩy.** Ưu tiên dấu chấm giữa hai câu độc lập. Chỉ dùng dấu chấm phẩy để phân tách các vế song song có cấu trúc dài hoặc các mục liệt kê đã chứa dấu phẩy. Ví dụ `Các trường dùng chung gồm tuổi, giới và vị trí tổn thương; các trường riêng của PAD-UFES-20 gồm ngứa, chảy máu và đường kính.`
+- **Dấu chấm với ngoặc đơn.** Nếu phần trong ngoặc thuộc câu đang viết, đặt dấu chấm sau ngoặc đóng, như `Nhóm đánh giá năm lớp (xem Bảng 3.1).` Nếu cả câu đứng riêng trong ngoặc, đặt dấu chấm trước ngoặc đóng, như `(Bảng đầy đủ nằm ở Phụ lục A.)`
+- **In đậm và in nghiêng.** Để LaTeX định dạng bìa và đề mục. Trong thân bài, dùng chữ đứng, không đậm cho văn bản và tên mô hình. In nghiêng thuật ngữ tiếng Anh khi giới thiệu kèm bản dịch lần đầu. Viết biến bằng chế độ toán và dùng `\texttt{}` cho tên tệp, lệnh và nhãn gốc.
+- Đặt chú thích trên bảng, dưới hình và dẫn chiếu trong văn bản. Trích nguồn cho mọi nội dung lấy từ tài liệu khác.
+- Nêu nguồn và độ tin cậy của nhãn, luồng chọn mẫu, cách chia tập, khoảng tin cậy, hiệu năng theo nhóm con, lỗi và nơi lấy mã nguồn, dữ liệu. Đối chiếu [CLAIM 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11304031/) ở Phụ lục B và tham khảo thêm [TRIPOD+AI](https://pmc.ncbi.nlm.nih.gov/articles/PMC11019967/).
+- Lấy số liệu từ `metrics.json` của lần chạy có tag Git. Nêu đóng góp, hạn chế và hướng phát triển trong kết luận.
+- Biên dịch hai bản trong `reports/` bằng `latexmk -xelatex main-vi.tex main-en.tex` (cần `biber`).
 
 ## Kiểm tra trước khi báo xong
 
