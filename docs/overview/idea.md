@@ -2,7 +2,7 @@
 
 ## Đề tài: Phân loại tổn thương da khi đổi từ ảnh soi da sang ảnh điện thoại
 
-> **Môn học:** Machine Learning · **Nhóm:** 2 người · **Thời gian:** 10 ngày · **Môi trường:** Kaggle Notebook, GPU T4 ×2
+> **Môn học:** Machine Learning · **Nhóm:** 2 người · **Hạn nộp:** 23h ngày 13/12/2026 · **Môi trường:** Kaggle Notebook, GPU T4 ×2
 >
 > Đây là bản rút gọn để thống nhất và kiểm chứng hướng đi. Chi tiết triển khai sẽ được ghi trong `docs/plans/` và `docs/decisions/`.
 
@@ -89,17 +89,17 @@ Phần phân tích lỗi đi từ tổng quát đến chi tiết. Confusion matr
 | Khoảng 42% ca ở PAD-UFES-20 không sinh thiết, nhãn có thể sai | Xem xét khi phân tích các ca mọi mô hình đều sai |
 | Derm Foundation có thể đã thấy ảnh HAM10000 hoặc PAD-UFES-20 khi huấn luyện (model card chỉ ghi "additional public images") | Không dùng để kết luận H3; trình bày như mốc tham chiếu và nêu rõ rủi ro trong mục Hạn chế |
 | Một backbone lỗi quyền truy cập hoặc phiên bản thư viện | Không dành quá 1 giờ cho một model; bỏ qua và chạy với các backbone còn lại |
-| Không kịp tiến độ | Mốc kiểm tra cuối ngày 3; nếu trễ thì cắt E4 hoặc Grad-CAM, hoặc đổi đề tài |
+| Không kịp tiến độ | Mốc kiểm tra khi pipeline chạy hết từ đầu đến cuối; nếu trễ thì cắt E4 hoặc Grad-CAM, hoặc đổi đề tài |
 
-Để vừa sức trong 10 ngày, đề tài không fine-tune toàn bộ CNN, không thử các kỹ thuật thích ứng miền lúc chạy và không thêm bộ dữ liệu thứ ba.
+Để kịp hạn nộp, đề tài không fine-tune toàn bộ CNN, không thử các kỹ thuật thích ứng miền lúc chạy và không thêm bộ dữ liệu thứ ba.
 
-| Ngày | Việc chính |
+| Việc chính | Ước lượng |
 | --- | --- |
-| 1–2 | Tải dữ liệu, EDA, gộp nhãn, chia tập, trích đặc trưng ảnh |
-| 3 | Mốc kiểm tra: pipeline chạy hết từ đầu đến cuối |
-| 4–5 | Bộ phân loại, TabPFN, các thí nghiệm E1–E4 |
-| 6–7 | Thí nghiệm Conformal Prediction E5, phân tích lỗi |
-| 8–10 | Viết báo cáo, làm slide, đọc chéo |
+| Tải dữ liệu, EDA, gộp nhãn, chia tập, trích đặc trưng ảnh | 2 ngày |
+| Mốc kiểm tra: pipeline chạy hết từ đầu đến cuối | 1 ngày |
+| Bộ phân loại, TabPFN, các thí nghiệm E1–E4 | 2 ngày |
+| Thí nghiệm Conformal Prediction E5, phân tích lỗi | 2 ngày |
+| Viết báo cáo, làm slide, đọc chéo | 3 ngày |
 
 ## 6. Tài liệu tham khảo chính
 
