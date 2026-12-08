@@ -6,6 +6,17 @@ Quy định chung cho repo, áp dụng cho cả thành viên nhóm và AI coding
 
 Repo huấn luyện mô hình cho SkinShift (xem `docs/overview/idea.md`). Đề tài: phân loại tổn thương da khi đổi từ ảnh soi da (HAM10000) sang ảnh điện thoại (PAD-UFES-20). Huấn luyện chạy trên Kaggle Notebook (GPU T4 ×2). Máy cá nhân dùng để viết code và chạy thử nhỏ.
 
+## Yêu cầu của giảng viên
+
+Bài tập lớn phải đáp ứng các yêu cầu sau. Khi thêm hoặc bỏ một phần của đề tài, kiểm tra lại các yêu cầu này.
+
+- Dữ liệu tự tìm kiếm, tối thiểu 2 bộ dữ liệu.
+- Phương pháp tổng hợp những kiến thức đã học (bài giảng trong `docs/slides/`).
+- Phân tích kết quả và lỗi của mô hình.
+- Điểm cộng: bổ sung kiến thức nằm ngoài phần được dạy, mới nhất về ML.
+
+Báo cáo nộp là `reports/main-en.tex`. `reports/main-vi.tex` là bản đọc nhanh, giữ cùng cấu trúc với bản tiếng Anh.
+
 ## Lệnh
 
 ```bash

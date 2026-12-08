@@ -166,7 +166,6 @@
   PCA     & Principal component analysis \\
   SCC     & Squamous cell carcinoma \\
   SEK     & Seborrheic keratosis \\
-  SGD     & Stochastic gradient descent \\
   SVM     & Support vector machine \\
   UMAP    & Uniform manifold approximation and projection \\
   ViT     & Vision transformer \\
@@ -195,7 +194,7 @@
 \label{sec:scope}
 \draft{State the research objectives and the hypotheses in Table~\ref{tab:hypotheses}. State the scope: five shared diagnostic classes, two public datasets, frozen backbones; no full fine-tuning, no test-time domain adaptation, no third dataset.}
 
-Table~\ref{tab:hypotheses} lists the four hypotheses and the procedure used to validate each one.
+Table~\ref{tab:hypotheses} lists the four hypotheses and the procedure used to validate each one. Section~\ref{sec:experimental-design} defines experiments E1--E5.
 
 \begin{table}[htbp]
   \centering
@@ -218,8 +217,8 @@ Table~\ref{tab:hypotheses} lists the four hypotheses and the procedure used to v
 
 \draft{One lead paragraph: this chapter presents the concepts, mathematical models, and algorithms that underpin the method in Chapter~3, following the notation of Bishop's machine learning textbook~\cite{bishop2006pattern}.}
 
-\section{Supervised learning and optimization}
-\draft{State supervised learning and generalization. Present Bayes' theorem, maximum likelihood estimation, and the cross-entropy loss~\cite{bishop2006pattern}. Explain overfitting, the bias--variance trade-off, and L1 and L2 regularization. Present gradient descent with batch, SGD, and mini-batch variants, feature standardization, and hyperparameter search.}
+\section{Supervised learning and generalization}
+\draft{State supervised learning, loss, and empirical risk. Present Bayes' theorem, maximum likelihood estimation, and the cross-entropy loss~\cite{bishop2006pattern}. Explain overfitting, the bias--variance trade-off, and L1 and L2 regularization. The backbones are not trained, so gradient-descent variants are out of scope.}
 
 \section{Domain shift and transfer learning}
 \draft{Define domain shift as $P_S(\mathbf{x},y)\neq P_T(\mathbf{x},y)$ and distinguish covariate, label, and concept shift~\cite{morenotorres2012unifying}. Give the intuition of the target-domain error bound. Define transfer learning and the use of a pretrained network as a fixed feature extractor~\cite{pan2010survey}.}
@@ -228,12 +227,13 @@ Table~\ref{tab:hypotheses} lists the four hypotheses and the procedure used to v
 \draft{Present the principles of CNNs and ViTs~\cite{tan2019efficientnet} and supervised, self-supervised, and image--text contrastive pretraining~\cite{simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation}. Present PCA and explained variance.}
 
 \section{Classification models}
-\draft{Present the principle, objective, and main hyperparameters of: KNN (keep only if used as a baseline); logistic regression and softmax; soft-margin and kernel SVMs~\cite{cortes1995support}; decision trees and random forests~\cite{breiman2001random}; gradient boosting and XGBoost~\cite{chen2016xgboost}; TabPFN and in-context learning~\cite{hollmann2025tabpfn,priorlabs2025tabpfn25}.}
+\draft{Present the principle, objective, and main hyperparameters of: logistic regression and softmax; KNN with distance choice and feature scaling; Gaussian naive Bayes~\cite{james2013islr}; soft-margin and kernel SVMs~\cite{cortes1995support}; decision trees and random forests~\cite{breiman2001random}; gradient boosting and XGBoost~\cite{chen2016xgboost}; TabPFN and in-context learning~\cite{hollmann2025tabpfn,priorlabs2025tabpfn25}.}
 
-\section{Model evaluation and selection}
-\draft{Distinguish model selection from independent assessment. Present grouped and nested cross-validation, forms of data leakage, metrics for imbalanced data including recall, macro-F1, and balanced accuracy, and bootstrap confidence intervals~\cite{bishop2006pattern}.}
+\section{Model assessment and selection}
+\draft{Distinguish model selection from independent assessment. Present grouped and nested cross-validation, forms of data leakage, metrics for imbalanced data including recall, macro-F1, and balanced accuracy, decision thresholds selected on separate validation data, learning curves, and bootstrap confidence intervals~\cite{james2013islr,bishop2006pattern}.}
 
-\section{Calibration and uncertainty quantification}
+\section{Probability calibration and conformal prediction}
+\label{sec:cp}
 \draft{Define probability calibration and ECE in Equation~\eqref{eq:ece}~\cite{guo2017calibration}. Present split conformal prediction, the coverage guarantee in Equation~\eqref{eq:coverage}, the class-wise Mondrian variant~\cite{angelopoulos2021gentle}, and coverage loss without exchangeability~\cite{barber2023conformal}.}
 
 \begin{equation}
@@ -247,10 +247,10 @@ Table~\ref{tab:hypotheses} lists the four hypotheses and the procedure used to v
 \end{equation}
 
 % ================= CHAPTER 3 =================
-\chapter{Proposed method}
+\chapter{Data and methods}
 
 \section{Method overview}
-\draft{Describe the pipeline: images through a frozen backbone, PCA, concatenation with clinical data, a classifier, and conformal prediction, with a diagram of the overall pipeline. State what is new in this project and why the backbone stays frozen.}
+\draft{Describe the pipeline: images through a frozen backbone, PCA, concatenation with clinical metadata, a classifier, and conformal prediction, with a diagram of the overall pipeline. Mark which steps run on GPU and which on CPU. State why the backbone stays frozen.}
 
 % \begin{figure}[htbp]
 %   \centering
@@ -259,8 +259,8 @@ Table~\ref{tab:hypotheses} lists the four hypotheses and the procedure used to v
 %   \label{fig:pipeline}
 % \end{figure}
 
-\section{Data and preprocessing}
-\draft{Describe the data sources, how diagnoses were established, and label reliability~\cite{tschandl2018ham10000,pacheco2020padufes20}. Present exploratory findings: class distribution, clinical characteristics, missing-data rates, and image quality. Describe splitting by lesion and by patient, image processing, and encoding and imputation of clinical data, fit on the training portion only.}
+\section{Data}
+\draft{Describe the data sources, licenses, how diagnoses were established, and label reliability~\cite{tschandl2018ham10000,pacheco2020padufes20}. Show the sample selection flow from the raw datasets to the five shared classes. Present exploratory findings: class distribution, clinical characteristics, missing-data rates, and image quality.}
 
 Table~\ref{tab:label-mapping} maps the original labels of both datasets to five shared diagnostic classes. The HAM10000 classes \texttt{df} and \texttt{vasc} are excluded because PAD-UFES-20 does not contain them.
 
@@ -281,47 +281,60 @@ Table~\ref{tab:label-mapping} maps the original labels of both datasets to five 
   \end{tabularx}
 \end{table}
 
+\section{Data partitioning}
+\draft{State the independent unit: lesion for HAM10000, patient for PAD-UFES-20. Describe the held-out HAM10000 test set, grouped cross-validation on the training portion, and the patient-level split of PAD-UFES-20 into an adaptation pool and an evaluation set. Tabulate, for each experiment, the data used for fitting, for model selection, and for evaluation. State seeds, folds, and repetitions.}
+
 \section{Feature extraction and fusion}
-\draft{List the five backbones and the factor each backbone pair isolates. Describe PCA at several retained dimensions and how image features are concatenated with age, sex, and lesion site.}
+\draft{List the five backbones and the factor each backbone pair isolates. Describe image preprocessing per backbone, PCA at several retained dimensions, and how image features are concatenated with age, sex, and lesion site. Describe encoding and imputation of clinical metadata, fit on the training portion only.}
 
-\section{Classification and uncertainty quantification}
-\draft{State the compared classifiers, how class imbalance is handled, and the selection criterion based on grouped cross-validation. Describe prediction sets from class-wise Mondrian conformal prediction and recalibration with a few labeled smartphone images.}
+\section{Classification, calibration, and conformal prediction}
+\draft{State the compared classifiers: logistic regression, KNN, Gaussian naive Bayes, SVM, random forest, XGBoost, and TabPFN. State how class imbalance is handled, the hyperparameter search space, and the selection criterion based on grouped cross-validation. Describe how probabilities are obtained and calibrated, prediction sets from class-wise Mondrian conformal prediction, and recalibration with a few labeled smartphone images.}
 
-\section{Experimental design}
-\draft{Describe E1 (in-domain), E2 (cross-domain), E3 (component ablation), E4 (few-shot target adaptation), and E5 (prediction-set calibration), each linked to its hypothesis. Describe the error analyses: confusion matrices, UMAP~\cite{mcinnes2018umap}, stratification by image quality and skin tone, and Grad-CAM~\cite{selvaraju2017gradcam}.}
+\section{Experimental design and evaluation protocol}
+\label{sec:experimental-design}
+\draft{Describe E1 (in-domain), E2 (cross-domain), E3 (component ablation), E4 (few-shot target adaptation), and E5 (prediction-set calibration), each linked to its hypothesis. Fix the primary metric (balanced accuracy), secondary metrics (macro-F1, MEL recall, ECE, coverage, prediction-set size), the number of bootstrap resamples, the resampling unit, and $\alpha$. Describe how the MEL decision threshold is chosen on validation data: maximize precision subject to a minimum MEL recall, then keep the threshold fixed for testing. Describe the additional analyses: resampling PAD-UFES-20 to the HAM10000 class prior, stratification by image quality and skin tone, confusion matrices, UMAP~\cite{mcinnes2018umap}, and occlusion sensitivity or Grad-CAM~\cite{selvaraju2017gradcam} (to be decided).}
 
 % ================= CHAPTER 4 =================
-\chapter{Implementation and experimental setup}
+\chapter{Implementation}
 
 \section{Environment and tools}
-\draft{Tabulate the hardware (Kaggle Notebook, 2 × T4 GPUs), language, libraries, and versions: PyTorch, scikit-learn, XGBoost, TabPFN, and the backbone loading library.}
+\draft{Tabulate the hardware (Kaggle Notebook, 2 × T4 GPUs), language, libraries, and versions: PyTorch, scikit-learn, XGBoost, TabPFN, and the backbone loading library. Report feature-extraction and classifier run times.}
 
-\section{Implementation workflow}
+\section{Code organization and experimental workflow}
 \draft{Describe the code organization and the steps: data preparation, GPU feature extraction, classifier training and tuning, calibration and prediction-set generation. State configuration through \texttt{configs/}, random seeds, the Git tag, and the \texttt{run.json} file for reproducibility.}
 
-\section{Model configurations}
-\draft{Tabulate hyperparameters, search ranges, and selected values for each classifier. Appendix~A holds the full table.}
+\section{Hyperparameter settings}
+\draft{Tabulate the selected hyperparameters for each classifier. Appendix~A holds the full search space.}
 
-\section{Metrics and evaluation protocol}
-\draft{Fix the primary metric (balanced accuracy), secondary metrics (macro-F1, MEL recall, ECE, coverage, prediction-set size), the number of bootstrap resamples, the resampling unit, and $\alpha$.}
+\section{Model packaging and demonstration application}
+\draft{Keep only if the group builds the demo; otherwise remove this section and mark the demo as out of scope in Section~\ref{sec:scope}. Describe the \texttt{artifacts/} layout, its metadata, and the demo interface.}
 
 % ================= CHAPTER 5 =================
 \chapter{Experimental results and discussion}
 
-\section{Classification results}
-\draft{Present E1 and E2 with 95\% confidence intervals, the E3 component comparison, and the E4 few-shot adaptation curve. Conclude on H1, H2, and H3.}
+\section{Performance degradation under domain shift}
+\draft{Present E1 and E2 with 95\% confidence intervals and per-class recall in both domains, including MEL recall and precision at the selected threshold. Separate the effect of the image domain from the effect of the class prior by resampling PAD-UFES-20. Conclude on H1.}
 
-\section{Calibration and conformal prediction results}
-\draft{Present E5: ECE, reliability diagrams, coverage, and prediction-set size in the three scenarios. Conclude on H4.}
+\section{Contribution of clinical metadata}
+\draft{Present the E3 ablation (image only, metadata only, both), stratified by sharp and blurry images, and the full PAD-UFES-20 metadata in E1. Conclude on H2.}
+
+\section{Effect of the pretrained feature extractor}
+\draft{Present the degradation for each backbone pair, the UMAP projections of both domains, and the effect of the PCA dimension. Report Derm Foundation separately as a reference. Conclude on H3.}
+
+\section{Few-shot domain adaptation}
+\draft{Present E4 as learning curves for TabPFN and XGBoost over the number of target samples per class, with the SigLIP~2 zero-shot baseline. Diagnose bias or variance from the curves and state how many target images are needed.}
+
+\section{Calibration and conformal prediction}
+\draft{Present E5: ECE, reliability diagrams, coverage, and prediction-set size in the three scenarios, per class. Conclude on H4.}
 
 \section{Error analysis}
-\draft{Present frequently confused class pairs, the domain gap in feature space, subgroup performance, and representative errors with Grad-CAM.}
+\draft{Present frequently confused class pairs in both domains, subgroup performance by skin tone with a sample-size caveat, and representative errors with saliency maps. Check whether cases that every model misclassifies lack biopsy confirmation.}
 
 \section{Discussion}
 \draft{Relate the results to the hypotheses and related work, considering the capture device, sample composition, and label source.}
 
 \section{Limitations and future work}
-\draft{State the limitations: few MEL cases, label reliability, the \texttt{akiec} mapping, the leakage risk of Derm Foundation, and the restriction to two datasets. Propose backbone fine-tuning, test-time domain adaptation, and more smartphone data.}
+\draft{State the limitations: few MEL cases, label reliability, the \texttt{akiec} mapping, the leakage risk of Derm Foundation, and the restriction to two datasets. State that the system supports and does not replace clinical diagnosis, and that the data licenses permit non-commercial use only. Propose backbone fine-tuning, test-time domain adaptation, and more smartphone data.}
 
 % ================= CONCLUSION =================
 \chapter*{Conclusion}
