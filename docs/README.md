@@ -6,7 +6,7 @@ Thư mục này chứa tài liệu dự án. Hướng dẫn cài đặt và ch�
 
 | Đường dẫn | Nội dung |
 | --- | --- |
-| [`overview/`](overview/) | Tài liệu chung về dự án. Hiện có [`idea.md`](overview/idea.md): đề cương, giải pháp, kiến trúc, dữ liệu tham khảo |
+| [`overview/`](overview/) | Tài liệu chung về dự án. Hiện có [`proposal.md`](overview/proposal.md): đề cương, giải pháp, kiến trúc, dữ liệu tham khảo |
 | [`datasets/`](datasets/) | Mô tả từng dataset: nguồn, license, kích thước, ý nghĩa trường và nhãn, nhận xét EDA |
 | [`plans/`](plans/) | Kế hoạch công việc: mục tiêu, phạm vi, các bước, tiêu chí hoàn thành |
 | [`decisions/`](decisions/) | Quyết định kỹ thuật (ADR): bối cảnh, các lựa chọn, quyết định, hệ quả |

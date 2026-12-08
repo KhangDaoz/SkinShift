@@ -1,6 +1,6 @@
 # SkinShift
 
-Repo huấn luyện mô hình cho SkinShift, đề tài phân loại tổn thương da khi đổi từ ảnh soi da (HAM10000) sang ảnh điện thoại (PAD-UFES-20). Ý tưởng và kiến trúc: [`docs/overview/idea.md`](docs/overview/idea.md). Cấu trúc thư mục và quy ước: [`AGENTS.md`](AGENTS.md). Cách viết tài liệu, plan, ADR: [`docs/README.md`](docs/README.md). Các bước từ dữ liệu tới triển khai: mục **Pipeline 8 bước** trong [`AGENTS.md`](AGENTS.md#pipeline-8-bước).
+Repo huấn luyện mô hình cho SkinShift, đề tài phân loại tổn thương da khi đổi từ ảnh soi da (HAM10000) sang ảnh điện thoại (PAD-UFES-20). Ý tưởng và kiến trúc: [`docs/overview/proposal.md`](docs/overview/proposal.md). Cấu trúc thư mục và quy ước: [`AGENTS.md`](AGENTS.md). Cách viết tài liệu, plan, ADR: [`docs/README.md`](docs/README.md). Các bước từ dữ liệu tới triển khai: mục **Pipeline 8 bước** trong [`AGENTS.md`](AGENTS.md#pipeline-8-bước).
 
 Huấn luyện chạy trên Kaggle Notebook với **GPU T4 ×2**.
 
@@ -17,7 +17,7 @@ Luôn truyền `--extra` khi chạy `uv sync`. Nếu thiếu, uv gỡ PyTorch kh
 
 ## Dữ liệu
 
-Dữ liệu không commit vào Git. Ở máy cá nhân, đặt mỗi bộ trong `data/<Dataset>/` và giữ nguyên cấu trúc gốc. Trên Kaggle, gắn qua **Add Input**. Các nguồn dự kiến dùng được liệt kê trong `docs/overview/idea.md`. Phần lớn chỉ dành cho nghiên cứu, nên kiểm tra điều kiện chia sẻ trước khi tạo Kaggle Dataset riêng.
+Dữ liệu không commit vào Git. Ở máy cá nhân, đặt mỗi bộ trong `data/<Dataset>/` và giữ nguyên cấu trúc gốc. Trên Kaggle, gắn qua **Add Input**. Các nguồn dự kiến dùng được liệt kê trong `docs/overview/proposal.md`. Phần lớn chỉ dành cho nghiên cứu, nên kiểm tra điều kiện chia sẻ trước khi tạo Kaggle Dataset riêng.
 
 ## Huấn luyện trên Kaggle
 
