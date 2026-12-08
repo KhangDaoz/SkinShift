@@ -1,7 +1,7 @@
 % Báo cáo môn Machine Learning: SkinShift (bản tiếng Việt).
 % Biên dịch: latexmk main-vi.tex trong reports/ (XeLaTeX + biber, cấu hình ở .latexmkrc).
 % Văn phong và trình bày theo mục "Báo cáo" trong AGENTS.md.
-% Định dạng theo hướng dẫn trình bày đồ án PTIT; nội dung theo checklist CLAIM 2024 và TRIPOD+AI.
+% Định dạng theo hướng dẫn trình bày đồ án PTIT.
 \documentclass[a4paper,oneside]{report}
 
 % ---------- Cỡ chữ, phông chữ ----------
@@ -118,7 +118,7 @@
 
 \chapter*{Tóm tắt}
 \addcontentsline{toc}{chapter}{Tóm tắt}
-\nhap{Khoảng 300 từ: bối cảnh, nguồn dữ liệu và cỡ mẫu, cách chia tập, phương pháp, chỉ số chính kèm khoảng tin cậy, kết luận, đường dẫn mã nguồn (CLAIM mục 2).}
+\nhap{Khoảng 300 từ: bối cảnh, nguồn dữ liệu và cỡ mẫu, cách chia tập, phương pháp, chỉ số chính kèm khoảng tin cậy, kết luận, đường dẫn mã nguồn.}
 
 \noindent Từ khóa: \nhap{tối đa 4 cụm, ví dụ: dịch chuyển miền, phân loại tổn thương da, conformal prediction, mô hình nền tảng}
 
@@ -152,14 +152,21 @@
   BCC     & Basal cell carcinoma & Ung thư tế bào đáy \\
   BKL     & Benign keratosis-like lesion & Tổn thương dạng dày sừng lành tính \\
   CI      & Confidence interval & Khoảng tin cậy \\
+  CNN     & Convolutional neural network & Mạng nơ-ron tích chập \\
   CP      & Conformal prediction & Dự đoán phù hợp \\
   CV      & Cross-validation & Kiểm định chéo \\
   ECE     & Expected calibration error & Sai số hiệu chuẩn kỳ vọng \\
+  KNN     & K-nearest neighbors & K láng giềng gần nhất \\
   MEL     & Melanoma & Ung thư hắc tố \\
+  MLE     & Maximum likelihood estimation & Ước lượng hợp lý cực đại \\
   NEV     & Nevus & Nốt ruồi \\
+  OOB     & Out-of-bag & Ngoài túi \\
   PCA     & Principal component analysis & Phân tích thành phần chính \\
   SCC     & Squamous cell carcinoma & Ung thư tế bào vảy \\
   SEK     & Seborrheic keratosis & Dày sừng tiết bã \\
+  SGD     & Stochastic gradient descent & Hạ gradient ngẫu nhiên \\
+  SVM     & Support vector machine & Máy vector hỗ trợ \\
+  UMAP    & Uniform manifold approximation and projection & Phép chiếu xấp xỉ đa tạp đồng nhất \\
   ViT     & Vision transformer & Mô hình Transformer cho ảnh \\
   \bottomrule
 \end{tabularx}
@@ -171,19 +178,20 @@
 \chapter*{Mở đầu}
 \addcontentsline{toc}{chapter}{Mở đầu}
 
-\nhap{Trình bày lý do chọn đề tài, mục tiêu, phạm vi và hướng tiếp cận (CLAIM mục 3--6).}
+\nhap{Trình bày lý do chọn đề tài, mục tiêu, đóng góp chính và bố cục năm chương của báo cáo. Phạm vi chi tiết đặt ở Mục~\ref{sec:pham-vi}.}
 
 % ================= CHƯƠNG 1 =================
 \chapter{Phát biểu bài toán và các nghiên cứu liên quan}
 
-\section{Mô tả bài toán}
-\nhap{Mô tả dịch chuyển miền giữa ảnh soi da và ảnh điện thoại, đầu vào và đầu ra của bài toán (TRIPOD+AI mục 15).}
+\section{Bối cảnh và phát biểu bài toán}
+\nhap{Nêu gánh nặng của ung thư da, khác biệt giữa ảnh soi da và ảnh điện thoại, và khoảng cách hiệu năng khi triển khai~\cite{esteva2017dermatologist}. Định nghĩa đầu vào (ảnh và thông tin lâm sàng), đầu ra (năm lớp chẩn đoán), miền nguồn HAM10000 và miền đích PAD-UFES-20. Nêu yêu cầu đối với lời giải: độ nhạy cao với MEL, xác suất được hiệu chuẩn, tập dự đoán có cam kết độ bao phủ và chi phí tính toán vừa với hạn mức GPU của Kaggle.}
 
 \section{Các nghiên cứu liên quan}
-\nhap{Tóm lược nghiên cứu về phân loại tổn thương da, dịch chuyển miền, kết hợp thông tin lâm sàng và định lượng độ bất định \cite{daneshjou2022disparities,groh2021fitzpatrick,yan2023epvt,pacheco2020impact,lu2022fair}.}
+\nhap{Tóm lược năm hướng: phân loại tổn thương da bằng học sâu~\cite{esteva2017dermatologist,tschandl2018ham10000}; dịch chuyển miền và tính công bằng~\cite{daneshjou2022disparities,groh2021fitzpatrick,yan2023epvt}; kết hợp ảnh và dữ liệu lâm sàng~\cite{pacheco2020impact,pacheco2020padufes20}; mô hình nền tảng cho ảnh và dữ liệu bảng~\cite{simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation,hollmann2025tabpfn}; định lượng độ bất định~\cite{lu2022fair,angelopoulos2021gentle}. Kết thúc bằng khoảng trống mà đề tài giải quyết.}
 
-\section{Giải pháp và giả thuyết nghiên cứu}
-\nhap{Tóm tắt hướng tiếp cận và nêu cách kiểm chứng các giả thuyết (CLAIM mục 4).}
+\section{Mục tiêu, giả thuyết và phạm vi}
+\label{sec:pham-vi}
+\nhap{Nêu mục tiêu nghiên cứu và các giả thuyết ở Bảng~\ref{tab:gia-thuyet}. Nêu phạm vi: năm lớp chẩn đoán chung, hai bộ dữ liệu công khai, backbone giữ nguyên trọng số; không tinh chỉnh toàn bộ mạng, không thích ứng miền lúc suy luận, không thêm bộ dữ liệu thứ ba.}
 
 Bảng~\ref{tab:gia-thuyet} liệt kê bốn giả thuyết và phương pháp kiểm chứng từng giả thuyết.
 
@@ -206,25 +214,51 @@ Bảng~\ref{tab:gia-thuyet} liệt kê bốn giả thuyết và phương pháp k
 % ================= CHƯƠNG 2 =================
 \chapter{Cơ sở lý thuyết}
 
-\section{Biểu diễn đặc trưng ảnh}
-\nhap{Trình bày các phương pháp trích xuất đặc trưng từ mô hình tiền huấn luyện \cite{tan2019efficientnet,simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation}.}
+\nhap{Một đoạn dẫn: chương trình bày các khái niệm, mô hình toán học và thuật toán làm nền cho phương pháp ở Chương~3, theo hệ thống ký hiệu của giáo trình học máy của Bishop~\cite{bishop2006pattern}.}
 
-\section{Giảm chiều và phân loại}
-\nhap{Trình bày PCA và các bộ phân loại dùng trong nghiên cứu \cite{cortes1995support,breiman2001random,chen2016xgboost,hollmann2025tabpfn,priorlabs2025tabpfn25}.}
+\section{Học có giám sát và tối ưu hóa}
+\nhap{Phát biểu học có giám sát và khả năng tổng quát hóa. Trình bày định lý Bayes, ước lượng hợp lý cực đại và hàm mất mát entropy chéo~\cite{bishop2006pattern}. Giải thích quá khớp, đánh đổi độ chệch và phương sai, chính quy hóa L1 và L2. Trình bày hạ gradient và các biến thể batch, SGD, mini-batch, chuẩn hóa đặc trưng và tìm kiếm siêu tham số.}
+
+\section{Dịch chuyển miền và học chuyển giao}
+\nhap{Định nghĩa dịch chuyển miền khi $P_S(\mathbf{x},y)\neq P_T(\mathbf{x},y)$ và phân biệt dịch chuyển hiệp biến, dịch chuyển nhãn, dịch chuyển khái niệm~\cite{morenotorres2012unifying}. Nêu trực giác của cận sai số trên miền đích. Định nghĩa học chuyển giao và cách dùng mạng tiền huấn luyện làm bộ trích đặc trưng cố định~\cite{pan2010survey}.}
+
+\section{Biểu diễn ảnh và giảm chiều đặc trưng}
+\nhap{Trình bày nguyên lý của CNN và ViT~\cite{tan2019efficientnet}, các phương thức tiền huấn luyện có nhãn, tự giám sát và đối chiếu ảnh--văn bản~\cite{simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation}. Trình bày PCA và tỷ lệ phương sai được giữ lại.}
+
+\section{Các mô hình phân loại}
+\nhap{Trình bày nguyên lý, hàm mục tiêu và siêu tham số chính của: KNN (chỉ giữ nếu dùng làm mốc); hồi quy logistic và softmax; SVM với lề mềm và hàm nhân~\cite{cortes1995support}; cây quyết định và rừng ngẫu nhiên~\cite{breiman2001random}; tăng cường gradient và XGBoost~\cite{chen2016xgboost}; TabPFN và học trong ngữ cảnh~\cite{hollmann2025tabpfn,priorlabs2025tabpfn25}.}
+
+\section{Đánh giá và lựa chọn mô hình}
+\nhap{Phân biệt lựa chọn mô hình với đánh giá độc lập. Trình bày kiểm định chéo theo nhóm và lồng nhau, các dạng rò rỉ dữ liệu, chỉ số cho dữ liệu mất cân bằng gồm recall, macro-F1 và độ chính xác cân bằng, và khoảng tin cậy bootstrap~\cite{bishop2006pattern}.}
 
 \section{Hiệu chuẩn và định lượng độ bất định}
-\nhap{Giải thích hiệu chuẩn xác suất, sai số hiệu chuẩn kỳ vọng \cite{guo2017calibration} và tập dự đoán conformal \cite{angelopoulos2021gentle,vovk2005algorithmic}.}
+\nhap{Định nghĩa hiệu chuẩn xác suất và ECE ở phương trình~\eqref{eq:ece}~\cite{guo2017calibration}. Trình bày dự đoán phù hợp chia tách, cam kết độ bao phủ ở phương trình~\eqref{eq:coverage}, biến thể Mondrian theo lớp~\cite{angelopoulos2021gentle} và mức suy giảm khi dữ liệu không hoán đổi được~\cite{barber2023conformal}.}
 
 \begin{equation}
   \mathrm{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \left| \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \right|
   \label{eq:ece}
 \end{equation}
 
-% ================= CHƯƠNG 3 =================
-\chapter{Dữ liệu và phương pháp}
+\begin{equation}
+  \mathbb{P}\bigl(Y_{n+1} \in \mathcal{C}(X_{n+1})\bigr) \geq 1 - \alpha
+  \label{eq:coverage}
+\end{equation}
 
-\section{Dữ liệu và nguồn gốc nhãn}
-\nhap{Mô tả HAM10000 và PAD-UFES-20, nguồn và độ tin cậy của nhãn, số mẫu qua các bước chọn lọc và đặc điểm từng tập \cite{tschandl2018ham10000,pacheco2020padufes20} (CLAIM mục 7--8, 13--18, 35--36).}
+% ================= CHƯƠNG 3 =================
+\chapter{Phương pháp đề xuất}
+
+\section{Tổng quan phương pháp}
+\nhap{Mô tả luồng xử lý: ảnh qua backbone giữ nguyên trọng số, PCA, ghép với dữ liệu lâm sàng, bộ phân loại, dự đoán phù hợp, kèm sơ đồ quy trình tổng thể. Nêu rõ điểm mới của đề tài và lý do giữ nguyên backbone.}
+
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=\linewidth]{pipeline}
+%   \caption{Sơ đồ quy trình tổng thể của SkinShift}
+%   \label{fig:pipeline}
+% \end{figure}
+
+\section{Dữ liệu và tiền xử lý}
+\nhap{Mô tả nguồn dữ liệu, cách xác lập chẩn đoán và độ tin cậy của nhãn~\cite{tschandl2018ham10000,pacheco2020padufes20}. Trình bày kết quả phân tích khám phá: phân bố lớp, đặc điểm lâm sàng, tỷ lệ thiếu dữ liệu, chất lượng ảnh. Mô tả chia tập theo tổn thương và theo bệnh nhân, xử lý ảnh, mã hóa và điền khuyết dữ liệu lâm sàng, chỉ ước lượng trên phần huấn luyện.}
 
 Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về năm lớp chẩn đoán chung. Hai lớp \texttt{df} và \texttt{vasc} của HAM10000 bị loại vì PAD-UFES-20 không có.
 
@@ -245,55 +279,68 @@ Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về 
   \end{tabularx}
 \end{table}
 
-\section{Chia tập và tiền xử lý}
-\nhap{Nêu vai trò từng tập, cách chia theo tổn thương hoặc bệnh nhân, cách xử lý ảnh và dữ liệu lâm sàng (CLAIM mục 9--10, 12, 19--21, 33).}
+\section{Trích xuất và kết hợp đặc trưng}
+\nhap{Liệt kê năm backbone và yếu tố mỗi cặp backbone cho phép so sánh. Mô tả PCA với nhiều số chiều giữ lại và cách ghép đặc trưng ảnh với tuổi, giới và vị trí tổn thương.}
 
-\section{Quy trình huấn luyện và dự đoán}
-\nhap{Trình bày sơ đồ quy trình, từ trích xuất và kết hợp đặc trưng đến phân loại và hiệu chuẩn (CLAIM mục 22--27).}
-% \begin{figure}[htbp]
-%   \centering
-%   \includegraphics[width=\linewidth]{pipeline}
-%   \caption{Sơ đồ quy trình tổng thể của SkinShift}
-%   \label{fig:pipeline}
-% \end{figure}
+\section{Phân loại và định lượng độ bất định}
+\nhap{Nêu các bộ phân loại so sánh, cách xử lý mất cân bằng lớp và tiêu chí chọn cấu hình bằng kiểm định chéo theo nhóm. Mô tả cách sinh tập dự đoán bằng dự đoán phù hợp Mondrian và hiệu chuẩn lại bằng một số ít ảnh điện thoại có nhãn.}
+
+\section{Thiết kế thí nghiệm}
+\nhap{Mô tả E1 (cùng miền), E2 (chéo miền), E3 (đóng góp từng thành phần), E4 (thích ứng với ít mẫu đích) và E5 (hiệu chuẩn tập dự đoán), mỗi thí nghiệm gắn với giả thuyết tương ứng. Mô tả các phân tích lỗi: ma trận nhầm lẫn, UMAP~\cite{mcinnes2018umap}, phân tầng theo chất lượng ảnh và tông da, Grad-CAM~\cite{selvaraju2017gradcam}.}
 
 % ================= CHƯƠNG 4 =================
-\chapter{Kết quả thực nghiệm và phân tích}
+\chapter{Triển khai và thiết lập thực nghiệm}
 
-\section{Thiết lập thực nghiệm}
-\nhap{Mô tả kịch bản đánh giá, cách chọn mô hình, chỉ số đánh giá và cách tính khoảng tin cậy (CLAIM mục 23, 25--30).}
+\section{Môi trường và công cụ}
+\nhap{Lập bảng phần cứng (Kaggle Notebook, GPU T4 ×2), ngôn ngữ, thư viện và phiên bản: PyTorch, scikit-learn, XGBoost, TabPFN, thư viện tải backbone.}
 
-\section{Kết quả thực nghiệm}
-\nhap{Báo cáo hiệu năng cùng miền và khác miền, kèm khoảng tin cậy và kết quả theo nhóm con (CLAIM mục 32--33, 37--38).}
+\section{Quy trình triển khai}
+\nhap{Mô tả tổ chức mã nguồn và các bước: chuẩn bị dữ liệu, trích xuất đặc trưng trên GPU, huấn luyện và tinh chỉnh bộ phân loại, hiệu chuẩn và sinh tập dự đoán. Nêu cách cấu hình qua \texttt{configs/}, hạt giống ngẫu nhiên, tag Git và tệp \texttt{run.json} để tái lập kết quả.}
 
-\section{Phân tích và thảo luận}
-\nhap{Phân tích lỗi và đối chiếu kết quả với các giả thuyết. Thảo luận ý nghĩa và phạm vi áp dụng của kết quả (CLAIM mục 39--41).}
+\section{Cấu hình mô hình}
+\nhap{Lập bảng siêu tham số, miền tìm kiếm và giá trị được chọn cho từng bộ phân loại. Bảng đầy đủ đặt ở Phụ lục~A.}
+
+\section{Chỉ số và giao thức đánh giá}
+\nhap{Chốt chỉ số chính (độ chính xác cân bằng), chỉ số phụ (macro-F1, recall MEL, ECE, độ bao phủ, kích thước tập dự đoán), số lần lấy mẫu bootstrap, đơn vị lấy mẫu lại và mức $\alpha$.}
+
+% ================= CHƯƠNG 5 =================
+\chapter{Kết quả thực nghiệm và thảo luận}
+
+\section{Kết quả phân loại}
+\nhap{Trình bày E1 và E2 kèm khoảng tin cậy 95\%, kết quả so sánh thành phần E3 và đường thích ứng ít mẫu E4. Kết luận về H1, H2 và H3.}
+
+\section{Kết quả hiệu chuẩn và dự đoán phù hợp}
+\nhap{Trình bày E5: ECE, biểu đồ độ tin cậy, độ bao phủ và kích thước tập dự đoán trong ba kịch bản. Kết luận về H4.}
+
+\section{Phân tích lỗi}
+\nhap{Trình bày các cặp lớp dễ nhầm, khoảng cách giữa hai miền trong không gian đặc trưng, hiệu năng theo nhóm con và các ca sai tiêu biểu kèm Grad-CAM.}
+
+\section{Thảo luận}
+\nhap{Đối chiếu kết quả với giả thuyết và nghiên cứu liên quan, xem xét ảnh hưởng của thiết bị chụp, thành phần mẫu và nguồn nhãn.}
+
+\section{Hạn chế và hướng phát triển}
+\nhap{Nêu hạn chế về số ca MEL, độ tin cậy nhãn, ánh xạ \texttt{akiec}, nguy cơ rò rỉ của Derm Foundation và phạm vi hai bộ dữ liệu. Đề xuất tinh chỉnh backbone, thích ứng miền lúc suy luận, thêm dữ liệu ảnh điện thoại.}
 
 % ================= KẾT LUẬN =================
 \chapter*{Kết luận}
 \addcontentsline{toc}{chapter}{Kết luận}
 
-\nhap{Tóm tắt kết quả và đóng góp chính, nêu hạn chế và hướng phát triển (CLAIM mục 40--41).}
+\nhap{Trả lời câu hỏi nghiên cứu, tóm tắt đóng góp chính, nhắc ngắn gọn hạn chế quan trọng nhất và hướng phát triển ưu tiên.}
 
 % ================= TÀI LIỆU THAM KHẢO =================
 \cleardoublepage
 \phantomsection
-\addcontentsline{toc}{chapter}{\bibname}
-\printbibheading
-% Bỏ chú thích khi có tài liệu tiếng Việt (keywords = {vi}):
-% \printbibliography[keyword=vi,heading=subbibliography,title={Tài liệu tiếng Việt}]
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\printbibheading[title={Tài liệu tham khảo}]
 % Ngắt từ theo tiếng Anh cho tài liệu tiếng Anh.
 \begin{otherlanguage}{english}
-\printbibliography[keyword=en,heading=subbibliography,title={Tài liệu tiếng Anh}]
-\printbibliography[keyword=web,heading=subbibliography,title={Trang web}]
+\printbibliography[heading=none]
 \end{otherlanguage}
 
 % ================= PHỤ LỤC =================
 \appendix
-\chapter{Cấu hình siêu tham số và nguồn gốc thực nghiệm}
-\nhap{Bảng siêu tham số đầy đủ, tag Git, đường dẫn phiên bản Kaggle Notebook, nơi tải dữ liệu và mã nguồn (CLAIM mục 43, TRIPOD+AI mục 18e, 18f).}
+\chapter{Cấu hình và thông tin tái lập thí nghiệm}
+\nhap{Bảng siêu tham số đầy đủ, tag Git, đường dẫn phiên bản Kaggle Notebook, nơi tải dữ liệu và mã nguồn.}
 
-\chapter{Bảng đối chiếu checklist CLAIM}
-\nhap{44 mục của CLAIM 2024 \cite{tejani2024claim}: Có, Không hoặc Không áp dụng, kèm vị trí trong báo cáo. Bổ sung các mục 12e, 14, 15, 16, 20c, 27a của TRIPOD+AI \cite{collins2024tripodai}.}
 
 \end{document}

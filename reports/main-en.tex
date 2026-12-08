@@ -1,7 +1,7 @@
 % Machine Learning course report: SkinShift (English version).
 % Build: latexmk main-en.tex in reports/ (XeLaTeX + biber, configured in .latexmkrc).
 % Mirrors the structure of main-vi.tex. Keep both in sync.
-% Layout follows the PTIT thesis guideline; content follows CLAIM 2024 and TRIPOD+AI.
+% Layout follows the PTIT thesis guideline.
 \documentclass[a4paper,oneside]{report}
 
 % ---------- Cỡ chữ, phông chữ ----------
@@ -121,7 +121,7 @@
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-\draft{About 300 words: context, data sources and sample sizes, data partitioning, method, main metrics with confidence intervals, conclusion, code availability (CLAIM item 2).}
+\draft{About 300 words: context, data sources and sample sizes, data partitioning, method, main metrics with confidence intervals, conclusion, code availability.}
 
 \noindent Keywords: \draft{up to four, e.g. domain shift, skin lesion classification, conformal prediction, foundation models}
 
@@ -154,14 +154,21 @@
   BCC     & Basal cell carcinoma \\
   BKL     & Benign keratosis-like lesion \\
   CI      & Confidence interval \\
+  CNN     & Convolutional neural network \\
   CP      & Conformal prediction \\
   CV      & Cross-validation \\
   ECE     & Expected calibration error \\
+  KNN     & K-nearest neighbors \\
   MEL     & Melanoma \\
+  MLE     & Maximum likelihood estimation \\
   NEV     & Nevus \\
+  OOB     & Out-of-bag \\
   PCA     & Principal component analysis \\
   SCC     & Squamous cell carcinoma \\
   SEK     & Seborrheic keratosis \\
+  SGD     & Stochastic gradient descent \\
+  SVM     & Support vector machine \\
+  UMAP    & Uniform manifold approximation and projection \\
   ViT     & Vision transformer \\
   \bottomrule
 \end{tabularx}
@@ -173,19 +180,20 @@
 \chapter*{Introduction}
 \addcontentsline{toc}{chapter}{Introduction}
 
-\draft{State the motivation, objectives, scope, and approach (CLAIM items 3--6).}
+\draft{State the motivation, objectives, main contributions, and the structure of the five chapters. Section~\ref{sec:scope} gives the detailed scope.}
 
 % ================= CHAPTER 1 =================
 \chapter{Problem formulation and related work}
 
-\section{Problem description}
-\draft{Describe the shift from dermoscopic to smartphone images and define the task inputs and outputs (TRIPOD+AI item 15).}
+\section{Background and problem statement}
+\draft{State the burden of skin cancer, the difference between dermoscopic and smartphone images, and the performance gap at deployment~\cite{esteva2017dermatologist}. Define the input (image and clinical information), the output (five diagnostic classes), the source domain HAM10000, and the target domain PAD-UFES-20. State the solution requirements: high sensitivity for MEL, calibrated probabilities, prediction sets with a coverage guarantee, and a compute cost that fits the Kaggle GPU quota.}
 
 \section{Related work}
-\draft{Summarize prior work on skin lesion classification, domain shift, use of clinical information, and uncertainty quantification \cite{daneshjou2022disparities,groh2021fitzpatrick,yan2023epvt,pacheco2020impact,lu2022fair}.}
+\draft{Summarize five lines of work: deep learning for skin lesion classification~\cite{esteva2017dermatologist,tschandl2018ham10000}; domain shift and fairness~\cite{daneshjou2022disparities,groh2021fitzpatrick,yan2023epvt}; combining images and clinical data~\cite{pacheco2020impact,pacheco2020padufes20}; foundation models for images and tabular data~\cite{simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation,hollmann2025tabpfn}; uncertainty quantification~\cite{lu2022fair,angelopoulos2021gentle}. End with the gap this project addresses.}
 
-\section{Proposed approach and research hypotheses}
-\draft{Summarize the approach and explain how the hypotheses will be tested (CLAIM item 4).}
+\section{Objectives, hypotheses, and scope}
+\label{sec:scope}
+\draft{State the research objectives and the hypotheses in Table~\ref{tab:hypotheses}. State the scope: five shared diagnostic classes, two public datasets, frozen backbones; no full fine-tuning, no test-time domain adaptation, no third dataset.}
 
 Table~\ref{tab:hypotheses} lists the four hypotheses and the procedure used to validate each one.
 
@@ -199,100 +207,139 @@ Table~\ref{tab:hypotheses} lists the four hypotheses and the procedure used to v
     \midrule
     H1 & A model trained on dermoscopic images degrades sharply on smartphone images, most of all on MEL & Compare E1 with E2, focusing on MEL recall \\
     H2 & Clinical data helps the model, especially on low-quality images & Image-only versus image plus clinical data, split by sharp and blurry images \\
-    H3 & Feature robustness depends more on the training paradigm than on the architecture & Compare degradation across backbone pairs that differ in one factor \\
-    H4 & Conformal prediction loses its guarantee under shift and recovers after recalibration & Measure coverage in the three E5 scenarios \\
+    H3 & Feature robustness depends more on the training method than on the architecture & Compare degradation between backbone pairs that differ in one factor \\
+    H4 & Conformal prediction loses its guarantee under domain shift and recovers it after recalibration & Measure coverage in the three E5 scenarios \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
 % ================= CHAPTER 2 =================
-\chapter{Theoretical foundations}
+\chapter{Theoretical background}
 
-\section{Image feature representations}
-\draft{Describe feature extraction from pretrained models \cite{tan2019efficientnet,simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation}.}
+\draft{One lead paragraph: this chapter presents the concepts, mathematical models, and algorithms that underpin the method in Chapter~3, following the notation of Bishop's machine learning textbook~\cite{bishop2006pattern}.}
 
-\section{Dimensionality reduction and classification}
-\draft{Describe PCA and the classifiers used in the study \cite{cortes1995support,breiman2001random,chen2016xgboost,hollmann2025tabpfn,priorlabs2025tabpfn25}.}
+\section{Supervised learning and optimization}
+\draft{State supervised learning and generalization. Present Bayes' theorem, maximum likelihood estimation, and the cross-entropy loss~\cite{bishop2006pattern}. Explain overfitting, the bias--variance trade-off, and L1 and L2 regularization. Present gradient descent with batch, SGD, and mini-batch variants, feature standardization, and hyperparameter search.}
+
+\section{Domain shift and transfer learning}
+\draft{Define domain shift as $P_S(\mathbf{x},y)\neq P_T(\mathbf{x},y)$ and distinguish covariate, label, and concept shift~\cite{morenotorres2012unifying}. Give the intuition of the target-domain error bound. Define transfer learning and the use of a pretrained network as a fixed feature extractor~\cite{pan2010survey}.}
+
+\section{Image representation and dimensionality reduction}
+\draft{Present the principles of CNNs and ViTs~\cite{tan2019efficientnet} and supervised, self-supervised, and image--text contrastive pretraining~\cite{simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation}. Present PCA and explained variance.}
+
+\section{Classification models}
+\draft{Present the principle, objective, and main hyperparameters of: KNN (keep only if used as a baseline); logistic regression and softmax; soft-margin and kernel SVMs~\cite{cortes1995support}; decision trees and random forests~\cite{breiman2001random}; gradient boosting and XGBoost~\cite{chen2016xgboost}; TabPFN and in-context learning~\cite{hollmann2025tabpfn,priorlabs2025tabpfn25}.}
+
+\section{Model evaluation and selection}
+\draft{Distinguish model selection from independent assessment. Present grouped and nested cross-validation, forms of data leakage, metrics for imbalanced data including recall, macro-F1, and balanced accuracy, and bootstrap confidence intervals~\cite{bishop2006pattern}.}
 
 \section{Calibration and uncertainty quantification}
-\draft{Explain probability calibration, expected calibration error \cite{guo2017calibration}, and conformal prediction sets \cite{angelopoulos2021gentle,vovk2005algorithmic}.}
+\draft{Define probability calibration and ECE in Equation~\eqref{eq:ece}~\cite{guo2017calibration}. Present split conformal prediction, the coverage guarantee in Equation~\eqref{eq:coverage}, the class-wise Mondrian variant~\cite{angelopoulos2021gentle}, and coverage loss without exchangeability~\cite{barber2023conformal}.}
 
 \begin{equation}
   \mathrm{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \left| \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \right|
   \label{eq:ece}
 \end{equation}
 
+\begin{equation}
+  \mathbb{P}\bigl(Y_{n+1} \in \mathcal{C}(X_{n+1})\bigr) \geq 1 - \alpha
+  \label{eq:coverage}
+\end{equation}
+
 % ================= CHAPTER 3 =================
-\chapter{Data and methods}
+\chapter{Proposed method}
 
-\section{Datasets and reference standard}
-\draft{Describe HAM10000 and PAD-UFES-20, the source and reliability of the labels, sample selection counts, and the characteristics of each partition \cite{tschandl2018ham10000,pacheco2020padufes20} (CLAIM items 7--8, 13--18, 35--36).}
+\section{Method overview}
+\draft{Describe the pipeline: images through a frozen backbone, PCA, concatenation with clinical data, a classifier, and conformal prediction, with a diagram of the overall pipeline. State what is new in this project and why the backbone stays frozen.}
 
-Table~\ref{tab:labels} maps the original labels of both datasets to five shared diagnostic classes. HAM10000 classes \texttt{df} and \texttt{vasc} are excluded because PAD-UFES-20 lacks them.
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=\linewidth]{pipeline}
+%   \caption{Overall SkinShift pipeline}
+%   \label{fig:pipeline}
+% \end{figure}
+
+\section{Data and preprocessing}
+\draft{Describe the data sources, how diagnoses were established, and label reliability~\cite{tschandl2018ham10000,pacheco2020padufes20}. Present exploratory findings: class distribution, clinical characteristics, missing-data rates, and image quality. Describe splitting by lesion and by patient, image processing, and encoding and imputation of clinical data, fit on the training portion only.}
+
+Table~\ref{tab:label-mapping} maps the original labels of both datasets to five shared diagnostic classes. The HAM10000 classes \texttt{df} and \texttt{vasc} are excluded because PAD-UFES-20 does not contain them.
 
 \begin{table}[htbp]
   \centering
-  \caption{Mapping of original labels to five shared diagnostic classes}
-  \label{tab:labels}
+  \caption{Mapping of original labels to the five shared diagnostic classes}
+  \label{tab:label-mapping}
   \begin{tabularx}{\linewidth}{@{}lLll@{}}
     \toprule
-    Class   & Meaning                                     & HAM10000       & PAD-UFES-20 \\
+    Shared class & Meaning & HAM10000 & PAD-UFES-20 \\
     \midrule
-    AK/SCC  & Actinic keratosis, squamous cell carcinoma & \texttt{akiec} & ACK, SCC \\
-    BCC     & Basal cell carcinoma                        & \texttt{bcc}   & BCC \\
-    BKL/SEK & Benign keratosis                            & \texttt{bkl}   & SEK \\
-    MEL     & Melanoma                                    & \texttt{mel}   & MEL \\
-    NEV     & Nevus                                       & \texttt{nv}    & NEV \\
+    AK/SCC  & Actinic keratosis and squamous cell carcinoma & \texttt{akiec} & ACK, SCC \\
+    BCC     & Basal cell carcinoma                          & \texttt{bcc}   & BCC \\
+    BKL/SEK & Benign keratosis                              & \texttt{bkl}   & SEK \\
+    MEL     & Melanoma                                      & \texttt{mel}   & MEL \\
+    NEV     & Nevus                                         & \texttt{nv}    & NEV \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\section{Data splitting and preprocessing}
-\draft{Describe the purpose of each partition, grouping by lesion or patient, and preprocessing of images and clinical data (CLAIM items 9--10, 12, 19--21, 33).}
+\section{Feature extraction and fusion}
+\draft{List the five backbones and the factor each backbone pair isolates. Describe PCA at several retained dimensions and how image features are concatenated with age, sex, and lesion site.}
 
-\section{Training and prediction pipeline}
-\draft{Present the pipeline diagram, from feature extraction and fusion through classification and calibration (CLAIM items 22--27).}
-% \begin{figure}[htbp]
-%   \centering
-%   \includegraphics[width=\linewidth]{pipeline}
-%   \caption{Overview of the SkinShift pipeline}
-%   \label{fig:pipeline}
-% \end{figure}
+\section{Classification and uncertainty quantification}
+\draft{State the compared classifiers, how class imbalance is handled, and the selection criterion based on grouped cross-validation. Describe prediction sets from class-wise Mondrian conformal prediction and recalibration with a few labeled smartphone images.}
+
+\section{Experimental design}
+\draft{Describe E1 (in-domain), E2 (cross-domain), E3 (component ablation), E4 (few-shot target adaptation), and E5 (prediction-set calibration), each linked to its hypothesis. Describe the error analyses: confusion matrices, UMAP~\cite{mcinnes2018umap}, stratification by image quality and skin tone, and Grad-CAM~\cite{selvaraju2017gradcam}.}
 
 % ================= CHAPTER 4 =================
-\chapter{Experimental results and analysis}
+\chapter{Implementation and experimental setup}
 
-\section{Experimental setup}
-\draft{Describe the evaluation scenarios, model selection, evaluation metrics, and confidence interval estimation (CLAIM items 23, 25--30).}
+\section{Environment and tools}
+\draft{Tabulate the hardware (Kaggle Notebook, 2 × T4 GPUs), language, libraries, and versions: PyTorch, scikit-learn, XGBoost, TabPFN, and the backbone loading library.}
 
-\section{Experimental results}
-\draft{Report in-domain and cross-domain performance, with confidence intervals and subgroup results (CLAIM items 32--33, 37--38).}
+\section{Implementation workflow}
+\draft{Describe the code organization and the steps: data preparation, GPU feature extraction, classifier training and tuning, calibration and prediction-set generation. State configuration through \texttt{configs/}, random seeds, the Git tag, and the \texttt{run.json} file for reproducibility.}
 
-\section{Analysis and discussion}
-\draft{Analyze errors and assess the hypotheses against the results. Discuss the implications and scope of the findings (CLAIM items 39--41).}
+\section{Model configurations}
+\draft{Tabulate hyperparameters, search ranges, and selected values for each classifier. Appendix~A holds the full table.}
+
+\section{Metrics and evaluation protocol}
+\draft{Fix the primary metric (balanced accuracy), secondary metrics (macro-F1, MEL recall, ECE, coverage, prediction-set size), the number of bootstrap resamples, the resampling unit, and $\alpha$.}
+
+% ================= CHAPTER 5 =================
+\chapter{Experimental results and discussion}
+
+\section{Classification results}
+\draft{Present E1 and E2 with 95\% confidence intervals, the E3 component comparison, and the E4 few-shot adaptation curve. Conclude on H1, H2, and H3.}
+
+\section{Calibration and conformal prediction results}
+\draft{Present E5: ECE, reliability diagrams, coverage, and prediction-set size in the three scenarios. Conclude on H4.}
+
+\section{Error analysis}
+\draft{Present frequently confused class pairs, the domain gap in feature space, subgroup performance, and representative errors with Grad-CAM.}
+
+\section{Discussion}
+\draft{Relate the results to the hypotheses and related work, considering the capture device, sample composition, and label source.}
+
+\section{Limitations and future work}
+\draft{State the limitations: few MEL cases, label reliability, the \texttt{akiec} mapping, the leakage risk of Derm Foundation, and the restriction to two datasets. Propose backbone fine-tuning, test-time domain adaptation, and more smartphone data.}
 
 % ================= CONCLUSION =================
 \chapter*{Conclusion}
 \addcontentsline{toc}{chapter}{Conclusion}
 
-\draft{Summarize the main results and contributions, limitations, and future directions (CLAIM items 40--41).}
+\draft{Answer the research question, summarize the main contributions, and briefly restate the most important limitation and the priority direction for future work.}
 
 % ================= REFERENCES =================
 \cleardoublepage
 \phantomsection
-\addcontentsline{toc}{chapter}{\bibname}
-\printbibheading
-% Uncomment once Vietnamese sources exist (keywords = {vi}):
-% \printbibliography[keyword=vi,heading=subbibliography,title={Vietnamese-language publications}]
-\printbibliography[keyword=en,heading=subbibliography,title={English-language publications}]
-\printbibliography[keyword=web,heading=subbibliography,title={Online resources}]
+\addcontentsline{toc}{chapter}{References}
+\printbibheading[title={References}]
+\printbibliography[heading=none]
 
 % ================= APPENDICES =================
 \appendix
-\chapter{Hyperparameter settings and experiment provenance}
-\draft{Full hyperparameter table, Git tag, Kaggle Notebook version link, data and code availability (CLAIM item 43, TRIPOD+AI items 18e, 18f).}
+\chapter{Experimental settings and reproducibility}
+\draft{Full hyperparameter table, Git tag, Kaggle Notebook version link, data and code availability.}
 
-\chapter{CLAIM checklist}
-\draft{The 44 CLAIM 2024 items \cite{tejani2024claim}: Yes, No or N/A, with the location in this report. Add TRIPOD+AI items 12e, 14, 15, 16, 20c, 27a \cite{collins2024tripodai}.}
 
 \end{document}

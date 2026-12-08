@@ -115,7 +115,7 @@ Script chọn hoặc đánh giá mô hình:
 - **Dấu chấm với ngoặc đơn.** Nếu phần trong ngoặc thuộc câu đang viết, đặt dấu chấm sau ngoặc đóng, như `Nhóm đánh giá năm lớp (xem Bảng 3.1).` Nếu cả câu đứng riêng trong ngoặc, đặt dấu chấm trước ngoặc đóng, như `(Bảng đầy đủ nằm ở Phụ lục A.)`
 - **In đậm và in nghiêng.** Để LaTeX định dạng bìa và đề mục. Trong thân bài, dùng chữ đứng, không đậm cho văn bản và tên mô hình. In nghiêng thuật ngữ tiếng Anh khi giới thiệu kèm bản dịch lần đầu. Viết biến bằng chế độ toán và dùng `\texttt{}` cho tên tệp, lệnh và nhãn gốc.
 - Đặt chú thích trên bảng, dưới hình và dẫn chiếu trong văn bản. Trích nguồn cho mọi nội dung lấy từ tài liệu khác.
-- Nêu nguồn và độ tin cậy của nhãn, luồng chọn mẫu, cách chia tập, khoảng tin cậy, hiệu năng theo nhóm con, lỗi và nơi lấy mã nguồn, dữ liệu. Đối chiếu [CLAIM 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11304031/) ở Phụ lục B và tham khảo thêm [TRIPOD+AI](https://pmc.ncbi.nlm.nih.gov/articles/PMC11019967/).
+- Nêu nguồn và độ tin cậy của nhãn, luồng chọn mẫu, cách chia tập, khoảng tin cậy, hiệu năng theo nhóm con, lỗi và nơi lấy mã nguồn, dữ liệu.
 - Lấy số liệu từ `metrics.json` của lần chạy có tag Git. Nêu đóng góp, hạn chế và hướng phát triển trong kết luận.
 - Biên dịch hai bản trong `reports/` bằng `latexmk -xelatex main-vi.tex main-en.tex` (cần `biber`).
 
