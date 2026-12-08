@@ -192,7 +192,7 @@
 \label{sec:pham-vi}
 \nhap{Nêu mục tiêu nghiên cứu và các giả thuyết ở Bảng~\ref{tab:gia-thuyet}. Nêu phạm vi: năm lớp chẩn đoán chung, hai bộ dữ liệu công khai, backbone giữ nguyên trọng số; không tinh chỉnh toàn bộ mạng, không thích ứng miền lúc suy luận, không thêm bộ dữ liệu thứ ba.}
 
-Bảng~\ref{tab:gia-thuyet} liệt kê bốn giả thuyết và phương pháp kiểm chứng từng giả thuyết. Các thí nghiệm E1--E5 được định nghĩa ở Mục~\ref{sec:thiet-ke}.
+`Bảng~\ref{tab:gia-thuyet} liệt kê bốn giả thuyết và phương pháp kiểm chứng từng giả thuyết. Các thí nghiệm E1--E3 được định nghĩa ở Mục~\ref{sec:thiet-ke}.
 
 \begin{table}[htbp]
   \centering
@@ -202,10 +202,10 @@ Bảng~\ref{tab:gia-thuyet} liệt kê bốn giả thuyết và phương pháp k
     \toprule
     Mã & Giả thuyết & Phương pháp kiểm chứng \\
     \midrule
-    H1 & Mô hình học trên ảnh soi da giảm mạnh trên ảnh điện thoại, nặng nhất ở MEL & So sánh E1 với E2, xem riêng recall của MEL \\
-    H2 & Dữ liệu lâm sàng giúp mô hình, nhất là khi ảnh kém chất lượng & So sánh chỉ dùng ảnh với dùng ảnh và lâm sàng, tách nhóm ảnh nét và ảnh mờ \\
-    H3 & Độ bền của đặc trưng phụ thuộc vào cách học hơn là kiến trúc & So sánh mức suy giảm giữa các cặp backbone chỉ khác một yếu tố \\
-    H4 & Conformal prediction mất cam kết dưới dịch chuyển miền và khôi phục được khi hiệu chuẩn lại & Đo độ bao phủ trong ba kịch bản của E5 \\
+    H1 & Mô hình học trên ảnh soi da giảm hiệu năng khi kiểm thử trên ảnh điện thoại & So kết quả trên ảnh điện thoại của mô hình học từ ảnh soi da với mô hình học từ chính ảnh điện thoại, tính chung và theo từng lớp (E1) \\
+    H2 & Thông tin lâm sàng giúp mô hình phân loại tốt hơn, nhất là khi ảnh kém chất lượng & So mô hình có và không có thông tin lâm sàng, xét riêng ảnh nét và ảnh mờ (E2) \\
+    H3 & Lựa chọn backbone ảnh hưởng đến mức giảm hiệu năng khi đổi thiết bị chụp & So mức giảm hiệu năng giữa các backbone (E1) \\
+    H4 & Mức tin cậy mà mô hình cam kết trên ảnh soi da không còn đúng trên ảnh điện thoại & Đo độ bao phủ của tập dự đoán trong bốn kịch bản của E3 \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -280,17 +280,17 @@ Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về 
 \end{table}
 
 \section{Phân chia dữ liệu}
-\nhap{Nêu đơn vị độc lập: tổn thương với HAM10000, bệnh nhân với PAD-UFES-20. Mô tả tập test giữ riêng của HAM10000, kiểm định chéo theo nhóm trên phần huấn luyện, và cách chia PAD-UFES-20 theo bệnh nhân thành phần dùng để thích ứng và phần dùng để đánh giá. Lập bảng dữ liệu dùng để fit, chọn mô hình và đánh giá trong từng thí nghiệm. Nêu seed, số fold và số lần lặp.}
+\nhap{Nêu đơn vị độc lập: tổn thương với HAM10000, bệnh nhân với PAD-UFES-20. Mô tả cách chia HAM10000 thành train, validation và test theo tổn thương, và PAD-UFES-20 thành train, calib và test theo bệnh nhân, với tập test PAD-UFES-20 cố định dùng chung cho mọi thí nghiệm. Nêu nguyên tắc chọn cấu hình chỉ trên dữ liệu của miền huấn luyện. Lập bảng dữ liệu dùng để fit, chọn mô hình và đánh giá trong từng thí nghiệm. Nêu seed, số fold và số lần lặp.}
 
 \section{Trích xuất và kết hợp đặc trưng}
-\nhap{Liệt kê năm backbone và yếu tố mỗi cặp backbone cho phép so sánh. Mô tả tiền xử lý ảnh theo từng backbone, PCA với nhiều số chiều giữ lại và cách ghép đặc trưng ảnh với tuổi, giới và vị trí tổn thương. Mô tả mã hóa và điền khuyết thông tin lâm sàng, chỉ ước lượng trên phần huấn luyện.}
+\nhap{Liệt kê năm backbone và các yếu tố khác nhau giữa chúng: cách học, dữ liệu tiền huấn luyện và kích thước. Mô tả tiền xử lý ảnh theo từng backbone, PCA với nhiều số chiều giữ lại và cách ghép đặc trưng ảnh với tuổi, giới và vị trí tổn thương. Mô tả mã hóa và điền khuyết thông tin lâm sàng, chỉ ước lượng trên phần huấn luyện.}
 
 \section{Phân loại, hiệu chuẩn xác suất và conformal prediction}
-\nhap{Nêu các bộ phân loại so sánh: hồi quy logistic, KNN, Gaussian naive Bayes, SVM, Random Forest, XGBoost và TabPFN. Nêu cách xử lý mất cân bằng lớp, miền tìm kiếm siêu tham số và tiêu chí chọn cấu hình bằng kiểm định chéo theo nhóm. Mô tả cách lấy và hiệu chuẩn xác suất, cách sinh tập dự đoán bằng Mondrian conformal prediction và hiệu chuẩn lại bằng một số ít ảnh điện thoại có nhãn.}
+\nhap{Nêu các bộ phân loại so sánh: hồi quy logistic, KNN, Gaussian naive Bayes, SVM, Random Forest, XGBoost và TabPFN. Nêu cách xử lý mất cân bằng lớp, miền tìm kiếm siêu tham số và tiêu chí chọn cấu hình bằng kiểm định chéo theo nhóm. Mô tả cách lấy và hiệu chuẩn xác suất, cách sinh tập dự đoán bằng split conformal prediction và biến thể Mondrian, và cách hiệu chuẩn lại bằng tập calib của PAD-UFES-20.}
 
 \section{Thiết kế thực nghiệm và quy trình đánh giá}
 \label{sec:thiet-ke}
-\nhap{Mô tả E1 (cùng miền), E2 (chéo miền), E3 (đóng góp từng thành phần), E4 (thích ứng với ít mẫu đích) và E5 (hiệu chuẩn tập dự đoán), mỗi thí nghiệm gắn với giả thuyết tương ứng. Chốt chỉ số chính (độ chính xác cân bằng), chỉ số phụ (macro-F1, recall MEL, ECE, độ bao phủ, kích thước tập dự đoán), số lần lấy mẫu bootstrap, đơn vị lấy mẫu lại và mức $\alpha$. Mô tả cách chọn ngưỡng quyết định cho MEL trên dữ liệu validation: tối đa precision với ràng buộc recall MEL tối thiểu, sau đó giữ cố định ngưỡng khi đánh giá trên test. Mô tả các phân tích bổ sung: lấy mẫu lại PAD-UFES-20 theo tỷ lệ lớp của HAM10000, phân tầng theo chất lượng ảnh và tông da, ma trận nhầm lẫn, UMAP~\cite{mcinnes2018umap}, occlusion sensitivity hoặc Grad-CAM~\cite{selvaraju2017gradcam} (chờ chốt).}
+\nhap{Mô tả bước chọn cấu hình (backbone, bộ phân loại, số chiều PCA) kèm learning curve, rồi ba thí nghiệm: E1 (đổi miền và so sánh backbone, mốc chính là mô hình học trên PAD-UFES-20, kèm biến thể chỉnh prior theo tỷ lệ lớp của miền đích), E2 (thông tin lâm sàng ở hai bối cảnh) và E3 (conformal prediction ở bốn kịch bản), mỗi thí nghiệm gắn với giả thuyết tương ứng. Chốt chỉ số chính (độ chính xác cân bằng), chỉ số phụ (macro-F1, recall MEL, ECE, độ bao phủ, kích thước tập dự đoán), số lần lấy mẫu bootstrap, đơn vị lấy mẫu lại và mức $\alpha$. Mô tả cách chọn ngưỡng quyết định cho MEL trên dữ liệu validation: tối đa precision với ràng buộc recall MEL tối thiểu, sau đó giữ cố định ngưỡng khi đánh giá trên test. Nêu khoảng tin cậy bootstrap theo bệnh nhân và paired bootstrap cho hiệu số giữa hai mô hình. Mô tả các phân tích bổ sung: phân tầng theo chất lượng ảnh và tông da, ma trận nhầm lẫn, UMAP~\cite{mcinnes2018umap} kèm bộ phân loại đoán miền, occlusion sensitivity hoặc Grad-CAM~\cite{selvaraju2017gradcam} nếu còn thời gian.}
 
 % ================= CHƯƠNG 4 =================
 \chapter{Triển khai}
@@ -302,7 +302,7 @@ Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về 
 \nhap{Mô tả tổ chức mã nguồn và các bước: chuẩn bị dữ liệu, trích xuất đặc trưng trên GPU, huấn luyện và tinh chỉnh bộ phân loại, hiệu chuẩn và sinh tập dự đoán. Nêu cách cấu hình qua \texttt{configs/}, hạt giống ngẫu nhiên, tag Git và tệp \texttt{run.json} để tái lập kết quả.}
 
 \section{Cấu hình siêu tham số}
-\nhap{Lập bảng siêu tham số được chọn cho từng bộ phân loại. Miền tìm kiếm đầy đủ đặt ở Phụ lục~A.}
+\nhap{Lập bảng siêu tham số được chọn cho từng bộ phân loại và trình bày learning curve của cấu hình được chọn ở mỗi miền. Miền tìm kiếm đầy đủ đặt ở Phụ lục~A.}
 
 \section{Đóng gói mô hình và ứng dụng minh họa}
 \nhap{Chỉ giữ nếu nhóm làm demo; nếu không thì bỏ mục này và ghi demo là ngoài phạm vi ở Mục~\ref{sec:pham-vi}. Mô tả cấu trúc \texttt{artifacts/}, metadata và giao diện demo.}
@@ -311,19 +311,16 @@ Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về 
 \chapter{Kết quả thực nghiệm và thảo luận}
 
 \section{Suy giảm hiệu năng dưới dịch chuyển miền}
-\nhap{Trình bày E1 và E2 kèm khoảng tin cậy 95\% và recall từng lớp ở hai miền, gồm recall và precision của MEL tại ngưỡng đã chọn. Tách phần suy giảm do miền ảnh khỏi phần do tỷ lệ lớp bằng cách lấy mẫu lại PAD-UFES-20. Kết luận về H1.}
+\nhap{Trình bày E1: kết quả trên tập test PAD-UFES-20 của mô hình học trên HAM10000 và mô hình học trên PAD-UFES-20, kèm khoảng tin cậy 95\% và recall từng lớp, gồm recall và precision của MEL tại ngưỡng đã chọn. Tách phần suy giảm do miền ảnh khỏi phần do tỷ lệ lớp bằng biến thể chỉnh prior. Kết luận về H1.}
 
 \section{Đóng góp của thông tin lâm sàng}
-\nhap{Trình bày ablation E3 (chỉ ảnh, chỉ lâm sàng, cả hai), phân tầng theo ảnh nét và ảnh mờ, và kết quả dùng đủ thông tin lâm sàng của PAD-UFES-20 trong E1. Kết luận về H2.}
+\nhap{Trình bày E2: ba kiểu đầu vào (chỉ ảnh, chỉ lâm sàng, cả hai) khi đổi miền với ba trường chung và khi cùng miền PAD-UFES-20 với các trường riêng, phân tầng theo ảnh nét và ảnh mờ. Kết luận về H2.}
 
 \section{Ảnh hưởng của mô hình trích xuất đặc trưng}
-\nhap{Trình bày mức suy giảm theo từng cặp backbone, UMAP của hai miền và ảnh hưởng của số chiều PCA. Báo cáo Derm Foundation riêng làm mốc tham chiếu. Kết luận về H3.}
-
-\section{Thích ứng miền với ít mẫu có nhãn}
-\nhap{Trình bày E4 dưới dạng learning curve của TabPFN và XGBoost theo số mẫu đích mỗi lớp, kèm mốc zero-shot của SigLIP~2. Chẩn đoán độ chệch hoặc phương sai từ đường cong và nêu cần bao nhiêu ảnh đích.}
+\nhap{Trình bày mức suy giảm của từng backbone trong E1 kèm khoảng tin cậy của hiệu số, UMAP của hai miền và độ chính xác của bộ phân loại đoán miền. Báo cáo Derm Foundation riêng làm mốc tham chiếu. Kết luận về H3.}
 
 \section{Hiệu chuẩn xác suất và conformal prediction}
-\nhap{Trình bày E5: ECE, biểu đồ độ tin cậy, độ bao phủ và kích thước tập dự đoán trong ba kịch bản, theo từng lớp. Kết luận về H4.}
+\nhap{Trình bày E3: ECE, biểu đồ độ tin cậy, độ bao phủ và kích thước tập dự đoán trong bốn kịch bản, chung và theo từng lớp. Kết luận về H4.}
 
 \section{Phân tích lỗi}
 \nhap{Trình bày các cặp lớp dễ nhầm ở hai miền, hiệu năng theo tông da kèm lưu ý cỡ mẫu, và các ca sai tiêu biểu kèm bản đồ giải thích. Kiểm tra xem các ca mọi mô hình đều sai có thiếu xác nhận sinh thiết không.}
