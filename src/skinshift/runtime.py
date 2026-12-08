@@ -77,7 +77,15 @@ def sha256_file(path: Path) -> str:
 
 def environment(runtime: Runtime) -> dict:
     """Software and hardware facts needed to reproduce a run."""
+    from importlib import metadata
+
     device = runtime.device
+    libraries = {}
+    for name in ("numpy", "scikit-learn", "xgboost", "timm", "transformers", "tabpfn"):
+        try:
+            libraries[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            libraries[name] = None
     return {
         "python": sys.version.split()[0],
         "torch": torch.__version__,
@@ -85,6 +93,7 @@ def environment(runtime: Runtime) -> dict:
         "device": torch.cuda.get_device_name(device) if device.type == "cuda" else "cpu",
         "world_size": runtime.world_size,
         "fp16": runtime.fp16,
+        "libraries": libraries,
     }
 
 

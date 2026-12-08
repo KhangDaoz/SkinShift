@@ -1,0 +1,7 @@
+{
+  "seed": 2026,
+  "bootstrap": 1000,
+  "smoke": {
+    "bootstrap": 20
+  }
+}
