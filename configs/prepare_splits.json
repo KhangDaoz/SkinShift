@@ -1,0 +1,30 @@
+{
+  "seed": 2026,
+  "ham10000": {
+    "parts": [
+      "train",
+      "val",
+      "test"
+    ],
+    "fractions": [
+      0.7,
+      0.15,
+      0.15
+    ]
+  },
+  "pad_ufes_20": {
+    "parts": [
+      "train",
+      "calib",
+      "test"
+    ],
+    "fractions": [
+      0.6,
+      0.2,
+      0.2
+    ]
+  },
+  "sharpness_width": 512,
+  "workers": 8,
+  "smoke_rows_per_dataset": 200
+}
