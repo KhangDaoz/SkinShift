@@ -157,7 +157,6 @@
   CNN     & Convolutional neural network \\
   CP      & Conformal prediction \\
   CV      & Cross-validation \\
-  ECE     & Expected calibration error \\
   KNN     & K-nearest neighbors \\
   MEL     & Melanoma \\
   MLE     & Maximum likelihood estimation \\
@@ -185,7 +184,7 @@
 \chapter{Problem formulation and related work}
 
 \section{Background and problem statement}
-\draft{State the burden of skin cancer, the difference between dermoscopic and smartphone images, and the performance gap at deployment~\cite{esteva2017dermatologist}. Define the input (image and clinical information), the output (five diagnostic classes), the source domain HAM10000, and the target domain PAD-UFES-20. State the solution requirements: high sensitivity for MEL, calibrated probabilities, prediction sets with a coverage guarantee, and a compute cost that fits the Kaggle GPU quota.}
+\draft{State the burden of skin cancer, the difference between dermoscopic and smartphone images, and the performance gap at deployment~\cite{esteva2017dermatologist}. Define the input (image and clinical information), the output (five diagnostic classes), the source domain HAM10000, and the target domain PAD-UFES-20. State the solution requirements: high sensitivity for MEL, prediction sets with a coverage guarantee, and a compute cost that fits the Kaggle GPU quota.}
 
 \section{Related work}
 \draft{Summarize five lines of work: deep learning for skin lesion classification~\cite{esteva2017dermatologist,tschandl2018ham10000}; domain shift and fairness~\cite{daneshjou2022disparities,groh2021fitzpatrick,yan2023epvt}; combining images and clinical data~\cite{pacheco2020impact,pacheco2020padufes20}; foundation models for images and tabular data~\cite{simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation,hollmann2025tabpfn}; uncertainty quantification~\cite{lu2022fair,angelopoulos2021gentle}. End with the gap this project addresses.}
@@ -230,16 +229,11 @@ Table~\ref{tab:hypotheses} lists the four hypotheses and the procedure used to v
 \draft{Present the principle, objective, and main hyperparameters of: logistic regression and softmax; KNN with distance choice and feature scaling; Gaussian naive Bayes~\cite{james2013islr}; soft-margin and kernel SVMs~\cite{cortes1995support}; decision trees and random forests~\cite{breiman2001random}; gradient boosting and XGBoost~\cite{chen2016xgboost}; TabPFN and in-context learning~\cite{hollmann2025tabpfn,priorlabs2025tabpfn25}.}
 
 \section{Model assessment and selection}
-\draft{Distinguish model selection from independent assessment. Present grouped and nested cross-validation, forms of data leakage, metrics for imbalanced data including recall, macro-F1, and balanced accuracy, decision thresholds selected on separate validation data, learning curves, and bootstrap confidence intervals~\cite{james2013islr,bishop2006pattern}.}
+\draft{Distinguish model selection from independent assessment. Present grouped cross-validation, forms of data leakage, metrics for imbalanced data including recall, macro-F1, and balanced accuracy, learning curves, and group-level bootstrap confidence intervals~\cite{james2013islr,bishop2006pattern}.}
 
-\section{Probability calibration and conformal prediction}
+\section{Conformal prediction}
 \label{sec:cp}
-\draft{Define probability calibration and ECE in Equation~\eqref{eq:ece}~\cite{guo2017calibration}. Present split conformal prediction, the coverage guarantee in Equation~\eqref{eq:coverage}, the class-wise Mondrian variant~\cite{angelopoulos2021gentle}, and coverage loss without exchangeability~\cite{barber2023conformal}.}
-
-\begin{equation}
-  \mathrm{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \left| \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \right|
-  \label{eq:ece}
-\end{equation}
+\draft{Present split conformal prediction~\cite{vovk2005algorithmic,angelopoulos2021gentle}, the coverage guarantee in Equation~\eqref{eq:coverage}, the class-wise Mondrian variant~\cite{angelopoulos2021gentle}, and coverage loss without exchangeability~\cite{barber2023conformal}.}
 
 \begin{equation}
   \mathbb{P}\bigl(Y_{n+1} \in \mathcal{C}(X_{n+1})\bigr) \geq 1 - \alpha
@@ -285,14 +279,14 @@ Table~\ref{tab:label-mapping} maps the original labels of both datasets to five 
 \draft{State the independent unit: lesion for HAM10000, patient for PAD-UFES-20. Describe the lesion-level split of HAM10000 into train, validation, and test sets, and the patient-level split of PAD-UFES-20 into train, calibration, and test sets, with one fixed PAD-UFES-20 test set shared by all experiments. State that configurations are selected only on data from the training domain. Tabulate, for each experiment, the data used for fitting, for model selection, and for evaluation. State seeds, folds, and repetitions.}
 
 \section{Feature extraction and fusion}
-\draft{List the five backbones and the factors in which they differ: training method, pretraining data, and size. Describe image preprocessing per backbone, PCA at several retained dimensions, and how image features are concatenated with age, sex, and lesion site. Describe encoding and imputation of clinical metadata, fit on the training portion only.}
+\draft{List the five backbones and the factors in which they differ: training method, pretraining data, and size. Describe image preprocessing per backbone, PCA at several retained dimensions, and how image features are concatenated with the clinical fields selected after exploratory analysis. Describe encoding and imputation of clinical metadata, fit on the training portion only.}
 
-\section{Classification, calibration, and conformal prediction}
-\draft{State the compared classifiers: logistic regression, KNN, Gaussian naive Bayes, SVM, random forest, XGBoost, and TabPFN. State how class imbalance is handled, the hyperparameter search space, and the selection criterion based on grouped cross-validation. Describe how probabilities are obtained and calibrated, prediction sets from split conformal prediction and its class-wise Mondrian variant, and recalibration on the PAD-UFES-20 calibration set.}
+\section{Classification and conformal prediction}
+\draft{State the compared classifiers: logistic regression, KNN, Gaussian naive Bayes, SVM, random forest, XGBoost, and TabPFN. State how class imbalance is handled, the hyperparameter search space, and how configurations are selected: on the HAM10000 validation set for models trained on HAM10000, and by patient-level cross-validation on the PAD-UFES-20 training set for models trained on PAD-UFES-20. Describe how probabilities are obtained, prediction sets from split conformal prediction and its class-wise Mondrian variant, and recalibration on the PAD-UFES-20 calibration set.}
 
 \section{Experimental design and evaluation protocol}
 \label{sec:experimental-design}
-\draft{Describe the configuration-selection step (backbone, classifier, PCA dimension) with learning curves, then the three experiments: E1 (domain shift and backbone comparison, with the model trained on PAD-UFES-20 as the main reference and a prior-adjusted variant using the target class prior), E2 (clinical metadata in two settings), and E3 (conformal prediction in four scenarios), each linked to its hypothesis. Fix the primary metric (balanced accuracy), secondary metrics (macro-F1, MEL recall, ECE, coverage, prediction-set size), the number of bootstrap resamples, the resampling unit, and $\alpha$. Describe how the MEL decision threshold is chosen on validation data: maximize precision subject to a minimum MEL recall, then keep the threshold fixed for testing. State the patient-level bootstrap confidence intervals and the paired bootstrap for differences between two models. Describe the additional analyses: stratification by image quality and skin tone, confusion matrices, UMAP~\cite{mcinnes2018umap} with a domain classifier, and occlusion sensitivity or Grad-CAM~\cite{selvaraju2017gradcam} if time permits.}
+\draft{Describe the configuration-selection step (backbone, classifier, PCA dimension) with learning curves, then the three experiments: E1 (domain shift and backbone comparison, with the model trained on PAD-UFES-20 as the main reference and a prior-adjusted variant using the target class prior), E2 (clinical metadata in two settings, using the main backbone selected on the HAM10000 validation set, with the test set split into sharp and blurry images by a threshold taken from the training set), and E3 (conformal prediction in four scenarios, using the model trained on HAM10000 with the main backbone), each linked to its hypothesis. Fix the primary metrics (balanced accuracy~\cite{codella2019skin} and per-class recall), the secondary metric (macro-F1, compared only on the same test set~\cite{opitz2024closer}), the conformal prediction metrics (overall and per-class coverage, average prediction-set size~\cite{angelopoulos2021gentle,lu2022fair,mehrtens2025pitfalls}), the number of bootstrap resamples, and $\alpha$. State the 95\% confidence intervals from bootstrap resampling by patient for PAD-UFES-20 and by lesion for HAM10000, and the confidence interval of the difference when two models are compared on the same test set. State that MEL recall on PAD-UFES-20 is descriptive only, because the class has only 52 images from 36 patients. Describe the error analysis methods: side-by-side confusion matrices of the two E1 models, subgroup performance by image quality and patient characteristics, UMAP~\cite{mcinnes2018umap} with a domain classifier, review of misclassified cases, and Grad-CAM~\cite{selvaraju2017gradcam} if time permits.}
 
 % ================= CHAPTER 4 =================
 \chapter{Implementation}
@@ -301,7 +295,7 @@ Table~\ref{tab:label-mapping} maps the original labels of both datasets to five 
 \draft{Tabulate the hardware (Kaggle Notebook, 2 × T4 GPUs), language, libraries, and versions: PyTorch, scikit-learn, XGBoost, TabPFN, and the backbone loading library. Report feature-extraction and classifier run times.}
 
 \section{Code organization and experimental workflow}
-\draft{Describe the code organization and the steps: data preparation, GPU feature extraction, classifier training and tuning, calibration and prediction-set generation. State configuration through \texttt{configs/}, random seeds, the Git tag, and the \texttt{run.json} file for reproducibility.}
+\draft{Describe the code organization and the steps: data preparation, GPU feature extraction, classifier training and tuning, and prediction-set generation with conformal prediction. State configuration through \texttt{configs/}, random seeds, the Git tag, and the \texttt{run.json} file for reproducibility.}
 
 \section{Hyperparameter settings}
 \draft{Tabulate the selected hyperparameters for each classifier and show learning curves of the selected configuration in each domain. Appendix~A holds the full search space.}
@@ -313,19 +307,19 @@ Table~\ref{tab:label-mapping} maps the original labels of both datasets to five 
 \chapter{Experimental results and discussion}
 
 \section{Performance degradation under domain shift}
-\draft{Present E1: results on the PAD-UFES-20 test set of the model trained on HAM10000 and the model trained on PAD-UFES-20, with 95\% confidence intervals and per-class recall, including MEL recall and precision at the selected threshold. Separate the effect of the image domain from the effect of the class prior with the prior-adjusted variant. Conclude on H1.}
+\draft{Present E1: results on the PAD-UFES-20 test set of the model trained on HAM10000 and the model trained on PAD-UFES-20, with 95\% confidence intervals and per-class recall. MEL recall is descriptive only. Separate the effect of the image domain from the effect of the class prior with the prior-adjusted variant. Conclude on H1.}
 
 \section{Contribution of clinical metadata}
-\draft{Present E2: three input types (image only, metadata only, both) under domain shift with the three shared fields and within PAD-UFES-20 with its extra fields, stratified by sharp and blurry images. Conclude on H2.}
+\draft{Present E2: three input types (image only, metadata only, both) under domain shift with the shared fields and within PAD-UFES-20 with its extra fields, stratified by sharp and blurry images. Conclude on H2.}
 
 \section{Effect of the pretrained feature extractor}
 \draft{Present the degradation of each backbone in E1 with confidence intervals for the differences, the UMAP projections of both domains, and the accuracy of the domain classifier. Report Derm Foundation separately as a reference. Conclude on H3.}
 
-\section{Calibration and conformal prediction}
-\draft{Present E3: ECE, reliability diagrams, coverage, and prediction-set size in the four scenarios, overall and per class. Conclude on H4.}
+\section{Conformal prediction under domain shift}
+\draft{Present E3: coverage and average prediction-set size in the four scenarios, overall and per class. Conclude on H4.}
 
 \section{Error analysis}
-\draft{Present frequently confused class pairs in both domains, subgroup performance by skin tone with a sample-size caveat, and representative errors with saliency maps. Check whether cases that every model misclassifies lack biopsy confirmation.}
+\draft{Place the confusion matrices of the two E1 models side by side to show which class pairs are confused more often after the change of capture device. Present subgroup performance by image quality and patient characteristics, with small subgroups reported descriptively. Review misclassified cases, prioritizing confident errors, to find shared causes such as blurry images, easily confused lesions, or possibly wrong labels. Illustrate with Grad-CAM if time permits. Check whether cases that every model misclassifies lack biopsy confirmation.}
 
 \section{Discussion}
 \draft{Relate the results to the hypotheses and related work, considering the capture device, sample composition, and label source.}
