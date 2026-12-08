@@ -74,7 +74,7 @@ Bảng dưới liệt kê các chỉ số đánh giá và giả thuyết mà m�
 | Chỉ số | Ý nghĩa | Vai trò | Giả thuyết |
 | --- | --- | --- | --- |
 | Balanced accuracy, per-class recall | Trung bình recall của các lớp; recall từng lớp | Chỉ số chính, không phụ thuộc tỷ lệ lớp trong tập test (Codella et al., 2019). Recall từng lớp cho biết bệnh nào suy giảm nặng nhất, gồm MEL | H1, H2, H3 |
-| Macro-F1 | Trung bình F1 của các lớp | Chỉ số phụ, bổ sung precision. Chỉ so trên cùng một tập test (Opitz & Burst, 2024) | H1, H2, H3 |
+| Macro-F1 | Trung bình F1 của các lớp | Chỉ số phụ, bổ sung precision. Chỉ so trên cùng một tập test (Opitz, 2024) | H1, H2, H3 |
 | Coverage | Tỷ lệ tập dự đoán chứa đúng bệnh, chung và theo lớp | Kiểm tra cam kết của Conformal Prediction khi đổi miền (Lu et al., 2022; Mehrtens et al., 2025) | H4 |
 | Average set size | Số nhãn trung bình trong tập dự đoán | Đo tính hữu ích của tập dự đoán (Angelopoulos & Bates, 2021) | H4 |
 
@@ -141,6 +141,6 @@ Các việc chính làm tuần tự, việc sau dùng đầu ra của việc tr�
 - Vovk, V., Gammerman, A., & Shafer, G. (2005). *Algorithmic Learning in a Random World*. Springer.
 - McInnes, L., Healy, J., & Melville, J. (2018). UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction. arXiv:1802.03426.
 - Codella, N. et al. (2019). Skin Lesion Analysis Toward Melanoma Detection 2018: A Challenge Hosted by the International Skin Imaging Collaboration (ISIC). arXiv:1902.03368.
-- Opitz, J., & Burst, S. (2024). A Closer Look at Classification Evaluation Metrics and a Critical Reflection of Common Evaluation Practice. *TACL*, 12. arXiv:2404.16958.
+- Opitz, J. (2024). A Closer Look at Classification Evaluation Metrics and a Critical Reflection of Common Evaluation Practice. *TACL*, 12. arXiv:2404.16958.
 - Mehrtens, H., Bucher, T., & Brinker, T. J. (2025). Pitfalls of Conformal Predictions for Medical Image Classification. arXiv:2506.18162.
 - Lu, C., Lemay, A., Chang, K., Hoebel, K., & Kalpathy-Cramer, J. (2022). Fair Conformal Predictors for Applications in Medical Imaging. *AAAI 2022*.
