@@ -60,11 +60,11 @@ Thông tin lâm sàng ──► Làm sạch, mã hóa, điền thiếu ───
 | SigLIP 2 | Học từ cặp ảnh và chữ. Thêm kiểu học thứ ba và cho phép phân loại zero-shot bằng câu mô tả. |
 | Derm Foundation | Model chuyên ảnh da liễu của Google (BiT-M ResNet101x3, vector 6144 chiều, ảnh vào 448×448). Đã được huấn luyện trên ảnh da từ nhiều loại thiết bị, kể cả điện thoại và máy soi da, cùng "một số ảnh công khai" không nêu tên, nên không loại trừ được việc đã thấy HAM10000 hoặc PAD-UFES-20. Vì vậy chỉ dùng làm mốc tham chiếu, kèm ghi chú rủi ro rò rỉ. |
 | PCA | Giảm vector ảnh từ hàng trăm đến hàng nghìn chiều xuống 16–128 chiều, để phần ảnh không lấn át vài cột lâm sàng và để vừa giới hạn đầu vào của TabPFN. |
-| LR, SVM, Random Forest, XGBoost | Bộ phân loại đã học trong môn, được tinh chỉnh kỹ để làm mốc so sánh công bằng. |
+| LR, KNN, Naive Bayes, SVM, Random Forest, XGBoost | Bộ phân loại kinh điển, được tinh chỉnh kỹ để làm mốc so sánh công bằng. KNN và Gaussian Naive Bayes chạy trên vector PCA nên gần như không tốn thêm thời gian. |
 | TabPFN v2.5 | Foundation model cho dữ liệu bảng. Mô hình đọc dữ liệu train như một ngữ cảnh rồi dự đoán ngay, không cần huấn luyện lại, nên thêm ảnh mới chỉ là thêm vào ngữ cảnh. Bản v2.5 nhận ngữ cảnh lớn hơn v2 nên dùng được toàn bộ HAM10000 sau khi lọc lớp. |
 | Conformal Prediction | Trả về tập nhãn, ví dụ {BCC, AK/SCC}, kèm cam kết chứa bệnh thật với xác suất chọn trước như 90%. Tập từ hai nhãn trở lên là tín hiệu nên chuyển ca cho bác sĩ. Cam kết chỉ đúng khi dữ liệu hiệu chuẩn và dữ liệu thật cùng phân phối. |
 
-Với các thành phần trên, đề tài đáp ứng yêu cầu môn học ở cả hai phía: transfer learning, PCA, bốn bộ phân loại kinh điển, cross-validation và tinh chỉnh siêu tham số là kiến thức đã học, còn DINOv3, SigLIP 2, Derm Foundation, TabPFN v2.5 và Conformal Prediction là phần kiến thức mới.
+Với các thành phần trên, đề tài đáp ứng yêu cầu môn học ở cả hai phía: transfer learning, PCA, các bộ phân loại kinh điển, cross-validation, tinh chỉnh siêu tham số, chọn ngưỡng quyết định và learning curve là kiến thức đã học, còn DINOv3, SigLIP 2, Derm Foundation, TabPFN v2.5 và Conformal Prediction là phần kiến thức mới.
 
 ## 4. Thí nghiệm và đánh giá
 
@@ -72,11 +72,11 @@ Với các thành phần trên, đề tài đáp ứng yêu cầu môn học ở
 | --- | --- | --- | --- |
 | E1 | Cùng miền | Huấn luyện và kiểm thử trong cùng một bộ bằng cross-validation. Cho mức hiệu năng tốt nhất có thể đạt, và trên PAD-UFES-20 thử được đủ 21 trường lâm sàng. | Mốc cho H1, H3; kiểm tra H2 |
 | E2 | Đổi miền | Huấn luyện trên HAM10000, kiểm thử trên PAD-UFES-20, chỉ dùng tuổi, giới và vị trí vì đây là các trường hai bộ có chung. | H1, H3 |
-| E3 | Ablation | Lần lượt bật tắt từng thành phần: chỉ ảnh, chỉ lâm sàng, cả hai; năm backbone; nhiều mức PCA; năm bộ phân loại. | H2, H3 |
-| E4 | Thích ứng ít mẫu | Thêm 0, 5, 10, 25, 50 ảnh PAD-UFES-20 mỗi lớp, so sánh TabPFN với XGBoost huấn luyện lại trên cùng dữ liệu, kèm mốc zero-shot của SigLIP 2 không dùng ảnh PAD nào. | Mô hình nào thích ứng nhanh hơn với miền mới |
+| E3 | Ablation | Lần lượt bật tắt từng thành phần: chỉ ảnh, chỉ lâm sàng, cả hai; năm backbone; nhiều mức PCA; các bộ phân loại. | H2, H3 |
+| E4 | Thích ứng ít mẫu | Thêm 0, 5, 10, 25, 50 ảnh PAD-UFES-20 mỗi lớp, so sánh TabPFN với XGBoost huấn luyện lại trên cùng dữ liệu, kèm mốc zero-shot của SigLIP 2 không dùng ảnh PAD nào. Kết quả trình bày dưới dạng learning curve. | Mô hình nào thích ứng nhanh hơn với miền mới |
 | E5 | Conformal Prediction | Chạy ở ba kịch bản: hiệu chuẩn và kiểm thử cùng trên HAM10000; hiệu chuẩn trên HAM10000 nhưng kiểm thử trên PAD-UFES-20; hiệu chuẩn lại bằng vài chục ảnh PAD-UFES-20 theo từng lớp, gọi là Mondrian CP. | H4 |
 
-Vì dữ liệu mất cân bằng mạnh, accuracy thông thường dễ gây hiểu lầm: chỉ đoán "nốt ruồi" cũng đạt khoảng 67% trên HAM10000. Nhóm dùng balanced accuracy và macro-F1 để mọi lớp được tính đều, trong đó quan trọng nhất là recall của lớp MEL, vì bỏ sót ung thư hắc tố là lỗi nguy hiểm nhất. Bên cạnh đó, ECE đo xem xác suất mô hình đưa ra có khớp tỷ lệ đúng thật không, còn với Conformal Prediction thì theo dõi độ bao phủ thực tế và kích thước trung bình của tập dự đoán. Do lớp MEL ở PAD-UFES-20 chỉ có khoảng 50 ảnh, mọi chỉ số chính đều kèm khoảng tin cậy 95% tính bằng bootstrap.
+Vì dữ liệu mất cân bằng mạnh, accuracy thông thường dễ gây hiểu lầm: chỉ đoán "nốt ruồi" cũng đạt khoảng 67% trên HAM10000. Nhóm dùng balanced accuracy và macro-F1 để mọi lớp được tính đều, trong đó quan trọng nhất là recall của lớp MEL, vì bỏ sót ung thư hắc tố là lỗi nguy hiểm nhất. Ngưỡng quyết định cho MEL được chọn trên tập validation: tối đa precision với ràng buộc recall MEL tối thiểu, rồi giữ cố định khi đánh giá trên test. Bên cạnh đó, ECE đo xem xác suất mô hình đưa ra có khớp tỷ lệ đúng thật không, còn với Conformal Prediction thì theo dõi độ bao phủ thực tế và kích thước trung bình của tập dự đoán. Do lớp MEL ở PAD-UFES-20 chỉ có khoảng 50 ảnh, mọi chỉ số chính đều kèm khoảng tin cậy 95% tính bằng bootstrap.
 
 Phần phân tích lỗi đi từ tổng quát đến chi tiết. Confusion matrix của hai miền được đặt cạnh nhau để thấy cặp bệnh nào bị nhầm nhiều hơn khi đổi thiết bị, còn UMAP chiếu vector đặc trưng xuống mặt phẳng để xem hai miền tách nhau đến đâu với mỗi backbone, qua đó cho bằng chứng trực quan về H3. Tiếp theo, nhóm đo độ nét và độ sáng từng ảnh để xem ảnh mờ có sai nhiều hơn không và thông tin lâm sàng bù được bao nhiêu, đồng thời lấy mẫu lại PAD-UFES-20 theo tỷ lệ bệnh của HAM10000 để tách phần suy giảm do ảnh khỏi phần do tỷ lệ bệnh. Cuối cùng là hiệu năng theo tông da Fitzpatrick, kèm lưu ý cỡ mẫu nhỏ, và 8 đến 12 ca sai tiêu biểu trình bày cùng Grad-CAM để thấy mô hình đang chú ý vào vùng nào của ảnh.
 
