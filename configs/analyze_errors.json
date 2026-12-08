@@ -1,0 +1,32 @@
+{
+  "seed": 2026,
+  "backbone": "main",
+  "umap": {
+    "ham_rows": 1500,
+    "pca_dim": 50,
+    "n_neighbors": 30,
+    "min_dist": 0.3
+  },
+  "domain_classifier": {
+    "pca_dim": 64,
+    "C": 1,
+    "folds": 5
+  },
+  "top_errors": 12,
+  "bootstrap": 1000,
+  "smoke": {
+    "bootstrap": 20,
+    "umap": {
+      "ham_rows": 60,
+      "pca_dim": 5,
+      "n_neighbors": 5,
+      "min_dist": 0.3
+    },
+    "domain_classifier": {
+      "pca_dim": 5,
+      "C": 1,
+      "folds": 2
+    },
+    "top_errors": 4
+  }
+}
