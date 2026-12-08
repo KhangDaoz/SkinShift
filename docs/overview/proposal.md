@@ -49,7 +49,7 @@ Bảng so sánh cho thấy hai bộ khác nhau không chỉ ở chất lượng 
 Thông tin lâm sàng ──► Làm sạch, mã hóa, điền thiếu ───────┘
 ```
 
-Đề tài không huấn luyện lại mạng xử lý ảnh. Một backbone đã huấn luyện sẵn được giữ nguyên và chỉ dùng để biến mỗi ảnh thành một vector đặc trưng. Vector này được PCA giảm chiều, ghép với thông tin lâm sàng thành một dòng dữ liệu bảng rồi đưa vào bộ phân loại, và cuối cùng Conformal Prediction biến xác suất đầu ra thành một tập chẩn đoán. GPU chỉ cần dùng một lần để trích đặc trưng, và việc này chạy trên một GPU, nên nhóm tiết kiệm được quota Kaggle. Sau đó các bộ phân loại kinh điển chạy trên CPU trong vài phút nên có thể thử nhiều cấu hình. TabPFN cần GPU.
+Đề tài không huấn luyện lại mạng xử lý ảnh. Một backbone đã huấn luyện sẵn được giữ nguyên và chỉ dùng để biến mỗi ảnh thành một vector đặc trưng. Vector này được PCA giảm chiều, ghép với thông tin lâm sàng thành một dòng dữ liệu bảng rồi đưa vào bộ phân loại, và cuối cùng Conformal Prediction biến xác suất đầu ra thành một tập chẩn đoán. Bước tốn tài nguyên nhất là trích đặc trưng ảnh, chỉ làm một lần cho mỗi backbone rồi lưu lại để dùng chung. Các bước sau chạy trên dữ liệu bảng nhỏ nên nhanh, nhóm có thể thử nhiều cấu hình. Mỗi bước chạy trên CPU hoặc GPU tùy tài nguyên sẵn có.
 
 | Thành phần | Vai trò trong đề tài |
 | --- | --- |
@@ -67,19 +67,39 @@ Với các thành phần trên, đề tài đáp ứng yêu cầu môn học ở
 
 ## 4. Thí nghiệm và đánh giá
 
-Ba thí nghiệm dùng chung một cách chia dữ liệu. HAM10000 được chia thành train, validation và test theo tổn thương. PAD-UFES-20 được chia thành train, calib và test theo bệnh nhân. Tập test của PAD-UFES-20 được giữ cố định và dùng chung cho cả ba thí nghiệm. Tỷ lệ chia được chốt sau bước EDA.
+HAM10000 được chia thành train, validation và test theo tổn thương. PAD-UFES-20 được chia thành train, calib và test theo bệnh nhân. Mọi ảnh của cùng một tổn thương hoặc bệnh nhân nằm chung một phần. Tập test PAD-UFES-20 cố định và dùng chung cho cả ba thí nghiệm. Tỷ lệ chia được quyết định sau EDA.
 
-Cấu hình của mỗi mô hình chỉ được chọn trên dữ liệu của miền huấn luyện. Mô hình học trên HAM10000 được chọn theo tập validation của HAM10000, nên không thấy ảnh điện thoại nào trước khi được chấm điểm. Mô hình học trên PAD-UFES-20 được chọn bằng cross-validation trên tập train của PAD-UFES-20. Ở bước chọn cấu hình, mỗi backbone được thử với sáu bộ phân loại kinh điển, TabPFN và nhiều mức PCA, rồi tổ hợp tốt nhất được dùng trong các thí nghiệm. Với tổ hợp được chọn ở mỗi miền, nhóm vẽ learning curve, tức hiệu năng theo số mẫu train, để xem mô hình còn thiếu dữ liệu hay đã bão hòa. Bước này là tinh chỉnh mô hình, không phải phép kiểm chứng giả thuyết.
+Bảng dưới liệt kê các chỉ số đánh giá và giả thuyết mà mỗi chỉ số dùng để kiểm chứng.
 
-| Mã | Tên | Cách làm | Giả thuyết |
+| Chỉ số | Ý nghĩa | Vai trò | Giả thuyết |
 | --- | --- | --- | --- |
-| E1 | Đổi miền và so sánh backbone | Với mỗi backbone, huấn luyện trên HAM10000 rồi kiểm thử trên tập test PAD-UFES-20. Mốc so sánh chính là mô hình huấn luyện trên tập train PAD-UFES-20 với cùng đặc trưng: ảnh cùng tuổi, giới và vị trí. Mức suy giảm là hiệu của hai kết quả trên cùng tập test, tính chung và theo từng lớp. Kết quả khi huấn luyện và kiểm thử cùng trên HAM10000 chỉ dùng để tham khảo. Thêm một biến thể điều chỉnh xác suất theo tỷ lệ bệnh của tập train PAD-UFES-20, để tách phần suy giảm do tỷ lệ bệnh khỏi phần do ảnh. | H1, H3 |
-| E2 | Thông tin lâm sàng | Dùng một backbone chính, chọn theo validation HAM10000. So sánh ba kiểu đầu vào: chỉ ảnh, chỉ lâm sàng, ảnh và lâm sàng. Chạy ở hai bối cảnh: đổi miền với ba trường chung, và cùng miền PAD-UFES-20 với các trường riêng được chọn sau EDA. Tập test được chia theo độ nét, với ngưỡng lấy từ tập train, để xem thông tin lâm sàng có giúp nhiều hơn ở ảnh mờ không. | H2 |
-| E3 | Conformal Prediction | Dùng mô hình huấn luyện trên HAM10000 với backbone chính. Chạy bốn kịch bản: hiệu chuẩn trên validation HAM10000 và kiểm thử trên HAM10000; hiệu chuẩn như trên nhưng kiểm thử trên PAD-UFES-20; hiệu chuẩn lại bằng tập calib PAD-UFES-20; hiệu chuẩn lại bằng tập calib PAD-UFES-20 theo từng lớp, gọi là Mondrian CP. | H4 |
+| Balanced accuracy, per-class recall | Trung bình recall của các lớp; recall từng lớp | Chỉ số chính, không phụ thuộc tỷ lệ lớp trong tập test (Codella et al., 2019). Recall từng lớp cho biết bệnh nào suy giảm nặng nhất, gồm MEL | H1, H2, H3 |
+| Macro-F1 | Trung bình F1 của các lớp | Chỉ số phụ, bổ sung precision. Chỉ so trên cùng một tập test (Opitz, 2024) | H1, H2, H3 |
+| Coverage | Tỷ lệ tập dự đoán chứa đúng bệnh, chung và theo lớp | Kiểm tra cam kết của Conformal Prediction khi đổi miền (Lu et al., 2022; Mehrtens et al., 2025) | H4 |
+| Average set size | Số nhãn trung bình trong tập dự đoán | Đo tính hữu ích của tập dự đoán (Angelopoulos & Bates, 2021) | H4 |
 
-Vì dữ liệu mất cân bằng mạnh, accuracy thông thường dễ gây hiểu lầm: chỉ đoán "nốt ruồi" cũng đạt khoảng 67% trên HAM10000. Nhóm dùng balanced accuracy và macro-F1 để mọi lớp được tính đều, và theo dõi riêng recall của lớp MEL vì bỏ sót ung thư hắc tố là lỗi nguy hiểm nhất. Chỉ số chính dùng để chọn mô hình được chốt trước khi chạy thí nghiệm. Tập test chỉ dùng để báo cáo kết quả. ECE đo xem xác suất mô hình đưa ra có khớp tỷ lệ đúng thật không. Với Conformal Prediction, nhóm theo dõi độ bao phủ thực tế, chung và theo từng lớp, cùng kích thước trung bình của tập dự đoán. Mọi chỉ số chính kèm khoảng tin cậy 95% tính bằng bootstrap theo bệnh nhân, vì một bệnh nhân có thể có nhiều ảnh. Khi so hai mô hình trên cùng tập test, khoảng tin cậy được tính cho hiệu số giữa chúng.
+Mọi chỉ số kèm khoảng tin cậy 95% tính bằng bootstrap theo bệnh nhân (PAD-UFES-20) hoặc theo tổn thương (HAM10000), vì ảnh cùng nhóm không độc lập. Khi so hai mô hình trên cùng tập test, khoảng tin cậy được tính cho hiệu số giữa chúng. PAD-UFES-20 chỉ có 52 ảnh MEL từ 36 bệnh nhân, nên recall MEL trên PAD-UFES-20 chỉ dùng để mô tả.
 
-Phân tích lỗi chỉ giữ những phần giúp kiểm chứng giả thuyết. Confusion matrix của hai mô hình trong E1 được đặt cạnh nhau để thấy cặp bệnh nào bị nhầm nhiều hơn khi đổi thiết bị (H1). Với mỗi backbone, UMAP chiếu vector đặc trưng xuống mặt phẳng để xem hai miền tách nhau đến đâu, kèm một bộ phân loại đoán ảnh thuộc miền nào để đo mức tách bằng số (H3). Độ nét và độ sáng của từng ảnh được đối chiếu với tỷ lệ dự đoán sai (H2). Cuối cùng là hiệu năng theo tông da Fitzpatrick và một số ca sai tiêu biểu, kèm lưu ý cỡ mẫu nhỏ. Hình minh họa vùng ảnh mô hình dựa vào chỉ làm khi còn thời gian.
+Cấu hình gồm backbone, số chiều PCA, bộ phân loại và siêu tham số. Cấu hình chỉ được chọn trên dữ liệu của miền huấn luyện: theo validation HAM10000 cho mô hình học trên HAM10000, và bằng cross-validation trên train PAD-UFES-20 cho mô hình học trên PAD-UFES-20. Nhờ vậy mô hình học trên HAM10000 không thấy ảnh điện thoại nào trước khi được chấm. Với tổ hợp được chọn, nhóm vẽ learning curve để xem mô hình còn thiếu dữ liệu hay đã bão hòa. Tập test chỉ dùng để báo cáo.
+
+Ba thí nghiệm dưới đây dùng cách chia dữ liệu, chỉ số và cấu hình nêu trên. Mỗi thí nghiệm trả lời một câu hỏi và kiểm chứng một hoặc hai giả thuyết ở mục 1.
+
+| Mã | Câu hỏi | Cách làm | Giả thuyết |
+| --- | --- | --- | --- |
+| E1 | Đổi thiết bị chụp làm giảm hiệu năng bao nhiêu, và mức giảm có khác nhau giữa các backbone không? | Với mỗi backbone, chấm hai mô hình cùng tập đặc trưng trên test PAD-UFES-20: mô hình đổi miền học trên HAM10000 và mô hình mốc học trên train PAD-UFES-20. Mức suy giảm là hiệu hai kết quả, tính chung và theo từng lớp. Một biến thể điều chỉnh xác suất theo tỷ lệ bệnh của train PAD-UFES-20 (*prior shift adjustment*) để tách phần suy giảm do tỷ lệ bệnh khỏi phần do ảnh. | H1, H3 |
+| E2 | Thông tin lâm sàng có giúp phân loại tốt hơn không, nhất là với ảnh mờ? | Dùng một backbone chính, chọn theo validation HAM10000. So ba kiểu đầu vào: chỉ ảnh, chỉ lâm sàng, ảnh và lâm sàng. Chạy ở hai bối cảnh: đổi miền với các trường chung, và cùng miền PAD-UFES-20 với thêm các trường riêng. Tập test chia thành ảnh nét và ảnh mờ theo ngưỡng lấy từ train. | H2 |
+| E3 | Coverage mà Conformal Prediction cam kết có còn đúng sau khi đổi miền không? | Dùng mô hình học trên HAM10000 với backbone chính. Bốn kịch bản, ghi theo dạng tập hiệu chuẩn / tập kiểm thử: validation HAM10000 / test HAM10000; validation HAM10000 / test PAD-UFES-20; calib PAD-UFES-20 / test PAD-UFES-20; calib PAD-UFES-20 tách theo từng lớp (Mondrian CP) / test PAD-UFES-20. | H4 |
+
+Các trường lâm sàng dùng trong E1 và E2 được chọn sau EDA và ghi thành ADR. Kết quả học và kiểm thử cùng trên HAM10000 chỉ dùng để tham khảo.
+
+Phân tích lỗi dùng bốn phương pháp phổ biến trong bài toán phân loại ảnh:
+
+- Confusion matrix: đặt confusion matrix của hai mô hình trong E1 cạnh nhau để thấy cặp bệnh nào bị nhầm nhiều hơn khi đổi thiết bị (H1).
+- Phân tích theo nhóm con: so hiệu năng giữa các nhóm ảnh theo chất lượng ảnh và đặc điểm bệnh nhân, để xem lỗi tập trung ở đâu (H1, H2). Các nhóm cụ thể được chọn sau EDA. Nhóm nhỏ chỉ dùng để mô tả.
+- Trực quan hóa đặc trưng: dùng UMAP chiếu vector đặc trưng của hai miền xuống mặt phẳng để xem hai miền tách nhau đến đâu với từng backbone. Một bộ phân loại đoán ảnh thuộc miền nào đo mức tách này bằng số: đoán càng đúng thì hai miền càng khác nhau (H3).
+- Xem ca sai: xem trực tiếp các ca mô hình dự đoán sai, ưu tiên ca sai với độ tin cậy cao, để tìm nguyên nhân chung như ảnh mờ, tổn thương dễ nhầm hoặc nhãn có thể sai.
+
+Hình minh họa vùng ảnh mô hình dựa vào (Grad-CAM) chỉ làm khi còn thời gian.
 
 ## 5. Rủi ro, phạm vi và tiến độ
 
@@ -91,18 +111,20 @@ Phân tích lỗi chỉ giữ những phần giúp kiểm chứng giả thuyết
 | Khoảng 42% ca ở PAD-UFES-20 không sinh thiết, nhãn có thể sai | Xem xét khi phân tích các ca mọi mô hình đều sai |
 | Derm Foundation có thể đã thấy ảnh HAM10000 hoặc PAD-UFES-20 khi huấn luyện (model card chỉ ghi "additional public images") | Không dùng để kết luận H3; trình bày như mốc tham chiếu và nêu rõ rủi ro trong mục Hạn chế |
 | Một backbone lỗi quyền truy cập hoặc phiên bản thư viện | Không dành quá 1 giờ cho một model; bỏ qua và chạy với các backbone còn lại |
-| Không kịp tiến độ | Mốc kiểm tra khi pipeline chạy hết từ đầu đến cuối; nếu trễ thì cắt Mondrian CP và phần minh họa vùng ảnh |
+| Không kịp tiến độ | Mốc kiểm tra cuối ngày 10/12: pipeline phải chạy hết từ đầu đến cuối; nếu trễ thì giảm số backbone, cắt Mondrian CP và phần minh họa vùng ảnh |
 
 Để kịp hạn nộp, đề tài không fine-tune toàn bộ CNN, không thử các kỹ thuật thích ứng miền lúc chạy và không thêm bộ dữ liệu thứ ba. Demo triển khai (API và giao diện thử) chỉ làm khi báo cáo đã xong.
 
-| Việc chính | Ước lượng |
-| --- | --- |
-| Tải dữ liệu, EDA, gộp nhãn, chia tập, trích đặc trưng ảnh | 2 ngày |
-| Mốc kiểm tra: pipeline chạy hết từ đầu đến cuối | 1 ngày |
-| Chọn cấu hình bộ phân loại, thí nghiệm E1 và E2 | 2 ngày |
-| Thí nghiệm E3, phân tích lỗi | 2 ngày |
-| Viết báo cáo, đọc chéo | 2 ngày |
-| Demo triển khai, nếu còn thời gian | 0,5 ngày |
+Các việc chính làm tuần tự, việc sau dùng đầu ra của việc trước. Tổng thời gian khoảng 5,5 ngày, tính từ 08/12 đến hạn nộp 23h ngày 13/12/2026. Chương 1 và Chương 2 của báo cáo không phụ thuộc kết quả nên được viết song song từ đầu.
+
+| # | Việc chính | Đầu ra | Ước lượng | Xong trước |
+| --- | --- | --- | --- | --- |
+| 1 | Mô tả dữ liệu, EDA, gộp nhãn, chia tập | `docs/datasets/`, biểu đồ EDA, file chia tập, ADR về trường lâm sàng và cách chia | 1,5 ngày | 09/12 |
+| 2 | Trích đặc trưng ảnh cho các backbone | File đặc trưng cho mỗi backbone | 0,5 ngày | sáng 10/12 |
+| 3 | Mốc kiểm tra: pipeline chạy hết với một backbone và một bộ phân loại | `metrics.json` đủ các chỉ số | 0,5 ngày | 10/12 |
+| 4 | Chọn cấu hình bộ phân loại, thí nghiệm E1 | Kết quả E1, backbone chính | 1 ngày | 11/12 |
+| 5 | Thí nghiệm E2 và E3 | Kết quả E2, E3 | 1 ngày | 12/12 |
+| 6 | Phân tích lỗi, hoàn thiện Chương 3–5 và kết luận, đọc chéo | Báo cáo hai bản đã biên dịch | 1 ngày | 23h 13/12 |
 
 ## 6. Tài liệu tham khảo chính
 
@@ -118,3 +140,7 @@ Phân tích lỗi chỉ giữ những phần giúp kiểm chứng giả thuyết
 - Chen, T., & Guestrin, C. (2016). XGBoost: A Scalable Tree Boosting System. *KDD 2016*.
 - Vovk, V., Gammerman, A., & Shafer, G. (2005). *Algorithmic Learning in a Random World*. Springer.
 - McInnes, L., Healy, J., & Melville, J. (2018). UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction. arXiv:1802.03426.
+- Codella, N. et al. (2019). Skin Lesion Analysis Toward Melanoma Detection 2018: A Challenge Hosted by the International Skin Imaging Collaboration (ISIC). arXiv:1902.03368.
+- Opitz, J. (2024). A Closer Look at Classification Evaluation Metrics and a Critical Reflection of Common Evaluation Practice. *TACL*, 12. arXiv:2404.16958.
+- Mehrtens, H., Bucher, T., & Brinker, T. J. (2025). Pitfalls of Conformal Predictions for Medical Image Classification. arXiv:2506.18162.
+- Lu, C., Lemay, A., Chang, K., Hoebel, K., & Kalpathy-Cramer, J. (2022). Fair Conformal Predictors for Applications in Medical Imaging. *AAAI 2022*.

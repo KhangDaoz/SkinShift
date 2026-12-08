@@ -155,7 +155,6 @@
   CNN     & Convolutional neural network & Mạng nơ-ron tích chập \\
   CP      & Conformal prediction & Giữ tên gốc, giải thích ở Mục~\ref{sec:cp} \\
   CV      & Cross-validation & Kiểm định chéo \\
-  ECE     & Expected calibration error & Sai số hiệu chuẩn kỳ vọng \\
   KNN     & K-nearest neighbors & K láng giềng gần nhất \\
   MEL     & Melanoma & Ung thư hắc tố \\
   MLE     & Maximum likelihood estimation & Ước lượng hợp lý cực đại \\
@@ -183,7 +182,7 @@
 \chapter{Phát biểu bài toán và các nghiên cứu liên quan}
 
 \section{Bối cảnh và phát biểu bài toán}
-\nhap{Nêu gánh nặng của ung thư da, khác biệt giữa ảnh soi da và ảnh điện thoại, và khoảng cách hiệu năng khi triển khai~\cite{esteva2017dermatologist}. Định nghĩa đầu vào (ảnh và thông tin lâm sàng), đầu ra (năm lớp chẩn đoán), miền nguồn HAM10000 và miền đích PAD-UFES-20. Nêu yêu cầu đối với lời giải: độ nhạy cao với MEL, xác suất được hiệu chuẩn, tập dự đoán có cam kết độ bao phủ và chi phí tính toán vừa với hạn mức GPU của Kaggle.}
+\nhap{Nêu gánh nặng của ung thư da, khác biệt giữa ảnh soi da và ảnh điện thoại, và khoảng cách hiệu năng khi triển khai~\cite{esteva2017dermatologist}. Định nghĩa đầu vào (ảnh và thông tin lâm sàng), đầu ra (năm lớp chẩn đoán), miền nguồn HAM10000 và miền đích PAD-UFES-20. Nêu yêu cầu đối với lời giải: độ nhạy cao với MEL, tập dự đoán có cam kết độ bao phủ và chi phí tính toán vừa với hạn mức GPU của Kaggle.}
 
 \section{Các nghiên cứu liên quan}
 \nhap{Tóm lược năm hướng: phân loại tổn thương da bằng học sâu~\cite{esteva2017dermatologist,tschandl2018ham10000}; dịch chuyển miền và tính công bằng~\cite{daneshjou2022disparities,groh2021fitzpatrick,yan2023epvt}; kết hợp ảnh và dữ liệu lâm sàng~\cite{pacheco2020impact,pacheco2020padufes20}; mô hình nền tảng cho ảnh và dữ liệu bảng~\cite{simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation,hollmann2025tabpfn}; định lượng độ bất định~\cite{lu2022fair,angelopoulos2021gentle}. Kết thúc bằng khoảng trống mà đề tài giải quyết.}
@@ -228,16 +227,11 @@
 \nhap{Trình bày nguyên lý, hàm mục tiêu và siêu tham số chính của: hồi quy logistic và softmax; KNN với cách chọn khoảng cách và chuẩn hóa đặc trưng; Gaussian naive Bayes~\cite{james2013islr}; SVM với lề mềm và hàm nhân~\cite{cortes1995support}; cây quyết định và rừng ngẫu nhiên~\cite{breiman2001random}; tăng cường gradient và XGBoost~\cite{chen2016xgboost}; TabPFN và học trong ngữ cảnh~\cite{hollmann2025tabpfn,priorlabs2025tabpfn25}.}
 
 \section{Đánh giá và lựa chọn mô hình}
-\nhap{Phân biệt lựa chọn mô hình với đánh giá độc lập. Trình bày kiểm định chéo theo nhóm và lồng nhau, các dạng rò rỉ dữ liệu, chỉ số cho dữ liệu mất cân bằng gồm recall, macro-F1 và độ chính xác cân bằng, chọn ngưỡng quyết định trên dữ liệu validation riêng, learning curve và khoảng tin cậy bootstrap~\cite{james2013islr,bishop2006pattern}.}
+\nhap{Phân biệt lựa chọn mô hình với đánh giá độc lập. Trình bày kiểm định chéo theo nhóm, các dạng rò rỉ dữ liệu, chỉ số cho dữ liệu mất cân bằng gồm recall, macro-F1 và độ chính xác cân bằng, learning curve và khoảng tin cậy bootstrap theo nhóm~\cite{james2013islr,bishop2006pattern}.}
 
-\section{Hiệu chuẩn xác suất và conformal prediction}
+\section{Conformal prediction}
 \label{sec:cp}
-\nhap{Định nghĩa hiệu chuẩn xác suất và ECE ở phương trình~\eqref{eq:ece}~\cite{guo2017calibration}. Trình bày split conformal prediction, cam kết độ bao phủ ở phương trình~\eqref{eq:coverage}, biến thể Mondrian theo lớp~\cite{angelopoulos2021gentle} và mức suy giảm khi dữ liệu không hoán đổi được~\cite{barber2023conformal}.}
-
-\begin{equation}
-  \mathrm{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \left| \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \right|
-  \label{eq:ece}
-\end{equation}
+\nhap{Trình bày split conformal prediction~\cite{vovk2005algorithmic,angelopoulos2021gentle}, cam kết độ bao phủ ở phương trình~\eqref{eq:coverage}, biến thể Mondrian theo lớp~\cite{angelopoulos2021gentle} và mức suy giảm khi dữ liệu không hoán đổi được~\cite{barber2023conformal}.}
 
 \begin{equation}
   \mathbb{P}\bigl(Y_{n+1} \in \mathcal{C}(X_{n+1})\bigr) \geq 1 - \alpha
@@ -283,14 +277,14 @@ Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về 
 \nhap{Nêu đơn vị độc lập: tổn thương với HAM10000, bệnh nhân với PAD-UFES-20. Mô tả cách chia HAM10000 thành train, validation và test theo tổn thương, và PAD-UFES-20 thành train, calib và test theo bệnh nhân, với tập test PAD-UFES-20 cố định dùng chung cho mọi thí nghiệm. Nêu nguyên tắc chọn cấu hình chỉ trên dữ liệu của miền huấn luyện. Lập bảng dữ liệu dùng để fit, chọn mô hình và đánh giá trong từng thí nghiệm. Nêu seed, số fold và số lần lặp.}
 
 \section{Trích xuất và kết hợp đặc trưng}
-\nhap{Liệt kê năm backbone và các yếu tố khác nhau giữa chúng: cách học, dữ liệu tiền huấn luyện và kích thước. Mô tả tiền xử lý ảnh theo từng backbone, PCA với nhiều số chiều giữ lại và cách ghép đặc trưng ảnh với tuổi, giới và vị trí tổn thương. Mô tả mã hóa và điền khuyết thông tin lâm sàng, chỉ ước lượng trên phần huấn luyện.}
+\nhap{Liệt kê năm backbone và các yếu tố khác nhau giữa chúng: cách học, dữ liệu tiền huấn luyện và kích thước. Mô tả tiền xử lý ảnh theo từng backbone, PCA với nhiều số chiều giữ lại và cách ghép đặc trưng ảnh với các trường lâm sàng được chọn sau bước phân tích khám phá. Mô tả mã hóa và điền khuyết thông tin lâm sàng, chỉ ước lượng trên phần huấn luyện.}
 
-\section{Phân loại, hiệu chuẩn xác suất và conformal prediction}
-\nhap{Nêu các bộ phân loại so sánh: hồi quy logistic, KNN, Gaussian naive Bayes, SVM, Random Forest, XGBoost và TabPFN. Nêu cách xử lý mất cân bằng lớp, miền tìm kiếm siêu tham số và tiêu chí chọn cấu hình bằng kiểm định chéo theo nhóm. Mô tả cách lấy và hiệu chuẩn xác suất, cách sinh tập dự đoán bằng split conformal prediction và biến thể Mondrian, và cách hiệu chuẩn lại bằng tập calib của PAD-UFES-20.}
+\section{Phân loại và conformal prediction}
+\nhap{Nêu các bộ phân loại so sánh: hồi quy logistic, KNN, Gaussian naive Bayes, SVM, Random Forest, XGBoost và TabPFN. Nêu cách xử lý mất cân bằng lớp, miền tìm kiếm siêu tham số và cách chọn cấu hình: theo validation HAM10000 cho mô hình học trên HAM10000, bằng kiểm định chéo theo bệnh nhân trên train PAD-UFES-20 cho mô hình học trên PAD-UFES-20. Mô tả cách lấy xác suất, cách sinh tập dự đoán bằng split conformal prediction và biến thể Mondrian, và cách hiệu chuẩn lại bằng tập calib của PAD-UFES-20.}
 
 \section{Thiết kế thực nghiệm và quy trình đánh giá}
 \label{sec:thiet-ke}
-\nhap{Mô tả bước chọn cấu hình (backbone, bộ phân loại, số chiều PCA) kèm learning curve, rồi ba thí nghiệm: E1 (đổi miền và so sánh backbone, mốc chính là mô hình học trên PAD-UFES-20, kèm biến thể chỉnh prior theo tỷ lệ lớp của miền đích), E2 (thông tin lâm sàng ở hai bối cảnh) và E3 (conformal prediction ở bốn kịch bản), mỗi thí nghiệm gắn với giả thuyết tương ứng. Chốt chỉ số chính (độ chính xác cân bằng), chỉ số phụ (macro-F1, recall MEL, ECE, độ bao phủ, kích thước tập dự đoán), số lần lấy mẫu bootstrap, đơn vị lấy mẫu lại và mức $\alpha$. Mô tả cách chọn ngưỡng quyết định cho MEL trên dữ liệu validation: tối đa precision với ràng buộc recall MEL tối thiểu, sau đó giữ cố định ngưỡng khi đánh giá trên test. Nêu khoảng tin cậy bootstrap theo bệnh nhân và paired bootstrap cho hiệu số giữa hai mô hình. Mô tả các phân tích bổ sung: phân tầng theo chất lượng ảnh và tông da, ma trận nhầm lẫn, UMAP~\cite{mcinnes2018umap} kèm bộ phân loại đoán miền, occlusion sensitivity hoặc Grad-CAM~\cite{selvaraju2017gradcam} nếu còn thời gian.}
+\nhap{Mô tả bước chọn cấu hình (backbone, bộ phân loại, số chiều PCA) kèm learning curve, rồi ba thí nghiệm: E1 (đổi miền và so sánh backbone, mốc chính là mô hình học trên PAD-UFES-20, kèm biến thể chỉnh prior theo tỷ lệ lớp của miền đích), E2 (thông tin lâm sàng ở hai bối cảnh, dùng backbone chính chọn theo validation HAM10000, tập test chia thành ảnh nét và ảnh mờ theo ngưỡng lấy từ train) và E3 (conformal prediction ở bốn kịch bản, dùng mô hình học trên HAM10000 với backbone chính), mỗi thí nghiệm gắn với giả thuyết tương ứng. Chốt chỉ số chính (độ chính xác cân bằng~\cite{codella2019skin} và recall từng lớp), chỉ số phụ (macro-F1, chỉ so trên cùng tập test~\cite{opitz2024closer}), chỉ số cho conformal prediction (độ bao phủ chung và theo lớp, kích thước trung bình của tập dự đoán~\cite{angelopoulos2021gentle,lu2022fair,mehrtens2025pitfalls}), số lần lấy mẫu bootstrap và mức $\alpha$. Nêu khoảng tin cậy 95\% bằng bootstrap theo bệnh nhân với PAD-UFES-20 và theo tổn thương với HAM10000, và khoảng tin cậy cho hiệu số khi so hai mô hình trên cùng tập test. Nêu rằng recall MEL trên PAD-UFES-20 chỉ dùng để mô tả vì lớp này chỉ có 52 ảnh từ 36 bệnh nhân. Mô tả các phương pháp phân tích lỗi: ma trận nhầm lẫn của hai mô hình E1 đặt cạnh nhau, hiệu năng theo nhóm con về chất lượng ảnh và đặc điểm bệnh nhân, UMAP~\cite{mcinnes2018umap} kèm bộ phân loại đoán miền, xem trực tiếp ca sai, và Grad-CAM~\cite{selvaraju2017gradcam} nếu còn thời gian.}
 
 % ================= CHƯƠNG 4 =================
 \chapter{Triển khai}
@@ -299,7 +293,7 @@ Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về 
 \nhap{Lập bảng phần cứng (Kaggle Notebook, GPU T4 ×2), ngôn ngữ, thư viện và phiên bản: PyTorch, scikit-learn, XGBoost, TabPFN, thư viện tải backbone. Nêu thời gian trích đặc trưng và thời gian chạy bộ phân loại.}
 
 \section{Tổ chức mã nguồn và quy trình thực nghiệm}
-\nhap{Mô tả tổ chức mã nguồn và các bước: chuẩn bị dữ liệu, trích xuất đặc trưng trên GPU, huấn luyện và tinh chỉnh bộ phân loại, hiệu chuẩn và sinh tập dự đoán. Nêu cách cấu hình qua \texttt{configs/}, hạt giống ngẫu nhiên, tag Git và tệp \texttt{run.json} để tái lập kết quả.}
+\nhap{Mô tả tổ chức mã nguồn và các bước: chuẩn bị dữ liệu, trích xuất đặc trưng trên GPU, huấn luyện và tinh chỉnh bộ phân loại, sinh tập dự đoán bằng conformal prediction. Nêu cách cấu hình qua \texttt{configs/}, hạt giống ngẫu nhiên, tag Git và tệp \texttt{run.json} để tái lập kết quả.}
 
 \section{Cấu hình siêu tham số}
 \nhap{Lập bảng siêu tham số được chọn cho từng bộ phân loại và trình bày learning curve của cấu hình được chọn ở mỗi miền. Miền tìm kiếm đầy đủ đặt ở Phụ lục~A.}
@@ -311,19 +305,19 @@ Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về 
 \chapter{Kết quả thực nghiệm và thảo luận}
 
 \section{Suy giảm hiệu năng dưới dịch chuyển miền}
-\nhap{Trình bày E1: kết quả trên tập test PAD-UFES-20 của mô hình học trên HAM10000 và mô hình học trên PAD-UFES-20, kèm khoảng tin cậy 95\% và recall từng lớp, gồm recall và precision của MEL tại ngưỡng đã chọn. Tách phần suy giảm do miền ảnh khỏi phần do tỷ lệ lớp bằng biến thể chỉnh prior. Kết luận về H1.}
+\nhap{Trình bày E1: kết quả trên tập test PAD-UFES-20 của mô hình học trên HAM10000 và mô hình học trên PAD-UFES-20, kèm khoảng tin cậy 95\% và recall từng lớp. Recall MEL chỉ dùng để mô tả. Tách phần suy giảm do miền ảnh khỏi phần do tỷ lệ lớp bằng biến thể chỉnh prior. Kết luận về H1.}
 
 \section{Đóng góp của thông tin lâm sàng}
-\nhap{Trình bày E2: ba kiểu đầu vào (chỉ ảnh, chỉ lâm sàng, cả hai) khi đổi miền với ba trường chung và khi cùng miền PAD-UFES-20 với các trường riêng, phân tầng theo ảnh nét và ảnh mờ. Kết luận về H2.}
+\nhap{Trình bày E2: ba kiểu đầu vào (chỉ ảnh, chỉ lâm sàng, cả hai) khi đổi miền với các trường chung và khi cùng miền PAD-UFES-20 với các trường riêng, phân tầng theo ảnh nét và ảnh mờ. Kết luận về H2.}
 
 \section{Ảnh hưởng của mô hình trích xuất đặc trưng}
 \nhap{Trình bày mức suy giảm của từng backbone trong E1 kèm khoảng tin cậy của hiệu số, UMAP của hai miền và độ chính xác của bộ phân loại đoán miền. Báo cáo Derm Foundation riêng làm mốc tham chiếu. Kết luận về H3.}
 
-\section{Hiệu chuẩn xác suất và conformal prediction}
-\nhap{Trình bày E3: ECE, biểu đồ độ tin cậy, độ bao phủ và kích thước tập dự đoán trong bốn kịch bản, chung và theo từng lớp. Kết luận về H4.}
+\section{Conformal prediction dưới dịch chuyển miền}
+\nhap{Trình bày E3: độ bao phủ và kích thước trung bình của tập dự đoán trong bốn kịch bản, chung và theo từng lớp. Kết luận về H4.}
 
 \section{Phân tích lỗi}
-\nhap{Trình bày các cặp lớp dễ nhầm ở hai miền, hiệu năng theo tông da kèm lưu ý cỡ mẫu, và các ca sai tiêu biểu kèm bản đồ giải thích. Kiểm tra xem các ca mọi mô hình đều sai có thiếu xác nhận sinh thiết không.}
+\nhap{Đặt ma trận nhầm lẫn của hai mô hình E1 cạnh nhau để chỉ ra cặp lớp bị nhầm nhiều hơn khi đổi thiết bị. Trình bày hiệu năng theo nhóm con về chất lượng ảnh và đặc điểm bệnh nhân, nhóm nhỏ chỉ dùng để mô tả. Xem các ca sai, ưu tiên ca sai với độ tin cậy cao, để tìm nguyên nhân chung như ảnh mờ, tổn thương dễ nhầm hoặc nhãn có thể sai. Minh họa bằng Grad-CAM nếu còn thời gian. Kiểm tra xem các ca mọi mô hình đều sai có thiếu xác nhận sinh thiết không.}
 
 \section{Thảo luận}
 \nhap{Đối chiếu kết quả với giả thuyết và nghiên cứu liên quan, xem xét ảnh hưởng của thiết bị chụp, thành phần mẫu và nguồn nhãn.}
