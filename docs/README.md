@@ -10,6 +10,7 @@ Thư mục này chứa tài liệu dự án. Hướng dẫn cài đặt và ch�
 | [`datasets/`](datasets/) | Mô tả từng dataset: nguồn, license, kích thước, ý nghĩa trường và nhãn, nhận xét EDA |
 | [`plans/`](plans/) | Kế hoạch công việc: mục tiêu, phạm vi, các bước, tiêu chí hoàn thành |
 | [`decisions/`](decisions/) | Quyết định kỹ thuật (ADR): bối cảnh, các lựa chọn, quyết định, hệ quả |
+| [`slides/`](slides/) | Bài giảng môn học, dùng để đối chiếu nội dung Chương 2 của báo cáo |
 
 ## Khi nào viết plan, khi nào viết ADR
 
@@ -42,6 +43,10 @@ Một plan thường kết thúc bằng một hoặc nhiều ADR.
 
 - Chứa tài liệu mô tả toàn dự án, không gắn với một việc cụ thể: đề cương, kiến trúc hệ thống, báo cáo môn học.
 - Được sửa trực tiếp khi dự án thay đổi. Lý do của thay đổi lớn ghi vào một ADR.
+
+### Bài giảng (`slides/`)
+
+- Tên file: `NN-<chu-de>.pdf`, `NN` là thứ tự bài giảng, chủ đề theo tiêu đề gốc của slide, ví dụ `04-knn.pdf`.
 
 ### Chung
 
