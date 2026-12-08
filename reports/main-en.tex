@@ -227,10 +227,10 @@ Table~\ref{tab:hypotheses} lists the four hypotheses and the procedure used to v
 \draft{Present the principles of CNNs and ViTs~\cite{tan2019efficientnet} and supervised, self-supervised, and image--text contrastive pretraining~\cite{simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation}. Present PCA and explained variance.}
 
 \section{Classification models}
-\draft{Present the principle, objective, and main hyperparameters of: KNN (keep only if used as a baseline); logistic regression and softmax; soft-margin and kernel SVMs~\cite{cortes1995support}; decision trees and random forests~\cite{breiman2001random}; gradient boosting and XGBoost~\cite{chen2016xgboost}; TabPFN and in-context learning~\cite{hollmann2025tabpfn,priorlabs2025tabpfn25}.}
+\draft{Present the principle, objective, and main hyperparameters of: logistic regression and softmax; KNN with distance choice and feature scaling; Gaussian naive Bayes~\cite{james2013islr}; soft-margin and kernel SVMs~\cite{cortes1995support}; decision trees and random forests~\cite{breiman2001random}; gradient boosting and XGBoost~\cite{chen2016xgboost}; TabPFN and in-context learning~\cite{hollmann2025tabpfn,priorlabs2025tabpfn25}.}
 
 \section{Model assessment and selection}
-\draft{Distinguish model selection from independent assessment. Present grouped and nested cross-validation, forms of data leakage, metrics for imbalanced data including recall, macro-F1, and balanced accuracy, and bootstrap confidence intervals~\cite{bishop2006pattern}.}
+\draft{Distinguish model selection from independent assessment. Present grouped and nested cross-validation, forms of data leakage, metrics for imbalanced data including recall, macro-F1, and balanced accuracy, decision thresholds selected on separate validation data, learning curves, and bootstrap confidence intervals~\cite{james2013islr,bishop2006pattern}.}
 
 \section{Probability calibration and conformal prediction}
 \label{sec:cp}
@@ -288,11 +288,11 @@ Table~\ref{tab:label-mapping} maps the original labels of both datasets to five 
 \draft{List the five backbones and the factor each backbone pair isolates. Describe image preprocessing per backbone, PCA at several retained dimensions, and how image features are concatenated with age, sex, and lesion site. Describe encoding and imputation of clinical metadata, fit on the training portion only.}
 
 \section{Classification, calibration, and conformal prediction}
-\draft{State the compared classifiers, how class imbalance is handled, the hyperparameter search space, and the selection criterion based on grouped cross-validation. Describe how probabilities are obtained and calibrated, prediction sets from class-wise Mondrian conformal prediction, and recalibration with a few labeled smartphone images.}
+\draft{State the compared classifiers: logistic regression, KNN, Gaussian naive Bayes, SVM, random forest, XGBoost, and TabPFN. State how class imbalance is handled, the hyperparameter search space, and the selection criterion based on grouped cross-validation. Describe how probabilities are obtained and calibrated, prediction sets from class-wise Mondrian conformal prediction, and recalibration with a few labeled smartphone images.}
 
 \section{Experimental design and evaluation protocol}
 \label{sec:experimental-design}
-\draft{Describe E1 (in-domain), E2 (cross-domain), E3 (component ablation), E4 (few-shot target adaptation), and E5 (prediction-set calibration), each linked to its hypothesis. Fix the primary metric (balanced accuracy), secondary metrics (macro-F1, MEL recall, ECE, coverage, prediction-set size), the number of bootstrap resamples, the resampling unit, and $\alpha$. Describe the additional analyses: resampling PAD-UFES-20 to the HAM10000 class prior, stratification by image quality and skin tone, confusion matrices, UMAP~\cite{mcinnes2018umap}, and occlusion sensitivity or Grad-CAM~\cite{selvaraju2017gradcam} (to be decided).}
+\draft{Describe E1 (in-domain), E2 (cross-domain), E3 (component ablation), E4 (few-shot target adaptation), and E5 (prediction-set calibration), each linked to its hypothesis. Fix the primary metric (balanced accuracy), secondary metrics (macro-F1, MEL recall, ECE, coverage, prediction-set size), the number of bootstrap resamples, the resampling unit, and $\alpha$. Describe how the MEL decision threshold is chosen on validation data: maximize precision subject to a minimum MEL recall, then keep the threshold fixed for testing. Describe the additional analyses: resampling PAD-UFES-20 to the HAM10000 class prior, stratification by image quality and skin tone, confusion matrices, UMAP~\cite{mcinnes2018umap}, and occlusion sensitivity or Grad-CAM~\cite{selvaraju2017gradcam} (to be decided).}
 
 % ================= CHAPTER 4 =================
 \chapter{Implementation}
@@ -313,7 +313,7 @@ Table~\ref{tab:label-mapping} maps the original labels of both datasets to five 
 \chapter{Experimental results and discussion}
 
 \section{Performance degradation under domain shift}
-\draft{Present E1 and E2 with 95\% confidence intervals and per-class recall in both domains. Separate the effect of the image domain from the effect of the class prior by resampling PAD-UFES-20. Conclude on H1.}
+\draft{Present E1 and E2 with 95\% confidence intervals and per-class recall in both domains, including MEL recall and precision at the selected threshold. Separate the effect of the image domain from the effect of the class prior by resampling PAD-UFES-20. Conclude on H1.}
 
 \section{Contribution of clinical metadata}
 \draft{Present the E3 ablation (image only, metadata only, both), stratified by sharp and blurry images, and the full PAD-UFES-20 metadata in E1. Conclude on H2.}
@@ -322,7 +322,7 @@ Table~\ref{tab:label-mapping} maps the original labels of both datasets to five 
 \draft{Present the degradation for each backbone pair, the UMAP projections of both domains, and the effect of the PCA dimension. Report Derm Foundation separately as a reference. Conclude on H3.}
 
 \section{Few-shot domain adaptation}
-\draft{Present the E4 curves for TabPFN and XGBoost over the number of target samples per class, with the SigLIP~2 zero-shot baseline.}
+\draft{Present E4 as learning curves for TabPFN and XGBoost over the number of target samples per class, with the SigLIP~2 zero-shot baseline. Diagnose bias or variance from the curves and state how many target images are needed.}
 
 \section{Calibration and conformal prediction}
 \draft{Present E5: ECE, reliability diagrams, coverage, and prediction-set size in the three scenarios, per class. Conclude on H4.}

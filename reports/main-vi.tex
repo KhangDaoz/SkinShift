@@ -225,10 +225,10 @@ Bảng~\ref{tab:gia-thuyet} liệt kê bốn giả thuyết và phương pháp k
 \nhap{Trình bày nguyên lý của CNN và ViT~\cite{tan2019efficientnet}, các phương thức tiền huấn luyện có nhãn, tự giám sát và đối chiếu ảnh--văn bản~\cite{simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation}. Trình bày PCA và tỷ lệ phương sai được giữ lại.}
 
 \section{Các mô hình phân loại}
-\nhap{Trình bày nguyên lý, hàm mục tiêu và siêu tham số chính của: KNN (chỉ giữ nếu dùng làm mốc); hồi quy logistic và softmax; SVM với lề mềm và hàm nhân~\cite{cortes1995support}; cây quyết định và rừng ngẫu nhiên~\cite{breiman2001random}; tăng cường gradient và XGBoost~\cite{chen2016xgboost}; TabPFN và học trong ngữ cảnh~\cite{hollmann2025tabpfn,priorlabs2025tabpfn25}.}
+\nhap{Trình bày nguyên lý, hàm mục tiêu và siêu tham số chính của: hồi quy logistic và softmax; KNN với cách chọn khoảng cách và chuẩn hóa đặc trưng; Gaussian naive Bayes~\cite{james2013islr}; SVM với lề mềm và hàm nhân~\cite{cortes1995support}; cây quyết định và rừng ngẫu nhiên~\cite{breiman2001random}; tăng cường gradient và XGBoost~\cite{chen2016xgboost}; TabPFN và học trong ngữ cảnh~\cite{hollmann2025tabpfn,priorlabs2025tabpfn25}.}
 
 \section{Đánh giá và lựa chọn mô hình}
-\nhap{Phân biệt lựa chọn mô hình với đánh giá độc lập. Trình bày kiểm định chéo theo nhóm và lồng nhau, các dạng rò rỉ dữ liệu, chỉ số cho dữ liệu mất cân bằng gồm recall, macro-F1 và độ chính xác cân bằng, và khoảng tin cậy bootstrap~\cite{bishop2006pattern}.}
+\nhap{Phân biệt lựa chọn mô hình với đánh giá độc lập. Trình bày kiểm định chéo theo nhóm và lồng nhau, các dạng rò rỉ dữ liệu, chỉ số cho dữ liệu mất cân bằng gồm recall, macro-F1 và độ chính xác cân bằng, chọn ngưỡng quyết định trên dữ liệu validation riêng, learning curve và khoảng tin cậy bootstrap~\cite{james2013islr,bishop2006pattern}.}
 
 \section{Hiệu chuẩn xác suất và conformal prediction}
 \label{sec:cp}
@@ -286,11 +286,11 @@ Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về 
 \nhap{Liệt kê năm backbone và yếu tố mỗi cặp backbone cho phép so sánh. Mô tả tiền xử lý ảnh theo từng backbone, PCA với nhiều số chiều giữ lại và cách ghép đặc trưng ảnh với tuổi, giới và vị trí tổn thương. Mô tả mã hóa và điền khuyết thông tin lâm sàng, chỉ ước lượng trên phần huấn luyện.}
 
 \section{Phân loại, hiệu chuẩn xác suất và conformal prediction}
-\nhap{Nêu các bộ phân loại so sánh, cách xử lý mất cân bằng lớp, miền tìm kiếm siêu tham số và tiêu chí chọn cấu hình bằng kiểm định chéo theo nhóm. Mô tả cách lấy và hiệu chuẩn xác suất, cách sinh tập dự đoán bằng Mondrian conformal prediction và hiệu chuẩn lại bằng một số ít ảnh điện thoại có nhãn.}
+\nhap{Nêu các bộ phân loại so sánh: hồi quy logistic, KNN, Gaussian naive Bayes, SVM, Random Forest, XGBoost và TabPFN. Nêu cách xử lý mất cân bằng lớp, miền tìm kiếm siêu tham số và tiêu chí chọn cấu hình bằng kiểm định chéo theo nhóm. Mô tả cách lấy và hiệu chuẩn xác suất, cách sinh tập dự đoán bằng Mondrian conformal prediction và hiệu chuẩn lại bằng một số ít ảnh điện thoại có nhãn.}
 
 \section{Thiết kế thực nghiệm và quy trình đánh giá}
 \label{sec:thiet-ke}
-\nhap{Mô tả E1 (cùng miền), E2 (chéo miền), E3 (đóng góp từng thành phần), E4 (thích ứng với ít mẫu đích) và E5 (hiệu chuẩn tập dự đoán), mỗi thí nghiệm gắn với giả thuyết tương ứng. Chốt chỉ số chính (độ chính xác cân bằng), chỉ số phụ (macro-F1, recall MEL, ECE, độ bao phủ, kích thước tập dự đoán), số lần lấy mẫu bootstrap, đơn vị lấy mẫu lại và mức $\alpha$. Mô tả các phân tích bổ sung: lấy mẫu lại PAD-UFES-20 theo tỷ lệ lớp của HAM10000, phân tầng theo chất lượng ảnh và tông da, ma trận nhầm lẫn, UMAP~\cite{mcinnes2018umap}, occlusion sensitivity hoặc Grad-CAM~\cite{selvaraju2017gradcam} (chờ chốt).}
+\nhap{Mô tả E1 (cùng miền), E2 (chéo miền), E3 (đóng góp từng thành phần), E4 (thích ứng với ít mẫu đích) và E5 (hiệu chuẩn tập dự đoán), mỗi thí nghiệm gắn với giả thuyết tương ứng. Chốt chỉ số chính (độ chính xác cân bằng), chỉ số phụ (macro-F1, recall MEL, ECE, độ bao phủ, kích thước tập dự đoán), số lần lấy mẫu bootstrap, đơn vị lấy mẫu lại và mức $\alpha$. Mô tả cách chọn ngưỡng quyết định cho MEL trên dữ liệu validation: tối đa precision với ràng buộc recall MEL tối thiểu, sau đó giữ cố định ngưỡng khi đánh giá trên test. Mô tả các phân tích bổ sung: lấy mẫu lại PAD-UFES-20 theo tỷ lệ lớp của HAM10000, phân tầng theo chất lượng ảnh và tông da, ma trận nhầm lẫn, UMAP~\cite{mcinnes2018umap}, occlusion sensitivity hoặc Grad-CAM~\cite{selvaraju2017gradcam} (chờ chốt).}
 
 % ================= CHƯƠNG 4 =================
 \chapter{Triển khai}
@@ -311,7 +311,7 @@ Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về 
 \chapter{Kết quả thực nghiệm và thảo luận}
 
 \section{Suy giảm hiệu năng dưới dịch chuyển miền}
-\nhap{Trình bày E1 và E2 kèm khoảng tin cậy 95\% và recall từng lớp ở hai miền. Tách phần suy giảm do miền ảnh khỏi phần do tỷ lệ lớp bằng cách lấy mẫu lại PAD-UFES-20. Kết luận về H1.}
+\nhap{Trình bày E1 và E2 kèm khoảng tin cậy 95\% và recall từng lớp ở hai miền, gồm recall và precision của MEL tại ngưỡng đã chọn. Tách phần suy giảm do miền ảnh khỏi phần do tỷ lệ lớp bằng cách lấy mẫu lại PAD-UFES-20. Kết luận về H1.}
 
 \section{Đóng góp của thông tin lâm sàng}
 \nhap{Trình bày ablation E3 (chỉ ảnh, chỉ lâm sàng, cả hai), phân tầng theo ảnh nét và ảnh mờ, và kết quả dùng đủ thông tin lâm sàng của PAD-UFES-20 trong E1. Kết luận về H2.}
@@ -320,7 +320,7 @@ Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về 
 \nhap{Trình bày mức suy giảm theo từng cặp backbone, UMAP của hai miền và ảnh hưởng của số chiều PCA. Báo cáo Derm Foundation riêng làm mốc tham chiếu. Kết luận về H3.}
 
 \section{Thích ứng miền với ít mẫu có nhãn}
-\nhap{Trình bày đường E4 của TabPFN và XGBoost theo số mẫu đích mỗi lớp, kèm mốc zero-shot của SigLIP~2.}
+\nhap{Trình bày E4 dưới dạng learning curve của TabPFN và XGBoost theo số mẫu đích mỗi lớp, kèm mốc zero-shot của SigLIP~2. Chẩn đoán độ chệch hoặc phương sai từ đường cong và nêu cần bao nhiêu ảnh đích.}
 
 \section{Hiệu chuẩn xác suất và conformal prediction}
 \nhap{Trình bày E5: ECE, biểu đồ độ tin cậy, độ bao phủ và kích thước tập dự đoán trong ba kịch bản, theo từng lớp. Kết luận về H4.}
