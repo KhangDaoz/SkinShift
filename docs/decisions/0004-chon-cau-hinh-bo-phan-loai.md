@@ -11,7 +11,7 @@ Proposal chốt: cấu hình gồm backbone, số chiều PCA, bộ phân loại
 
 ## Quyết định
 
-**Lưới.** PCA 16, 32, 64, 128 chiều, fit trên phần train của mỗi lần chia.
+**Lưới.** PCA 16, 32, 64, 128, 256 chiều, fit trên phần train của mỗi lần chia. Proposal ghi 16–128; chạy thử với EfficientNet-B3 cho thấy balanced accuracy tăng đều tới 128 chiều (validation HAM10000: 0,562 ở 16 chiều, 0,635 ở 128 chiều), tức điểm tốt nhất nằm ở biên lưới, nên thêm 256 chiều.
 
 | Bộ phân loại | Siêu tham số |
 | --- | --- |
@@ -23,7 +23,7 @@ Proposal chốt: cấu hình gồm backbone, số chiều PCA, bộ phân loại
 | XGBoost (300 cây, lr 0,1) | `max_depth` $\in \{4, 6\}$ |
 | TabPFN v2.5 | mặc định, chỉ thử ở số chiều PCA tốt nhất của các bộ khác |
 
-52 cấu hình cho mỗi backbone và mỗi miền, cộng TabPFN. Chọn theo balanced accuracy: validation HAM10000 cho mô hình học trên HAM10000; trung bình 5 fold `StratifiedGroupKFold` theo bệnh nhân trên train PAD-UFES-20 cho mô hình học trên PAD-UFES-20.
+65 cấu hình cho mỗi backbone và mỗi miền, cộng TabPFN. Chọn theo balanced accuracy: validation HAM10000 cho mô hình học trên HAM10000; trung bình 5 fold `StratifiedGroupKFold` theo bệnh nhân trên train PAD-UFES-20 cho mô hình học trên PAD-UFES-20.
 
 **Mất cân bằng lớp.** Dùng trọng số lớp `balanced` cho LR, SVM, RF và trọng số mẫu cho XGBoost. KNN và Naive Bayes không có trọng số; để nguyên và để quá trình chọn cấu hình loại chúng nếu kém. TabPFN dùng `balance_probabilities`. Không lấy mẫu lại.
 
