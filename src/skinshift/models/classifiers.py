@@ -81,11 +81,12 @@ def make_classifier(
             **params,
         )
     if name == "tabpfn":
-        from huggingface_hub import hf_hub_download
         from tabpfn import TabPFNClassifier
 
+        from skinshift.hub import hub_file
+
         settings = tabpfn or {}
-        model_path = hf_hub_download(settings["repo"], settings["checkpoint"])
+        model_path = hub_file(settings["repo"], settings["checkpoint"])
         model = TabPFNClassifier(
             n_estimators=settings.get("n_estimators", 1),
             balance_probabilities=True,

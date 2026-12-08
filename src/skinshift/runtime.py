@@ -64,10 +64,11 @@ def process_group(runtime: Runtime) -> Iterator[None]:
 
 
 def git_commit(repo_dir: Path) -> str | None:
+    """HEAD of the repository, or SKINSHIFT_COMMIT for a code copy without .git."""
     head = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=repo_dir, capture_output=True, text=True, check=False
     )
-    return head.stdout.strip() or None
+    return head.stdout.strip() or os.environ.get("SKINSHIFT_COMMIT") or None
 
 
 def sha256_file(path: Path) -> str:

@@ -17,9 +17,10 @@ def load_ham10000(root: Path) -> pd.DataFrame:
     label_source.
     """
     meta = pd.read_csv(root / "HAM10000_metadata.csv")
-    paths = {path.stem: path for path in root.glob("ham10000_images_part_*/*.jpg")}
-    if len(paths) != len(meta):
-        raise FileNotFoundError(f"Expected {len(meta)} HAM10000 images, found {len(paths)}.")
+    # Folder names differ between copies (ham10000_images_part_1, HAM10000_images_part_1).
+    paths = {path.stem: path for path in sorted(root.rglob("ISIC_*.jpg"))}
+    if not set(meta["image_id"]) <= set(paths):
+        raise FileNotFoundError(f"Some of the {len(meta)} HAM10000 images are missing.")
     meta = meta[meta["dx"].isin(HAM_TO_COMMON)].copy()
     age = meta["age"].astype(float)
     sex = meta["sex"].where(meta["sex"].isin(["male", "female"]))

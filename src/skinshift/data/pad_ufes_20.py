@@ -42,7 +42,7 @@ def load_pad_ufes_20(root: Path) -> pd.DataFrame:
     fitzpatrick (descriptive only), biopsied and label_source.
     """
     meta = pd.read_csv(root / "metadata.csv")
-    paths = {path.name: path for path in root.glob("imgs_part_*/**/*.png")}
+    paths = {path.name: path for path in sorted(root.rglob("PAT_*.png"))}
     missing = set(meta["img_id"]) - set(paths)
     if missing:
         raise FileNotFoundError(f"{len(missing)} PAD-UFES-20 images are missing.")

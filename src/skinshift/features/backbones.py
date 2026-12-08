@@ -7,6 +7,8 @@ import torch
 from torch import nn
 from torchvision import transforms
 
+from skinshift.hub import model_source
+
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 
@@ -94,11 +96,11 @@ class FeatureExtractor(nn.Module):
         elif spec.name.startswith("siglip"):
             from transformers import SiglipVisionModel
 
-            self.model = SiglipVisionModel.from_pretrained(spec.model_id)
+            self.model = SiglipVisionModel.from_pretrained(model_source(spec.model_id))
         else:
             from transformers import AutoModel
 
-            self.model = AutoModel.from_pretrained(spec.model_id)
+            self.model = AutoModel.from_pretrained(model_source(spec.model_id))
         self.model.eval().requires_grad_(False)
 
     @torch.inference_mode()
