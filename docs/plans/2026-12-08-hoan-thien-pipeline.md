@@ -17,7 +17,7 @@ Làm một bản hoàn thiện thử của toàn bộ đề tài: từ mô tả 
 
 ## Ràng buộc môi trường
 
-Máy làm bản thử không có GPU (16 nhân CPU, 13 GB RAM). Vì backbone giữ nguyên và chỉ trích đặc trưng một lần, toàn bộ pipeline chạy được trên CPU. Script vẫn nhận `--device cuda` và chạy được dưới `torchrun` để nhóm chạy lại trên Kaggle.
+Máy cá nhân không có GPU (16 luồng CPU, 13 GB RAM) và lên 96°C khi trích đặc trưng. Mọi lần chạy cho báo cáo vì vậy chạy trên Kaggle (một GPU T4, 4 nhân CPU), đẩy bằng Kaggle CLI qua `notebooks/kaggle_pipeline.py`, rồi tải kết quả về `runs/`. Máy cá nhân chỉ chạy smoke test, EDA và biên dịch báo cáo.
 
 ## Các bước
 
@@ -44,11 +44,11 @@ Máy làm bản thử không có GPU (16 nhân CPU, 13 GB RAM). Vì backbone gi�
 
 ## Rủi ro và câu hỏi mở
 
-- Derm Foundation là model TensorFlow, ảnh vào 448×448, ResNet101x3. Trên CPU quá chậm và có rủi ro rò rỉ. Theo mục rủi ro của proposal, bỏ qua và ghi ADR.
+- Derm Foundation là model TensorFlow và có rủi ro rò rỉ. Bỏ qua và ghi ADR 0003.
 - TabPFN v2.5 chạy chậm trên CPU với vài nghìn mẫu. Nếu quá chậm thì giới hạn số mẫu ngữ cảnh hoặc chỉ chạy cấu hình mặc định.
 - Số liệu trong bản thử chưa chạy từ tag Git. Trước khi nộp, nhóm cần gắn tag và chạy lại.
-- GPU và DDP chưa kiểm được trên máy này. Cần chạy smoke test trên Kaggle với `NUM_GPUS = 2`.
+- Kernel Kaggle chạy một GPU. Đường chạy DDP (`torchrun`, 2 GPU) của `extract_features.py` chưa được kiểm.
 
 ## Nhật ký
 
-- 2026-12-08: tạo plan trên nhánh `exp/trial-full-pipeline`.
+- 2026-12-08: tạo plan trên nhánh `exp/trial-full-pipeline`. Viết xong code bước 1–11, EDA, ADR 0001–0005. Máy cá nhân quá nóng khi trích đặc trưng; chuyển toàn bộ lần chạy sang Kaggle.
