@@ -102,16 +102,24 @@ def domain_auc(features, samples, parts, config, seed) -> dict:
     domain = np.r_[np.zeros(len(ham)), np.ones(len(pad))].astype(int)
     groups = samples["group_id"].to_numpy()[idx]
     spec = config["domain_classifier"]
-    aucs = []
-    for train, test in group_folds(domain, groups, spec["folds"], seed):
-        model = make_pipeline(
-            StandardScaler(),
-            PCA(spec["pca_dim"], random_state=seed),
-            LogisticRegression(C=spec["C"], max_iter=2000),
-        )
-        model.fit(features[idx[train]], domain[train])
-        aucs.append(roc_auc_score(domain[test], model.predict_proba(features[idx[test]])[:, 1]))
-    return {"auc_mean": float(np.mean(aucs)), "auc_std": float(np.std(aucs)), "folds": aucs}
+    result = {}
+    for pca_dim in spec["pca_dims"]:
+        aucs = []
+        for train, test in group_folds(domain, groups, spec["folds"], seed):
+            model = make_pipeline(
+                StandardScaler(),
+                PCA(pca_dim, random_state=seed),
+                LogisticRegression(C=spec["C"], max_iter=2000),
+            )
+            model.fit(features[idx[train]], domain[train])
+            scores = model.predict_proba(features[idx[test]])[:, 1]
+            aucs.append(roc_auc_score(domain[test], scores))
+        result[f"pca{pca_dim}"] = {
+            "auc_mean": float(np.mean(aucs)),
+            "auc_std": float(np.std(aucs)),
+            "folds": aucs,
+        }
+    return result
 
 
 def plot_umaps(embeddings: dict, labels: dict, path: Path) -> None:
@@ -243,8 +251,9 @@ def main() -> None:
         ).fit_transform(reduced.fit_transform(features[chosen]))
         domain = (samples["dataset"].to_numpy()[chosen] == "PAD-UFES-20").astype(int)
         embeddings[backbone] = (points, domain, y[chosen])
-        auc = metrics["domain_classifier"][backbone]["auc_mean"]
-        titles[backbone] = f"{backbone}\ndomain AUC {auc:.3f}"
+        aucs = metrics["domain_classifier"][backbone]
+        low = aucs[f"pca{config['domain_classifier']['pca_dims'][0]}"]["auc_mean"]
+        titles[backbone] = f"{backbone}\ndomain AUC {low:.3f} ({next(iter(aucs))})"
     plot_umaps(embeddings, titles, figures / "umap_domains.png")
 
     for model, p in probs.items():

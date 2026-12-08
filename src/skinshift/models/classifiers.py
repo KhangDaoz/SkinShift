@@ -14,6 +14,10 @@ from sklearn.utils.class_weight import compute_sample_weight
 
 N_CLASSES = 5
 
+BALANCED = frozenset({"lr", "svm", "rf", "xgb", "tabpfn"})
+"""Classifiers trained with class balancing. Their probabilities follow a uniform class
+prior rather than the class frequencies of the training set."""
+
 
 @dataclass(frozen=True)
 class Candidate:
@@ -54,11 +58,12 @@ def make_classifier(
     if name == "gnb":
         return GaussianNB(**params)
     if name == "svm":
-        svm = SVC(kernel="rbf", class_weight="balanced", random_state=seed, **params)
         if not probability:
-            return svm
+            return SVC(kernel="rbf", class_weight="balanced", random_state=seed, **params)
         # Platt scaling fitted by internal cross-validation (sklearn's replacement for
-        # SVC(probability=True)).
+        # SVC(probability=True)). Balancing moves from class_weight to sample weights so
+        # that the calibration step is balanced too (see fit_classifier).
+        svm = SVC(kernel="rbf", random_state=seed, **params)
         return CalibratedClassifierCV(svm, method="sigmoid", cv=5, ensemble=False)
     if name == "rf":
         return RandomForestClassifier(
@@ -115,7 +120,13 @@ def fit_classifier(model: ClassifierMixin, x: np.ndarray, y: np.ndarray) -> Clas
             np.arange(len(y)), train_size=max_rows, stratify=y, random_state=0
         )
         x, y = x[keep], y[keep]
-    if type(model).__name__ == "XGBClassifier":
+    if isinstance(model, CalibratedClassifierCV):
+        # Fewer folds when a class is tiny (smoke runs); 5 folds otherwise.
+        model.cv = int(max(2, min(5, np.bincount(y)[np.unique(y)].min())))
+    if type(model).__name__ in ("XGBClassifier", "CalibratedClassifierCV"):
+        # Calibration with unweighted rows would pull probabilities back to the training
+        # class frequencies, and argmax would then disagree with the balanced model chosen
+        # during selection.
         return model.fit(x, y, sample_weight=compute_sample_weight("balanced", y))
     return model.fit(x, y)
 

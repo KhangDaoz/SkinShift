@@ -11,7 +11,7 @@ Proposal chốt: cấu hình gồm backbone, số chiều PCA, bộ phân loại
 
 ## Quyết định
 
-**Lưới.** PCA 16, 32, 64, 128, 256 chiều, fit trên phần train của mỗi lần chia. Proposal ghi 16–128; chạy thử với EfficientNet-B3 cho thấy balanced accuracy tăng đều tới 128 chiều (validation HAM10000: 0,562 ở 16 chiều, 0,635 ở 128 chiều), tức điểm tốt nhất nằm ở biên lưới, nên thêm 256 chiều.
+**Lưới.** PCA 16, 32, 64, 128, 256, 512 chiều, fit trên phần train của mỗi lần chia. Proposal ghi 16–128. Chạy thử cho thấy balanced accuracy trên validation HAM10000 tăng tới biên lưới: EfficientNet-B3 0,562 ở 16 chiều và 0,635 ở 128 chiều; lần chạy Kaggle đầu tiên vẫn chọn 256 chiều cho EfficientNet-B3 và SigLIP 2. Vì vậy lưới mở tới 512 chiều.
 
 | Bộ phân loại | Siêu tham số |
 | --- | --- |
@@ -21,15 +21,15 @@ Proposal chốt: cấu hình gồm backbone, số chiều PCA, bộ phân loại
 | SVM RBF | $C \in \{1, 10\}$ |
 | Random Forest (300 cây) | `min_samples_leaf` $\in \{1, 5\}$ |
 | XGBoost (300 cây, lr 0,1) | `max_depth` $\in \{4, 6\}$ |
-| TabPFN v2.5 | mặc định, chỉ thử ở số chiều PCA tốt nhất của các bộ khác |
+| TabPFN v2.5 | 4 estimator, chỉ thử ở số chiều PCA tốt nhất của các bộ khác |
 
-65 cấu hình cho mỗi backbone và mỗi miền, cộng TabPFN. Chọn theo balanced accuracy: validation HAM10000 cho mô hình học trên HAM10000; trung bình 5 fold `StratifiedGroupKFold` theo bệnh nhân trên train PAD-UFES-20 cho mô hình học trên PAD-UFES-20.
+78 cấu hình cho mỗi backbone và mỗi miền, cộng TabPFN. Chọn theo balanced accuracy: validation HAM10000 cho mô hình học trên HAM10000; trung bình 5 fold `StratifiedGroupKFold` theo bệnh nhân trên train PAD-UFES-20 cho mô hình học trên PAD-UFES-20.
 
 **Mất cân bằng lớp.** Dùng trọng số lớp `balanced` cho LR, SVM, RF và trọng số mẫu cho XGBoost. KNN và Naive Bayes không có trọng số; để nguyên và để quá trình chọn cấu hình loại chúng nếu kém. TabPFN dùng `balance_probabilities`. Không lấy mẫu lại.
 
-**TabPFN trên CPU.** Dùng checkpoint `tabpfn-v2.5-classifier-v2.5_default.ckpt` từ Hugging Face, 1 estimator, tối đa 3.000 mẫu ngữ cảnh lấy theo tỷ lệ lớp. Trên GPU có thể nâng giới hạn này.
+**TabPFN.** Dùng checkpoint `tabpfn-v2.5-classifier-v2.5_default.ckpt` từ Hugging Face, 4 estimator, tối đa 10.000 mẫu ngữ cảnh (tức toàn bộ train) vì chạy trên GPU Kaggle. Chạy trên CPU thì nên hạ về 1 estimator và 3.000 mẫu.
 
-**SVM.** Lúc chọn cấu hình dùng SVM không ước lượng xác suất để nhanh. Mô hình cuối bọc trong `CalibratedClassifierCV` (Platt, 5 fold) để có xác suất cho Conformal Prediction và prior shift adjustment.
+**SVM.** Lúc chọn cấu hình dùng SVM có `class_weight` cân bằng, không ước lượng xác suất, để nhanh. Mô hình cuối bọc trong `CalibratedClassifierCV` (Platt, 5 fold) để có xác suất cho Conformal Prediction, với trọng số mẫu cân bằng cho cả SVM lẫn bước calibration. Lần chạy Kaggle đầu tiên calibration không có trọng số: xác suất quay về tần suất của train (69% NEV) và balanced accuracy trên validation của SigLIP 2 rơi từ 0,736 xuống 0,577. Sau khi sửa, chênh lệch giữa lúc chọn và mô hình cuối dưới 0,01 (EfficientNet-B3, PCA 128: 0,631 và 0,629). Unit test `tests/test_classifiers.py` giữ tính chất này.
 
 **Đầu vào E1.** Ảnh và tập trường `common` (tuổi, vị trí) theo ADR 0002, đúng sơ đồ pipeline. E2 tách riêng đóng góp của ảnh và thông tin lâm sàng.
 

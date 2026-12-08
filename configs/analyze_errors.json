@@ -8,7 +8,10 @@
     "min_dist": 0.3
   },
   "domain_classifier": {
-    "pca_dim": 64,
+    "pca_dims": [
+      8,
+      64
+    ],
     "C": 1,
     "folds": 5
   },
@@ -23,7 +26,10 @@
       "min_dist": 0.3
     },
     "domain_classifier": {
-      "pca_dim": 5,
+      "pca_dims": [
+        3,
+        5
+      ],
       "C": 1,
       "folds": 2
     },

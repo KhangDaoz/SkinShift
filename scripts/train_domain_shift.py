@@ -29,6 +29,7 @@ from skinshift.experiment import (
     with_smoke,
 )
 from skinshift.features.tabular import CLINICAL_SETS, design_matrix, load_features, load_samples
+from skinshift.models.classifiers import BALANCED
 from skinshift.models.selection import build_model, candidate_from_row, fit_model, model_proba
 from skinshift.runtime import resolve_runtime
 
@@ -111,7 +112,12 @@ def main() -> None:
             full = np.full((len(samples), len(CLASSES)), np.nan)
             full[scored_rows] = model_proba(model, x.iloc[scored_rows])
             probs[domain] = full
-        probs["source_prior"] = adjust_to_prior(probs["source"], source_prior, target_prior)
+        # A class-balanced model already predicts under a uniform prior, so the adjustment
+        # starts from that prior; otherwise from the HAM10000 train frequencies.
+        chosen = entry["source_selection"]["classifier"]
+        effective = np.full(len(CLASSES), 1 / len(CLASSES)) if chosen in BALANCED else source_prior
+        entry["source_effective_prior"] = effective.tolist()
+        probs["source_prior"] = adjust_to_prior(probs["source"], effective, target_prior)
         for name, value in probs.items():
             np.save(output_dir / "predictions" / f"{backbone}__{name}.npy", value)
 
