@@ -44,7 +44,20 @@ uv run --extra cpu python scripts/analyze_errors.py --data-dir $R/extract_featur
 
 DINOv3 và TabPFN v2.5 là model gated trên Hugging Face: chấp nhận điều khoản trên trang model và đăng nhập bằng `huggingface-cli login` trước khi chạy.
 
-## Huấn luyện trên Kaggle
+## Chạy toàn bộ pipeline trên Kaggle bằng CLI
+
+`notebooks/kaggle_pipeline.py` chạy cả sáu bước trong một kernel GPU, không cần thao tác trên web. Kernel clone repo tại `GIT_REF`, đọc dữ liệu từ hai Kaggle dataset công khai (`kmader/skin-cancer-mnist-ham10000`, `pssingh1434131/pad-ufes-20`) và đọc weights của model gated từ dataset private `khangdaoz/skinshift-gated-weights` qua biến `SKINSHIFT_MODEL_DIR`.
+
+```bash
+# kernel-metadata.json: script kernel, enable_gpu, enable_internet và ba dataset trên.
+uv run --extra cpu --with six kaggle kernels push -p <thư-mục-kernel>
+uv run --extra cpu --with six kaggle kernels status khangdaoz/skinshift-pipeline
+uv run --extra cpu --with six kaggle kernels output khangdaoz/skinshift-pipeline -p runs/kaggle-<tên>
+```
+
+Bản `kaggle` trong `uv.lock` thiếu package `six`, nên cần `--with six`.
+
+## Huấn luyện trên Kaggle (notebook)
 
 1. Push code lên GitHub.
 2. Import [`notebooks/kaggle_train.ipynb`](notebooks/kaggle_train.ipynb) vào Kaggle. Bật **Internet**, chọn **GPU T4 ×2**, gắn dữ liệu qua **Add Input**.

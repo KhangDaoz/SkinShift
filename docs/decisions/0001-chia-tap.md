@@ -23,14 +23,14 @@ Proposal yêu cầu chia HAM10000 thành train, validation, test theo tổn thư
 
 ## Quyết định
 
-Chọn lựa chọn 2, seed 2026.
+Chọn lựa chọn 2, seed 2026. Kết quả chia phụ thuộc phiên bản scikit-learn (cùng seed, bản 1.6.1 trên Kaggle và bản 1.9.1 trên máy cá nhân cho hai cách chia khác nhau); số liệu báo cáo dùng lần chia trên Kaggle.
 
 | Bộ | Nhóm | Phần và tỷ lệ |
 | --- | --- | --- |
 | HAM10000 | `lesion_id` | train 70%, val 15%, test 15% |
 | PAD-UFES-20 | `patient_id` | train 60%, calib 20%, test 20% |
 
-PAD-UFES-20 dành 40% cho calib và test vì E3 cần đủ ảnh hiệu chuẩn cho từng lớp. Kết quả chia: test PAD-UFES-20 có 460 ảnh, trong đó 10 ảnh MEL từ 7 bệnh nhân; calib có 11 ảnh MEL. Một bệnh nhân có thể có tổn thương thuộc nhiều lớp, nhưng mọi ảnh của bệnh nhân đó vẫn nằm chung một phần.
+PAD-UFES-20 dành 40% cho calib và test vì E3 cần đủ ảnh hiệu chuẩn cho từng lớp. Kết quả chia trên Kaggle (`runs/kaggle-skinshift-pipeline-v2/runs/prepare_splits-20261208T124351/`): test PAD-UFES-20 có 470 ảnh của 277 bệnh nhân, trong đó 16 ảnh MEL từ 11 bệnh nhân; calib có 464 ảnh, 12 ảnh MEL từ 8 bệnh nhân. Một bệnh nhân có thể có tổn thương thuộc nhiều lớp, nhưng mọi ảnh của bệnh nhân đó vẫn nằm chung một phần.
 
 ## Hệ quả
 
