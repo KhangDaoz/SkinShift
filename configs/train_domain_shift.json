@@ -75,7 +75,7 @@
     "max_rows": 3000
   },
   "cv_folds": 5,
-  "n_jobs": 12,
+  "n_jobs": 8,
   "bootstrap": 1000,
   "learning_curve_fractions": [
     0.1,

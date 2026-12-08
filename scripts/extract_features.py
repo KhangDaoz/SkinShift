@@ -53,6 +53,11 @@ def embed(name: str, paths: list[Path], device: torch.device, config: dict) -> n
 def main() -> None:
     parser = base_parser(__doc__)
     parser.add_argument("--samples", type=Path, required=True)
+    parser.add_argument(
+        "--reuse-shards",
+        type=Path,
+        help="Earlier, interrupted extract_features run whose finished shards are reused.",
+    )
     args = parser.parse_args()
     config = load_config(args.config)
     runtime = resolve_runtime(args.device)
@@ -78,9 +83,17 @@ def main() -> None:
 
         rows = np.arange(len(samples))[rank :: runtime.world_size]
         paths = [args.data_dir / samples["image_path"].iloc[row] for row in rows]
+        reused = []
         for name in backbones:
+            shard = f"{name}-{rank}.npy"
+            old = args.reuse_shards / "shards" / shard if args.reuse_shards else None
+            if old is not None and old.is_file() and len(np.load(old, mmap_mode="r")) == len(rows):
+                shutil.copy(old, output_dir / "shards" / shard)
+                reused.append(name)
+                print(f"{name}: reused {old}", flush=True)
+                continue
             features = embed(name, paths, runtime.device, config)
-            np.save(output_dir / "shards" / f"{name}-{rank}.npy", features)
+            np.save(output_dir / "shards" / shard, features)
         if runtime.distributed:
             dist.barrier(device_ids=[runtime.local_rank])
 
@@ -96,6 +109,7 @@ def main() -> None:
                 print(f"{name}: {merged.shape}")
             shutil.rmtree(output_dir / "shards")
             samples.to_csv(output_dir / "samples.csv", index=False)
+            config = {**config, "reused_backbones": reused}
             write_run_info(output_dir, args, config, runtime, [args.samples])
 
 
