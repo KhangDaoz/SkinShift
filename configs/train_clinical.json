@@ -1,0 +1,129 @@
+{
+  "seed": 2026,
+  "backbone": "main",
+  "inputs": [
+    "image",
+    "clinical",
+    "image+clinical"
+  ],
+  "settings": {
+    "shift": {
+      "domain": "source",
+      "clinical": "common"
+    },
+    "in_domain": {
+      "domain": "target",
+      "clinical": "pad"
+    }
+  },
+  "pca_dims": [
+    16,
+    32,
+    64,
+    128
+  ],
+  "classifiers": {
+    "lr": [
+      {
+        "C": 0.01
+      },
+      {
+        "C": 0.1
+      },
+      {
+        "C": 1
+      }
+    ],
+    "knn": [
+      {
+        "n_neighbors": 5
+      },
+      {
+        "n_neighbors": 15
+      },
+      {
+        "n_neighbors": 31
+      }
+    ],
+    "gnb": [
+      {}
+    ],
+    "svm": [
+      {
+        "C": 1
+      },
+      {
+        "C": 10
+      }
+    ],
+    "rf": [
+      {
+        "min_samples_leaf": 1
+      },
+      {
+        "min_samples_leaf": 5
+      }
+    ],
+    "xgb": [
+      {
+        "max_depth": 4,
+        "learning_rate": 0.1
+      },
+      {
+        "max_depth": 6,
+        "learning_rate": 0.1
+      }
+    ]
+  },
+  "use_tabpfn": true,
+  "tabpfn": {
+    "repo": "Prior-Labs/tabpfn_2_5",
+    "checkpoint": "tabpfn-v2.5-classifier-v2.5_default.ckpt",
+    "n_estimators": 1,
+    "max_rows": 3000
+  },
+  "cv_folds": 5,
+  "n_jobs": 12,
+  "bootstrap": 1000,
+  "sharpness_quantile": 0.5,
+  "smoke": {
+    "rows_per_class_split": 6,
+    "pca_dims": [
+      8
+    ],
+    "cv_folds": 2,
+    "bootstrap": 20,
+    "use_tabpfn": false,
+    "classifiers": {
+      "lr": [
+        {
+          "C": 1
+        }
+      ],
+      "knn": [
+        {
+          "n_neighbors": 3
+        }
+      ],
+      "gnb": [
+        {}
+      ],
+      "svm": [
+        {
+          "C": 1
+        }
+      ],
+      "rf": [
+        {
+          "min_samples_leaf": 1
+        }
+      ],
+      "xgb": [
+        {
+          "max_depth": 3,
+          "learning_rate": 0.1
+        }
+      ]
+    }
+  }
+}
