@@ -1,6 +1,7 @@
 """Extract Derm Foundation embeddings with TensorFlow for every image of both domains (G1).
 
-Runs as a single process on one GPU. --device is accepted; TensorFlow picks the visible GPU.
+The SavedModel is compiled for CPU only (XLA), so this always runs on CPU, at about 6 s per
+image on 4 cores. --device is accepted and ignored. Not part of the Kaggle chain (ADR 0007).
 """
 
 import io
@@ -43,12 +44,13 @@ def main() -> None:
 
     import tensorflow as tf
 
+    tf.config.set_visible_devices([], "GPU")
     model_dir = local_weights(args.weights_dir, config["repo"])
     if not Path(model_dir).is_dir():
         from huggingface_hub import snapshot_download
 
         model_dir = snapshot_download(config["repo"])
-    log.info("Derm Foundation from %s, GPUs %s", model_dir, tf.config.list_physical_devices("GPU"))
+    log.info("Derm Foundation from %s on CPU", model_dir)
     infer = tf.saved_model.load(model_dir).signatures["serving_default"]
     frame = pd.concat(load_splits(args.inputs).values(), ignore_index=True)
     paths = [args.data_dir / p for p in frame["path"]]

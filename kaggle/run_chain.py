@@ -25,8 +25,8 @@ RUNS = ROOT / "runs"
 HAM = "kmader/skin-cancer-mnist-ham10000"
 PAD = "mahdavi1202/skin-cancer"
 WEIGHTS = f"{USER}/skinshift-gated-weights"
-BACKBONES = ["efficientnet_b3", "dinov3_convnext_tiny", "dinov3_vitb16", "siglip2_base",
-             "derm_foundation"]  # fmt: skip
+BACKBONES = ["efficientnet_b3", "dinov3_convnext_tiny", "dinov3_vitb16", "siglip2_base"]
+# Derm Foundation is left out of the chain (ADR 0007).
 TABPFN_PIP = ["tabpfn==10.3.0", "scikit-learn==1.6.1"]
 CPU = ["lr", "knn", "svm"]
 GPU = ["xgboost", "tabpfn"]
@@ -49,12 +49,7 @@ def kernels() -> dict[str, dict]:
             "needs": ["K0"],
             "groups": [[
                 step("extract_features", "extract_features.py", "extract_features.json",
-                     ["--device", "cuda", "--weights-dir", "/kaggle/input"],
-                     {"CUDA_VISIBLE_DEVICES": "0"}),
-                step("extract_derm_foundation", "extract_derm_foundation.py",
-                     "extract_derm_foundation.json",
-                     ["--device", "cuda", "--weights-dir", "/kaggle/input"],
-                     {"CUDA_VISIBLE_DEVICES": "1"}),
+                     ["--device", "cuda", "--weights-dir", "/kaggle/input"], nproc=2),
             ]],
         },
         "G2": {
