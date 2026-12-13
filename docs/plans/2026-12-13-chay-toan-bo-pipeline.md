@@ -35,27 +35,31 @@ Nhóm chốt các quyết định dưới đây ngày 13/12. Chi tiết, các l�
 
 ## Sơ đồ kernel
 
+Kaggle chạy được nhiều kernel CPU cùng lúc, nhưng mỗi lúc chỉ chạy 1 kernel GPU. Một phiên GPU có 2 card T4. Pipeline vì vậy dùng một chuỗi kernel GPU tuần tự, mỗi kernel dùng cả 2 card. Phần chỉ cần CPU chạy song song trên nhiều kernel CPU. Kernel chọn cấu hình nào thì cũng refit cấu hình tốt nhất của từng bộ phân loại trên cùng phần cứng và lưu dự đoán, nên bước gộp không phải fit lại.
+
 | Kernel | Việc | Input | Phần cứng | Ước tính |
 | --- | --- | --- | --- | --- |
 | K0 `skinshift-splits` | Gộp nhãn, làm sạch trường lâm sàng, đo độ nét, chia tập | HAM10000, PAD-UFES-20 | CPU | 5 phút |
-| K1a `skinshift-features` | Trích đặc trưng 4 backbone PyTorch | K0, ảnh, trọng số gated | GPU T4 | 20–30 phút |
-| K1b `skinshift-features-derm` | Trích đặc trưng Derm Foundation bằng TensorFlow | K0, ảnh, trọng số Derm Foundation | GPU T4 | 20–30 phút |
-| K2 `skinshift-e1-<backbone>`, mỗi backbone một kernel | Chọn cấu hình và E1 | K0, K1a hoặc K1b | GPU T4 | 50 phút |
-| K3 `skinshift-e1-merge` | Gộp E1, chọn backbone chính, so mức suy giảm giữa các cặp backbone | các K2 | CPU | 5 phút |
-| K4a `skinshift-e2-shift` | E2, bối cảnh đổi miền | K0, K1a, K3 | GPU T4 | 40 phút |
-| K4b `skinshift-e2-in-domain` | E2, bối cảnh cùng miền PAD-UFES-20 | K0, K1a, K3 | GPU T4 | 45 phút |
-| K4c `skinshift-e3` | E3 | K3 | CPU | 10 phút |
-| K4d `skinshift-errors` | Phân tích lỗi | K0, K1a, K3, ảnh | CPU | 20 phút |
+| G1 `skinshift-features` | Trích đặc trưng: 4 backbone PyTorch trên card 0, Derm Foundation bằng TensorFlow trên card 1, hai tiến trình riêng | K0, ảnh, trọng số gated | GPU T4 ×2 | 25 phút |
+| P1 `skinshift-e1-cpu-<backbone>`, mỗi backbone một kernel | Chọn cấu hình E1 cho LR, KNN, SVM | K0, G1 | CPU | 20 phút |
+| G2 `skinshift-e1-gpu` | Chọn cấu hình E1 cho XGBoost và TabPFN, 5 backbone chia cho 2 card | K0, G1 | GPU T4 ×2 | 90 phút |
+| K1 `skinshift-e1-collect` | Gộp E1: chọn cấu hình tốt nhất mỗi backbone và miền, chỉ số kèm khoảng tin cậy, so mức suy giảm giữa các cặp backbone, chọn backbone chính | các P1, G2 | CPU | 10 phút |
+| P2 `skinshift-e2-cpu` | E2 cho LR, KNN, SVM, hai bối cảnh | K0, G1, K1 | CPU | 30 phút |
+| G3 `skinshift-e2-gpu` | E2 cho XGBoost và TabPFN, mỗi card một bối cảnh | K0, G1, K1 | GPU T4 ×2 | 60 phút |
+| P3 `skinshift-e3` | E3 | K1 | CPU | 10 phút |
+| P4 `skinshift-errors` | Phân tích lỗi | K0, G1, K1, ảnh | CPU | 20 phút |
+| K2 `skinshift-e2-collect` | Gộp E2 | P2, G3 | CPU | 5 phút |
 
 Thứ tự chạy:
 
 1. K0.
-2. K1a và K1b song song.
-3. Các K2 song song.
-4. K3.
-5. K4a, K4b, K4c và K4d song song.
+2. G1.
+3. Các P1 và G2 song song.
+4. K1.
+5. P2, G3, P3 và P4 song song.
+6. K2.
 
-Mỗi kernel gắn output của kernel trước qua `kernel_sources` và chỉ được push khi kernel trước đã ở trạng thái `complete`. Trong mỗi kernel, các bộ phân loại scikit-learn chạy song song trên CPU, còn XGBoost và TabPFN chạy trên GPU. Mọi kernel dùng file chia tập do K0 sinh ra, không chia lại.
+Mỗi kernel gắn output của kernel trước qua `kernel_sources` và chỉ được push khi kernel trước đã ở trạng thái `complete`. Mọi kernel dùng file chia tập do K0 sinh ra, không chia lại. Đường găng là K0, G1, G2, K1, G3, K2, tổng khoảng 3 giờ chưa tính thời gian chờ cấp GPU.
 
 ## Các bước
 
@@ -74,15 +78,17 @@ Mỗi kernel gắn output của kernel trước qua `kernel_sources` và chỉ �
   - Dự đoán lưu kèm id mẫu.
 - [ ] A7. Viết các script trong `scripts/`, mỗi script có config riêng trong `configs/`:
   - `prepare_splits.py`, `extract_features.py`, `extract_derm_foundation.py`;
-  - `train_domain_shift.py --backbone <tên>` cho E1, `compare_backbones.py`;
-  - `train_clinical.py --setting {shift,in_domain}` cho E2, `evaluate_conformal.py` cho E3;
+  - `train_domain_shift.py --backbone <tên> --classifiers <danh sách>` cho E1, `collect_domain_shift.py` gộp E1 và so các cặp backbone;
+  - `train_clinical.py --setting {shift,in_domain} --classifiers <danh sách>` cho E2, `collect_clinical.py` gộp E2;
+  - `evaluate_conformal.py` cho E3;
   - `analyze_errors.py`: confusion matrix, nhóm con, recall AK/SCC riêng trên ảnh ACK và ảnh SCC, UMAP, bộ phân loại miền, ca sai.
-- [ ] A8. Viết unit test cho `src/`. Chạy `uv run ruff format .`, `uv run ruff check .`, `uv run pytest`, và mọi script với `--smoke --device cpu` theo thứ tự kernel.
+- [ ] A8. Viết unit test cho `src/`. Code phải chạy được trên Python 3.12 ở máy cá nhân và Python 3.13 trong image Kaggle. Chạy `uv run ruff format .`, `uv run ruff check .`, `uv run pytest`, và mọi script với `--smoke --device cpu` theo thứ tự kernel.
 
 ### B. Smoke test trên Kaggle
 
-- [ ] B1. Tạo `kaggle/<kernel>/` cho mỗi kernel, gồm `kernel-metadata.json` và script chạy. Đưa trọng số Derm Foundation vào dataset trọng số gated.
-- [ ] B2. Push chuỗi kernel ở chế độ smoke, với `GIT_REF` là commit đầu nhánh. Kiểm tra `kernel_sources`, GPU, `run.json` và `log.txt`. Sửa lỗi rồi lặp lại cho tới khi cả chuỗi chạy xong.
+- [ ] B1. Viết `kaggle/run_chain.py` để điều phối chuỗi kernel từ máy cá nhân: push theo thứ tự phụ thuộc, kiểm tra trạng thái 30 giây một lần, xử lý kernel GPU bị `QUEUED` như ở mục Rủi ro, và tải output của mỗi kernel ngay khi nó xong.
+- [ ] B2. Tạo `kaggle/<kernel>/` cho mỗi kernel, gồm `kernel-metadata.json` và script chạy. Tải `google/derm-foundation` từ Hugging Face (tài khoản đã có quyền truy cập) rồi thêm vào một version mới của dataset `khangdaoz/skinshift-gated-weights`. Kernel dùng XGBoost từ 2.0 trở lên, vì từ bản này XGBoost trên GPU cho kết quả tất định.
+- [ ] B3. Push chuỗi kernel ở chế độ smoke, với `GIT_REF` là commit đầu nhánh. Kiểm tra `kernel_sources`, GPU, `run.json` và `log.txt`. Sửa lỗi rồi lặp lại cho tới khi cả chuỗi chạy xong.
 
 ### C. Lần chạy chính thức
 
@@ -96,8 +102,8 @@ Mỗi kernel gắn output của kernel trước qua `kernel_sources` và chỉ �
 | Mốc | Việc phải xong |
 | --- | --- |
 | 16h | A1–A8 |
-| 17h30 | B1–B2: chuỗi smoke chạy hết trên Kaggle |
-| 20h | C1–C3: có đủ `metrics.json` của mọi kernel |
+| 17h30 | B1–B3: chuỗi smoke chạy hết trên Kaggle |
+| 20h30 | C1–C3: có đủ `metrics.json` của mọi kernel |
 | 23h | Số liệu trong hai bản báo cáo lấy từ `results-v2`, biên dịch xong |
 
 Nếu trễ mốc 17h30, cắt theo thứ tự trong proposal: giảm số backbone, bỏ Mondrian CP và phần minh họa vùng ảnh.
@@ -112,15 +118,8 @@ Nếu trễ mốc 17h30, cắt theo thứ tự trong proposal: giảm số backb
 ## Rủi ro và câu hỏi mở
 
 - **Thời gian:** viết mới toàn bộ code trong ngày nộp rất sát. Mốc 16h là điểm quyết định cắt phạm vi.
-- **Derm Foundation:**
-  - Đây là SavedModel TensorFlow, ảnh vào 448×448, vector 6144 chiều, nên cần kernel riêng.
-  - Trọng số trên Hugging Face bị gated, nên phải tải trước vào dataset Kaggle riêng.
-  - Model có thể đã thấy HAM10000 hoặc PAD-UFES-20, nên kết quả của nó phải ghi rõ rủi ro rò rỉ.
-- **Giới hạn Kaggle:** số phiên GPU chạy đồng thời và quota GPU mỗi tuần có hạn, chưa kiểm. Nếu chạy được đủ kernel cùng lúc, cả chuỗi mất khoảng 2,5–3 giờ. Nếu chỉ chạy được 2 phiên GPU, 5 kernel K2 phải chia thành 3 đợt, cả chuỗi tăng lên khoảng 4,5 giờ và trễ mốc 20h.
-- **Thời gian fit:** ước tính dựa trên thời gian fit đo được với lưới nhỏ. XGBoost tới 1.000 cây và SVM với $C$ lớn có thể chậm hơn. Đo lại ở bước B2 trước khi chạy chính thức.
-- **Chia tập phụ thuộc phiên bản scikit-learn:** máy cá nhân và Kaggle có thể chia khác nhau với cùng seed. Mọi số liệu báo cáo dùng file chia tập do K0 sinh trên Kaggle.
-- **GPU không tất định:** XGBoost và TabPFN trên GPU có thể lệch nhẹ giữa các lần chạy. Ghi điều này trong báo cáo, và so các cấu hình trên cùng seed, cùng cách chia tập.
-- **HAM10000 không có mã bệnh nhân:** một bệnh nhân có nhiều tổn thương vẫn có thể có ảnh ở cả train và test. Ghi vào phần hạn chế.
+- **Chờ cấp GPU:** khi thử ngày 13/12, một kernel GPU chạy ngay, còn kernel thứ hai ở trạng thái `QUEUED` hơn 6 phút, kể cả sau khi kernel đầu đã xong. Không chờ lâu: nếu kernel GPU còn `QUEUED` sau 3 phút, xóa nó bằng `kaggle kernels delete -y` rồi push lại, tối đa 3 lần. Lệnh xóa xóa mọi version của kernel, nên output của các version trước phải được tải về `runs/` trước khi xóa. Không mở notebook GPU trên web trong lúc chạy chuỗi. Quota GPU mỗi tuần là 30 giờ; cả chuỗi dùng khoảng 3 giờ, cộng thêm smoke test.
+- **Thời gian fit:** ước tính dựa trên thời gian fit đo được với lưới nhỏ. XGBoost tới 1.000 cây và SVM với $C$ lớn có thể chậm hơn. Đo lại ở bước B3 trước khi chạy chính thức.
 
 ## Kết quả
 
