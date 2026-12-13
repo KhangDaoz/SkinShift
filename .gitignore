@@ -23,3 +23,6 @@ reports/*.synctex.gz
 reports/*.toc
 reports/*.xdv
 reports/*.pdf
+
+# Local result exports
+/SkinShift-runs-*.zip
