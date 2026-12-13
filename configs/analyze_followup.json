@@ -1,0 +1,19 @@
+{
+  "seed": 2026,
+  "bootstrap": 1000,
+  "conformal": {
+    "alpha": 0.1,
+    "scores": ["lac", "aps"],
+    "calibration_patients": [25, 50, 100, 150, 200],
+    "repeats": 500
+  },
+  "smoke": {
+    "bootstrap": 20,
+    "conformal": {
+      "alpha": 0.1,
+      "scores": ["lac", "aps"],
+      "calibration_patients": [25],
+      "repeats": 5
+    }
+  }
+}
