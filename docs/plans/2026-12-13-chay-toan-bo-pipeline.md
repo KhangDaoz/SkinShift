@@ -40,9 +40,9 @@ Kaggle chạy được nhiều kernel CPU cùng lúc, nhưng mỗi lúc chỉ ch
 | Kernel | Việc | Input | Phần cứng | Ước tính |
 | --- | --- | --- | --- | --- |
 | K0 `skinshift-splits` | Gộp nhãn, làm sạch trường lâm sàng, đo độ nét, chia tập | HAM10000, PAD-UFES-20 | CPU | 5 phút |
-| G1 `skinshift-features` | Trích đặc trưng: 4 backbone PyTorch trên card 0, Derm Foundation bằng TensorFlow trên card 1, hai tiến trình riêng | K0, ảnh, trọng số gated | GPU T4 ×2 | 25 phút |
+| G1 `skinshift-features` | Trích đặc trưng 4 backbone PyTorch, `torchrun` trên 2 card. Derm Foundation đã bỏ ([ADR 0007](../decisions/0007-bo-derm-foundation.md)) | K0, ảnh, trọng số gated | GPU T4 ×2 | 25 phút |
 | P1 `skinshift-e1-cpu-<backbone>`, mỗi backbone một kernel | Chọn cấu hình E1 cho LR, KNN, SVM | K0, G1 | CPU | 20 phút |
-| G2 `skinshift-e1-gpu` | Chọn cấu hình E1 cho XGBoost và TabPFN, 5 backbone chia cho 2 card | K0, G1 | GPU T4 ×2 | 90 phút |
+| G2 `skinshift-e1-gpu` | Chọn cấu hình E1 cho XGBoost và TabPFN, 4 backbone chia cho 2 card | K0, G1 | GPU T4 ×2 | 90 phút |
 | K1 `skinshift-e1-collect` | Gộp E1: chọn cấu hình tốt nhất mỗi backbone và miền, chỉ số kèm khoảng tin cậy, so mức suy giảm giữa các cặp backbone, chọn backbone chính | các P1, G2 | CPU | 10 phút |
 | P2 `skinshift-e2-cpu` | E2 cho LR, KNN, SVM, hai bối cảnh | K0, G1, K1 | CPU | 30 phút |
 | G3 `skinshift-e2-gpu` | E2 cho XGBoost và TabPFN, mỗi card một bối cảnh | K0, G1, K1 | GPU T4 ×2 | 60 phút |
@@ -88,7 +88,7 @@ Mỗi kernel gắn output của kernel trước qua `kernel_sources` và chỉ �
 
 - [x] B1. Viết `kaggle/run_chain.py` để điều phối chuỗi kernel từ máy cá nhân: push theo thứ tự phụ thuộc, kiểm tra trạng thái 30 giây một lần, xử lý kernel GPU bị `QUEUED` như ở mục Rủi ro, và tải output của mỗi kernel ngay khi nó xong.
 - [x] B2. Tạo `kaggle/<kernel>/` cho mỗi kernel, gồm `kernel-metadata.json` và script chạy. Tải `google/derm-foundation` từ Hugging Face (tài khoản đã có quyền truy cập) rồi thêm vào một version mới của dataset `khangdaoz/skinshift-gated-weights`. Kernel dùng XGBoost từ 2.0 trở lên, vì từ bản này XGBoost trên GPU cho kết quả tất định.
-- [ ] B3. Push chuỗi kernel ở chế độ smoke, với `GIT_REF` là commit đầu nhánh. Kiểm tra `kernel_sources`, GPU, `run.json` và `log.txt`. Sửa lỗi rồi lặp lại cho tới khi cả chuỗi chạy xong.
+- [x] B3. Push chuỗi kernel ở chế độ smoke, với `GIT_REF` là commit đầu nhánh. Kiểm tra `kernel_sources`, GPU, `run.json` và `log.txt`. Sửa lỗi rồi lặp lại cho tới khi cả chuỗi chạy xong.
 
 ### C. Lần chạy chính thức
 
@@ -134,4 +134,5 @@ Chưa có.
 - 2026-12-13: smoke G1 version 1: bốn backbone PyTorch chạy được trên GPU (467 ảnh trong khoảng 20 giây). Derm Foundation lỗi vì SavedModel chỉ chạy trên CPU, mất khoảng 6 giây mỗi ảnh. Bỏ Derm Foundation theo [ADR 0007](../decisions/0007-bo-derm-foundation.md). G1 chạy `torchrun` trên 2 card. G1 bị `QUEUED` quá 3 phút hai lần, lần push thứ ba thì chạy.
 - 2026-12-13: quy tắc xóa và push lại kernel GPU sau 3 phút `QUEUED` không hiệu quả. G1 và G2 lần lượt bị xóa 2 và 3 lần, và sau lần thứ ba Kaggle trả lỗi 429 (rate limit). Kernel GPU thường phải chờ hơn 3 phút mới được cấp máy, và xóa kernel làm mất chỗ trong hàng chờ. Đổi ngưỡng thành 15 phút, poll 60 giây một lần, và thêm thử lại với backoff khi gặp 429.
 - 2026-12-13: G2 và G3 đều kẹt `QUEUED` ở version đầu (G2 hơn 50 phút), dù Active Events không có phiên GPU nào khác. Push thêm một version mà không xóa kernel thì cả hai được cấp GPU ngay. Bộ điều phối đổi sang cách này, sau 5 phút `QUEUED`.
+- 2026-12-13: xong B3. Chuỗi smoke chạy hết trên Kaggle từ nhánh `feat/pipeline-end-to-end` (commit `feab608` cho G2 trở đi), mọi kernel ở trạng thái `complete`, kể cả `torchrun` trên 2 card T4 ở G1, G2, G3. Log chuỗi: `runs/kaggle-chain-20261213T081831Z.json`. Smoke chỉ có khoảng 470 ảnh nên chưa đo được thời gian fit của lần chạy đầy đủ.
 - 2026-12-13: các điểm triển khai chưa ghi trong ADR. TabPFN dùng số chiều PCA tốt nhất của XGBoost cùng kernel. Learning curve giữ PCA fit trên toàn bộ phần train của fold. Dự đoán không tính trên hàng train.
