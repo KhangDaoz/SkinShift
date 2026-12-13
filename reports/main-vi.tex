@@ -195,8 +195,8 @@ Trên cùng 458 ảnh điện thoại của 275 bệnh nhân, độ chính xác 
   CV      & Cross-validation & Kiểm định chéo \\
   KNN     & K-nearest neighbours & K láng giềng gần nhất \\
   LAC     & Least ambiguous set-valued classifier & Bộ phân loại tập ít mơ hồ nhất \\
-  MEL     & Melanoma & Ung thư hắc tố \\
   LR      & Logistic regression & Hồi quy logistic \\
+  MEL     & Melanoma & Ung thư hắc tố \\
   MLE     & Maximum likelihood estimation & Ước lượng hợp lý cực đại \\
   NEV     & Nevus & Nốt ruồi \\
   PCA     & Principal component analysis & Phân tích thành phần chính \\
@@ -280,6 +280,7 @@ Bảng~\ref{tab:gia-thuyet} liệt kê bốn giả thuyết và phương pháp k
 Chương này trình bày các khái niệm, mô hình và thuật toán mà phương pháp ở Chương~3 sử dụng. Ký hiệu theo Bishop~\cite{bishop2006pattern}: $\mathbf{x}$ là vector đầu vào, $y \in \{1,\dots,K\}$ là nhãn lớp và $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{n}$ là tập huấn luyện.
 
 \section{Học có giám sát và khả năng tổng quát hóa}
+\label{sec:generalization}
 Học có giám sát tìm một hàm $f$ ánh xạ $\mathbf{x}$ sang $y$ từ các mẫu có nhãn lấy từ phân phối $P(\mathbf{x}, y)$. Hàm mất mát $\ell(f(\mathbf{x}), y)$ đo chi phí của một dự đoán. Mục tiêu là rủi ro kỳ vọng $R(f) = \mathbb{E}_{P}[\ell(f(\mathbf{x}), y)]$ nhỏ. Trên tập huấn luyện, rủi ro này được ước lượng bằng rủi ro thực nghiệm
 \begin{equation}
   \hat R(f) = \frac{1}{n} \sum_{i=1}^{n} \ell\bigl(f(\mathbf{x}_i), y_i\bigr).
@@ -330,6 +331,7 @@ Tăng cường gradient xây lần lượt từng cây, mỗi cây khớp gradie
 TabPFN là một transformer được tiền huấn luyện trên hàng triệu bài toán phân loại tổng hợp, sinh từ một phân phối tiên nghiệm trên các quá trình tạo dữ liệu~\cite{hollmann2025tabpfn}. Khi dự đoán, mô hình đọc toàn bộ tập huấn luyện làm ngữ cảnh cùng các dòng cần dự đoán, và cho phân phối dự đoán trong một lượt suy luận. Đây là học trong ngữ cảnh: không tham số nào được học lại trên dữ liệu mới. Bản 2.5 xử lý được tới khoảng 50.000 dòng và 2.000 đặc trưng~\cite{priorlabs2025tabpfn25}.
 
 \section{Đánh giá và lựa chọn mô hình}
+\label{sec:assessment}
 Lựa chọn mô hình so các cấu hình ứng viên và chọn một. Đánh giá mô hình ước lượng sai số của mô hình đã chọn trên dữ liệu chưa từng dùng để học hay để chọn~\cite{james2013islr}. Dùng tập test để chọn cấu hình làm điểm báo cáo lạc quan hơn thực tế.
 
 Kiểm định chéo $k$ fold chia dữ liệu huấn luyện thành $k$ phần, học trên $k-1$ phần, chấm trên phần còn lại và lấy trung bình $k$ điểm. Khi nhiều ảnh thuộc cùng tổn thương hoặc cùng bệnh nhân, các ảnh không độc lập. Kiểm định chéo theo nhóm giữ mỗi nhóm trong một fold. Nếu không, các ảnh gần trùng nhau rò rỉ từ phần học sang phần chấm. Rò rỉ dữ liệu cũng xảy ra khi một bước tiền xử lý như chuẩn hóa, điền khuyết hay PCA được ước lượng trên dữ liệu có cả dòng validation hoặc test, hoặc khi một đặc trưng mã hóa luôn nhãn.
@@ -353,7 +355,12 @@ Conformal prediction (CP) biến điểm số của một bộ phân loại bấ
   \label{eq:coverage}
 \end{equation}
 
-LAC (\textit{least ambiguous set-valued classifier}) dùng điểm $s(\mathbf{x},y)=1-\hat p_y(\mathbf{x})$. APS (\textit{adaptive prediction sets}) cộng xác suất của các nhãn có xác suất từ $\hat p_y$ trở lên, tức $s(\mathbf{x},y)=\sum_{k:\hat p_k\geq\hat p_y}\hat p_k(\mathbf{x})$~\cite{angelopoulos2021gentle}.
+LAC (\textit{least ambiguous set-valued classifier}) dùng một trừ xác suất của nhãn. APS (\textit{adaptive prediction sets}) cộng xác suất của mọi nhãn có xác suất từ $\hat p_y$ trở lên~\cite{angelopoulos2021gentle}. Hai điểm này là
+\begin{equation}
+  s_{\mathrm{LAC}}(\mathbf{x},y) = 1-\hat p_y(\mathbf{x}), \qquad
+  s_{\mathrm{APS}}(\mathbf{x},y) = \sum_{k:\,\hat p_k(\mathbf{x})\geq\hat p_y(\mathbf{x})} \hat p_k(\mathbf{x}).
+  \label{eq:scores}
+\end{equation}
 
 Phương trình~\eqref{eq:coverage} xét độ bao phủ biên. Ngưỡng Mondrian riêng cho từng lớp đòi hỏi tính hoán đổi trong lớp đó~\cite{angelopoulos2021gentle}. Nhiều ảnh của cùng bệnh nhân và dịch chuyển miền có thể vi phạm giả định này và làm suy yếu bảo đảm về độ bao phủ~\cite{barber2023conformal}.
 
@@ -585,9 +592,14 @@ Trừ khi có ghi chú khác, mỗi giá trị là ước lượng điểm trên
 
 \begin{table}[htbp]
   \centering
-  \caption{Balanced accuracy của các mô hình E1 và mức giảm từ mô hình mốc sang mô hình đổi miền}
+  \caption{Balanced accuracy của các mô hình E1}
   \label{tab:e1-ba}
-  \resizebox{\linewidth}{!}{\input{tables-vi/e1_balanced_accuracy}}
+  \resizebox{\linewidth}{!}{\input{tables-vi/e1_ba_scores}}
+
+  \bigskip
+  \caption{Mức giảm balanced accuracy từ mô hình mốc sang mô hình đổi miền}
+  \label{tab:e1-drop}
+  \resizebox{0.8\linewidth}{!}{\input{tables-vi/e1_ba_drop}}
 \end{table}
 
 \begin{figure}[htbp]
@@ -597,7 +609,7 @@ Trừ khi có ghi chú khác, mỗi giá trị là ước lượng điểm trên
   \label{fig:e1-ba}
 \end{figure}
 
-Mô hình đổi miền mất từ 0,167 đến 0,396 balanced accuracy so với mô hình mốc, và mọi khoảng tin cậy của mức giảm đều không chứa 0. Trên ảnh test HAM10000, cùng các mô hình này đạt 0,632--0,754, nên bản thân các mô hình không yếu trên miền của chúng. Macro-F1 giảm 0,296--0,431 và accuracy giảm 0,277--0,410, nên kết quả này ủng hộ H1.
+Mô hình đổi miền mất từ 0,167 đến 0,396 balanced accuracy so với mô hình mốc, và mọi khoảng tin cậy của mức giảm đều không chứa 0 (Bảng~\ref{tab:e1-drop}). Trên ảnh test HAM10000, cùng các mô hình này đạt 0,632--0,754, nên bản thân các mô hình không yếu trên miền của chúng. Macro-F1 giảm 0,296--0,431 và accuracy giảm 0,277--0,410, nên kết quả này ủng hộ H1.
 
 Recall AK/SCC giảm nhất quán trên cả bốn backbone (Bảng~\ref{tab:e1-recall}, Hình~\ref{fig:e1-recall-drop}). Recall AK/SCC giảm từ 0,65--0,71 ở mô hình mốc xuống 0,01--0,05 ở mô hình đổi miền, tức giảm 0,63--0,66 với mọi backbone. AK/SCC là lớp lớn nhất của PAD-UFES-20 (40\% tập train) nhưng chỉ chiếm 3,4\% HAM10000, và \texttt{akiec} của HAM10000 gồm dày sừng quang hóa và bệnh Bowen nhìn qua kính soi da. Ảnh điện thoại của một tổn thương ACK có vảy, không sắc tố, ít điểm chung với các ảnh đó. BCC và BKL/SEK giảm ít hơn, và với SigLIP~2 thì không giảm. Recall MEL chỉ dùng để mô tả, vì tập test chỉ có 10 ảnh MEL.
 
@@ -617,7 +629,7 @@ Recall AK/SCC giảm nhất quán trên cả bốn backbone (Bảng~\ref{tab:e1-
 
 Điều chỉnh prior không thu hẹp được khoảng cách. Nó tăng accuracy thêm 0,046--0,103, vì đẩy dự đoán về các lớp phổ biến của PAD-UFES-20, nhưng làm giảm balanced accuracy ở ba backbone (0,107--0,144) và không đổi với SigLIP~2 ($-0,027$ [$-0,065$; 0,008]). Mô hình đổi miền gần như không bao giờ dự đoán AK/SCC, nên tăng prior của lớp này không khôi phục được recall, trong khi lại lấy bớt dự đoán của các lớp hiếm. Khoảng cách còn lại có thể liên quan đến điều kiện chụp, quần thể và cách định nghĩa nhãn. Thí nghiệm này chưa tách được tác động của từng yếu tố.
 
-Việc chọn cấu hình trên miền huấn luyện cũng không chuyển được sang miền đích. Với DINOv3 ViT-B/16, hồi quy logistic và TabPFN gần bằng nhau trên validation HAM10000 (0,733 và 0,731), nhưng trên test PAD-UFES-20 TabPFN đạt 0,528 còn hồi quy logistic chỉ đạt 0,352. Ở mọi backbone, TabPFN là bộ phân loại đổi miền tốt nhất trên PAD-UFES-20, còn KNN kém nhất (0,20--0,28). Hình~\ref{fig:e1-learning} cho thấy learning curve của các bộ phân loại được chọn vẫn tăng ở kích thước train đầy đủ, nên thêm dữ liệu của miền huấn luyện vẫn có ích. Mô hình đổi miền được chọn giữ 256--512 chiều PCA, còn mô hình mốc, fit trên khoảng 1.100 ảnh mỗi fold, giữ 32--128 chiều (Hình~\ref{fig:e1-pca}). Độ sâu tối đa của cây được chọn cho XGBoost nằm ở biên không gian tìm kiếm với mọi backbone, và $C$ của hồi quy logistic cũng vậy ở một số backbone, nên không gian tìm kiếm có thể chưa đủ rộng cho hai tham số này. Điều này ít ảnh hưởng đến mô hình đổi miền, vì XGBoost không lần nào được chọn và hồi quy logistic chỉ được chọn với DINOv3 ViT-B/16.
+Việc chọn cấu hình trên miền huấn luyện cũng không chuyển được sang miền đích. Với DINOv3 ViT-B/16, hồi quy logistic và TabPFN gần bằng nhau trên validation HAM10000 (0,733 và 0,731), nhưng trên test PAD-UFES-20 TabPFN đạt 0,528 còn hồi quy logistic chỉ đạt 0,352. Ở mọi backbone, TabPFN là bộ phân loại đổi miền tốt nhất trên PAD-UFES-20, còn KNN kém nhất (0,20--0,28). Hình~\ref{fig:e1-learning} cho thấy learning curve của các bộ phân loại được chọn vẫn tăng ở kích thước train đầy đủ, nên thêm dữ liệu của miền huấn luyện vẫn có ích. Theo Mục~\ref{sec:generalization} và Mục~\ref{sec:assessment}, các mô hình đổi miền dùng TabPFN có phương sai cao. Điểm trên tập train của chúng giữ trên khoảng 0,93 trong khi điểm trên tập chọn chỉ đạt 0,61--0,77, còn LR có điều chuẩn của DINOv3 ViT-B/16 có khoảng cách nhỏ hơn nhiều (khoảng 0,81 so với 0,73). Thêm dữ liệu nguồn hoặc điều chuẩn mạnh hơn có thể thu hẹp khoảng cách này trong miền huấn luyện, nhưng không giải quyết được việc chuyển sang ảnh điện thoại. Mô hình đổi miền được chọn giữ 256--512 chiều PCA, còn mô hình mốc, fit trên khoảng 1.100 ảnh mỗi fold, giữ 32--128 chiều (Hình~\ref{fig:e1-pca}). Độ sâu tối đa của cây được chọn cho XGBoost nằm ở biên không gian tìm kiếm với mọi backbone, và $C$ của hồi quy logistic cũng vậy ở một số backbone, nên không gian tìm kiếm có thể chưa đủ rộng cho hai tham số này. Điều này chỉ ảnh hưởng đến mô hình đổi miền của DINOv3 ViT-B/16, cũng là trường hợp việc chọn trên validation HAM10000 đã không chuyển được sang miền đích.
 
 \begin{figure}[htbp]
   \centering
@@ -804,7 +816,7 @@ Hình~\ref{fig:umap} chiếu đặc trưng của hai bộ dữ liệu bằng UMA
   \label{fig:umap}
 \end{figure}
 
-\subsection{Căn chỉnh hiệp phương sai và huấn luyện lặp lại}
+\subsection{Căn chỉnh hiệp phương sai}
 Nhóm thử căn chỉnh tương quan (\textit{correlation alignment}, CORAL) trên 128 thành phần ảnh đã chuẩn hóa của LR nguồn cố định~\cite{sun2015coral}. Trong cơ sở PCA học trên train HAM10000, nhóm làm trắng đặc trưng ảnh train nguồn rồi biến đổi chúng theo trung bình và hiệp phương sai của ảnh train PAD-UFES-20 không dùng nhãn. Nhóm cộng $10^{-6}I$ vào mỗi ma trận hiệp phương sai. Hai nhánh dùng cùng thông tin lâm sàng và cùng ma trận test PAD sau biến đổi. Chỉ đặc trưng ảnh train nguồn thay đổi.
 
 Bảng~\ref{tab:coral} chưa cho thấy cải thiện rõ ràng ở backbone nào. BA của ConvNeXt giảm 0,043, nhưng khoảng tin cậy chỉ vừa loại trừ 0 nên cần thận trọng khi xét cả bốn phép so sánh.
@@ -845,6 +857,7 @@ Sau căn chỉnh, recall AK/SCC tăng còn recall BCC giảm ở cả bốn back
   \end{tabular}}
 \end{table}
 
+\subsection{Huấn luyện lặp lại}
 Nhóm huấn luyện lại từng cấu hình đã chọn ở E1 với các seed từ 2026 đến 2030, giữ nguyên cách chia tập và đặc trưng đóng băng (Bảng~\ref{tab:seeds}). ConvNeXt có độ lệch chuẩn của mức giảm lớn nhất (0,026). DINOv3 ViT dùng LR ở cả hai miền nên cho kết quả giống nhau qua năm lần. Các khoảng này mô tả biến thiên khi huấn luyện với cấu hình đã chọn.
 
 \begin{table}[htbp]

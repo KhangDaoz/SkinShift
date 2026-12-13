@@ -197,8 +197,8 @@ At a nominal 90\% coverage level, prediction sets calibrated on dermoscopy with 
   CV      & Cross-validation \\
   KNN     & K-nearest neighbours \\
   LAC     & Least ambiguous set-valued classifier \\
-  MEL     & Melanoma \\
   LR      & Logistic regression \\
+  MEL     & Melanoma \\
   MLE     & Maximum likelihood estimation \\
   NEV     & Nevus \\
   PCA     & Principal component analysis \\
@@ -282,6 +282,7 @@ Table~\ref{tab:hypotheses} lists the four hypotheses and the procedure used to v
 This chapter presents the concepts, models, and algorithms used by the method in Chapter~3. The notation follows Bishop~\cite{bishop2006pattern}: $\mathbf{x}$ is an input vector, $y \in \{1,\dots,K\}$ a class label, and $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{n}$ a training set.
 
 \section{Supervised learning and generalization}
+\label{sec:generalization}
 Supervised learning fits a function $f$ that maps $\mathbf{x}$ to $y$ from labelled examples drawn from a distribution $P(\mathbf{x}, y)$. A loss $\ell(f(\mathbf{x}), y)$ measures the cost of one prediction. The goal is a small expected risk $R(f) = \mathbb{E}_{P}[\ell(f(\mathbf{x}), y)]$, which is estimated on the training set by the empirical risk
 \begin{equation}
   \hat R(f) = \frac{1}{n} \sum_{i=1}^{n} \ell\bigl(f(\mathbf{x}_i), y_i\bigr).
@@ -332,6 +333,7 @@ Gradient boosting builds trees one after another, each fitting the gradient of t
 TabPFN is a transformer pretrained on millions of synthetic classification tasks drawn from a prior over data-generating processes~\cite{hollmann2025tabpfn}. At prediction time it reads the whole training set as context together with the test rows and outputs the posterior predictive distribution in one forward pass. This is in-context learning: no parameter is fitted on the new data. Version~2.5 handles up to about 50{,}000 rows and 2{,}000 features~\cite{priorlabs2025tabpfn25}.
 
 \section{Model assessment and selection}
+\label{sec:assessment}
 Model selection compares candidate configurations and picks one. Model assessment estimates the error of the chosen model on data never used for fitting or selection~\cite{james2013islr}. Using the test set to choose a configuration makes the reported score optimistic.
 
 $k$-fold cross-validation splits the training data into $k$ folds, fits on $k-1$ folds, scores on the remaining one, and averages the $k$ scores. When several images come from the same lesion or patient, the images are not independent. Grouped cross-validation keeps every group inside one fold. Otherwise near-duplicates leak from training to validation. Data leakage also occurs when a preprocessing step, such as standardization, imputation, or PCA, is fitted on data that includes validation or test rows, or when a feature encodes the label.
@@ -355,7 +357,12 @@ Conformal prediction (CP) turns the scores of any classifier into a prediction s
   \label{eq:coverage}
 \end{equation}
 
-The least ambiguous set-valued classifier (LAC) uses $s(\mathbf{x},y)=1-\hat p_y(\mathbf{x})$. Adaptive prediction sets (APS) sum the probabilities of labels at least as likely as $y$, giving $s(\mathbf{x},y)=\sum_{k:\hat p_k\geq\hat p_y}\hat p_k(\mathbf{x})$~\cite{angelopoulos2021gentle}.
+The least ambiguous set-valued classifier (LAC) uses one minus the probability of the label. Adaptive prediction sets (APS) sum the probabilities of all labels at least as likely as $y$~\cite{angelopoulos2021gentle}. The two scores are
+\begin{equation}
+  s_{\mathrm{LAC}}(\mathbf{x},y) = 1-\hat p_y(\mathbf{x}), \qquad
+  s_{\mathrm{APS}}(\mathbf{x},y) = \sum_{k:\,\hat p_k(\mathbf{x})\geq\hat p_y(\mathbf{x})} \hat p_k(\mathbf{x}).
+  \label{eq:scores}
+\end{equation}
 
 Coverage in Equation~\eqref{eq:coverage} is marginal. Mondrian thresholds require exchangeability within each class~\cite{angelopoulos2021gentle}. Repeated images and domain shift can violate exchangeability and weaken coverage guarantees~\cite{barber2023conformal}.
 
@@ -587,9 +594,14 @@ Unless stated otherwise, each value is a point estimate on the PAD-UFES-20 test 
 
 \begin{table}[htbp]
   \centering
-  \caption{Balanced accuracy of the E1 models and the drop from the baseline to the shift model}
+  \caption{Balanced accuracy of the E1 models}
   \label{tab:e1-ba}
-  \resizebox{\linewidth}{!}{\input{tables/e1_balanced_accuracy}}
+  \resizebox{\linewidth}{!}{\input{tables/e1_ba_scores}}
+
+  \bigskip
+  \caption{Balanced accuracy drop from the baseline to the shift model}
+  \label{tab:e1-drop}
+  \resizebox{0.8\linewidth}{!}{\input{tables/e1_ba_drop}}
 \end{table}
 
 \begin{figure}[htbp]
@@ -599,7 +611,7 @@ Unless stated otherwise, each value is a point estimate on the PAD-UFES-20 test 
   \label{fig:e1-ba}
 \end{figure}
 
-The shift models lose between 0.167 and 0.396 balanced accuracy compared with the baseline, and every confidence interval of the drop excludes zero. On HAM10000 test images the same models reach 0.632--0.754, so the models are not weak on their own domain. Macro-F1 drops by 0.296--0.431 and accuracy by 0.277--0.410, so these results support H1.
+The shift models lose between 0.167 and 0.396 balanced accuracy compared with the baseline, and every confidence interval of the drop excludes zero (Table~\ref{tab:e1-drop}). On HAM10000 test images the same models reach 0.632--0.754, so the models are not weak on their own domain. Macro-F1 drops by 0.296--0.431 and accuracy by 0.277--0.410, so these results support H1.
 
 AK/SCC recall falls consistently across backbones (Table~\ref{tab:e1-recall}, Figure~\ref{fig:e1-recall-drop}). AK/SCC recall falls from 0.65--0.71 for the baselines to 0.01--0.05 for the shift models, a drop of 0.63--0.66 for every backbone. AK/SCC is the largest class of PAD-UFES-20 (40\% of the training set) but only 3.4\% of HAM10000, and \texttt{akiec} in HAM10000 covers pigmented actinic keratoses and Bowen's disease seen through a dermatoscope. A smartphone photograph of a scaly, non-pigmented ACK has little in common with those images. BCC and BKL/SEK lose less and, for SigLIP~2, not at all. MEL recall is descriptive only, because the test set holds 10 MEL images.
 
@@ -619,7 +631,7 @@ AK/SCC recall falls consistently across backbones (Table~\ref{tab:e1-recall}, Fi
 
 Prior shift adjustment does not close the gap. It raises accuracy by 0.046--0.103, because it moves predictions toward the frequent classes of PAD-UFES-20, but it lowers balanced accuracy for three backbones (by 0.107--0.144) and leaves it unchanged for SigLIP~2 ($-0.027$ [$-0.065$, 0.008]). The shift models almost never predict AK/SCC, so raising the prior of that class cannot recover its recall, while it takes predictions away from the rare classes. The residual gap may reflect acquisition conditions, patient populations and differences in label definitions, and this experiment cannot separate their effects.
 
-Configuration selection on the training domain does not transfer either. For DINOv3 ViT-B/16, logistic regression and TabPFN tie on the HAM10000 validation set (0.733 and 0.731), but on the PAD-UFES-20 test set TabPFN reaches 0.528 and logistic regression only 0.352. Across all backbones TabPFN is the best shift classifier on PAD-UFES-20, and KNN the worst (0.20--0.28). Figure~\ref{fig:e1-learning} shows that the learning curves of the selected classifiers still rise at the full training size, suggesting a possible benefit from additional training data. The selected shift models keep 256--512 PCA dimensions, while the baselines, fitted on about 1{,}100 images per fold, keep 32--128 (Figure~\ref{fig:e1-pca}). The selected maximum tree depth of XGBoost lies at the edge of its range for every backbone, and the selected $C$ of logistic regression does for several, so the search space may be too narrow for these two parameters. This matters little for the shift models, because XGBoost is never selected and logistic regression is selected only for DINOv3 ViT-B/16.
+Configuration selection on the training domain does not transfer either. For DINOv3 ViT-B/16, logistic regression and TabPFN tie on the HAM10000 validation set (0.733 and 0.731), but on the PAD-UFES-20 test set TabPFN reaches 0.528 and logistic regression only 0.352. Across all backbones TabPFN is the best shift classifier on PAD-UFES-20, and KNN the worst (0.20--0.28). Figure~\ref{fig:e1-learning} shows that the learning curves of the selected classifiers still rise at the full training size, suggesting a possible benefit from additional training data. In the terms of Sections~\ref{sec:generalization} and~\ref{sec:assessment}, the TabPFN shift models show high variance. Their training scores stay above about 0.93 while their selection scores reach only 0.61--0.77, whereas the regularized LR of DINOv3 ViT-B/16 has a much smaller gap (about 0.81 against 0.73). More source data or stronger regularization could narrow this gap within the training domain, but neither addresses the shift to smartphone images. The selected shift models keep 256--512 PCA dimensions, while the baselines, fitted on about 1{,}100 images per fold, keep 32--128 (Figure~\ref{fig:e1-pca}). The selected maximum tree depth of XGBoost lies at the edge of its range for every backbone, and the selected $C$ of logistic regression does for several, so the search space may be too narrow for these two parameters. This affects only the DINOv3 ViT-B/16 shift model, which is the case where selection on HAM10000 validation already failed to transfer.
 
 \begin{figure}[htbp]
   \centering
@@ -806,7 +818,7 @@ Figure~\ref{fig:umap} projects the features of both datasets with UMAP~\cite{mci
   \label{fig:umap}
 \end{figure}
 
-\subsection{Covariance alignment and repeated fits}
+\subsection{Covariance alignment}
 We test correlation alignment (CORAL) on the standardized 128 image components of the fixed source LR~\cite{sun2015coral}. In the HAM10000 training PCA basis, we whiten source training features and recolor them using the mean and covariance of unlabelled PAD-UFES-20 training images. We add $10^{-6}I$ to each covariance matrix. Both branches use identical clinical inputs and the same transformed PAD test matrix. Only the source training image features change.
 
 Table~\ref{tab:coral} shows no clear improvement for any backbone. ConvNeXt loses 0.043 BA, but its interval barely excludes zero, so the result warrants caution across four comparisons.
@@ -847,6 +859,7 @@ Across all four backbones, AK/SCC recall rises and BCC recall falls after alignm
   \end{tabular}}
 \end{table}
 
+\subsection{Repeated fits}
 We refit each selected E1 configuration with seeds 2026--2030 while keeping the splits and frozen features fixed (Table~\ref{tab:seeds}). ConvNeXt has the largest standard deviation of the drop (0.026). The DINOv3 ViT classifiers are deterministic LR fits in both domains. These ranges describe training variability conditional on the selected configurations.
 
 \begin{table}[htbp]
