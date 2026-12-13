@@ -4,9 +4,9 @@
         [--only K0 G1 ...] [--render-only]
 
 Kernels are pushed in dependency order. A kernel is pushed only when every kernel it reads is
-complete. Status is polled every 60 s. A GPU kernel still QUEUED after 15 minutes is deleted
-and pushed again, at most 3 times (outputs of earlier versions are downloaded first). The
-output of each kernel is downloaded to runs/kaggle-<slug>-v<version>/ as soon as it completes.
+complete. Status is polled every 60 s. A GPU kernel still QUEUED after 5 minutes gets a new
+version pushed (the kernel is not deleted), at most 3 times. The output of each kernel is
+downloaded to runs/kaggle-<slug>-v<version>/ as soon as it completes.
 """
 
 import argparse
@@ -179,7 +179,7 @@ def main() -> None:
     parser.add_argument("--only", nargs="*", help="Kernel ids to run; others count as done.")
     parser.add_argument("--render-only", action="store_true")
     parser.add_argument("--poll", type=int, default=60)
-    parser.add_argument("--queue-timeout", type=int, default=900)
+    parser.add_argument("--queue-timeout", type=int, default=300)
     args = parser.parse_args()
     specs = kernels()
     paths = {k: render(k, s, specs, args.git_ref, args.smoke) for k, s in specs.items()}
@@ -236,8 +236,9 @@ def main() -> None:
             ):
                 if info["retries"] >= 3:
                     raise SystemExit(f"{k} still queued after 3 retries.")
-                print(f"{k} queued too long; delete and push again", flush=True)
-                kaggle("kernels", "delete", "-y", f"{USER}/{slug}")
+                # A new version gets a GPU where the stuck one does not; deleting the kernel
+                # instead loses its place and soon hits the API rate limit.
+                print(f"{k} queued too long; push a new version", flush=True)
                 retries = info["retries"] + 1
                 start(k)
                 running[k]["retries"] = retries
