@@ -188,7 +188,7 @@ def fit_classifier(
             )
             splits = list(folds.split(X, y, groups))
             estimator = CalibratedClassifierCV(
-                estimator, method="sigmoid", cv=splits, ensemble=False
+                estimator, method="sigmoid", cv=splits, ensemble=False, n_jobs=cfg["n_jobs"]
             )
         return estimator.fit(X, y, sample_weight=weights)
     if name == "xgboost":
