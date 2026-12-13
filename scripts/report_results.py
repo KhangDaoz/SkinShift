@@ -1,5 +1,6 @@
 """S8: tables for H1-H4 in results.md and all figures in one folder, from earlier metrics.json."""
 
+import re
 import shutil
 
 from skinshift.data.common import CLASSES
@@ -24,13 +25,66 @@ def ci(entry: dict | None, digits: int = 3) -> str:
 
 LATEX: dict[str, str] = {}
 LATEX_ESCAPES = {"_": r"\_", "%": r"\%", "&": r"\&", "#": r"\#", "±": r"$\pm$"}
+# Display names for identifiers in the report tables; results.md keeps the raw identifiers.
+DISPLAY = {
+    "dinov3_convnext_tiny": "DINOv3 ConvNeXt-T",
+    "dinov3_vitb16": "DINOv3 ViT-B/16",
+    "efficientnet_b3": "EfficientNet-B3",
+    "siglip2_base": "SigLIP~2",
+    "lr": "LR",
+    "knn": "KNN",
+    "svm": "SVM",
+    "xgboost": "XGBoost",
+    "tabpfn": "TabPFN",
+    "shift-image": "Shift, image",
+    "shift-clinical": "Shift, clinical",
+    "shift-both": "Shift, both",
+    "in_domain-image": "In-domain, image",
+    "in_domain-clinical": "In-domain, clinical",
+    "in_domain-both": "In-domain, both",
+    "ham_val/ham_test": "HAM val / HAM test",
+    "ham_val/pad_test": "HAM val / PAD test",
+    "pad_calib/pad_test": "PAD calib / PAD test",
+    "pad_calib_mondrian/pad_test": "PAD calib, Mondrian / PAD test",
+    "shift": "Shift",
+    "baseline": "Baseline",
+    "sharpness_tertile": "Sharpness tertile",
+    "fitzpatrick": "Fitzpatrick",
+    "age": "Age",
+    "location": "Body site",
+    "biopsied": "Biopsied",
+    "head_neck": "Head and neck",
+    "upper_limb": "Upper limb",
+    "lower_limb": "Lower limb",
+    "trunk": "Trunk",
+    "missing": "Missing",
+    "high": "High",
+    "mid": "Mid",
+    "low": "Low",
+    "yes": "Yes",
+    "no": "No",
+    "all": "All",
+    "sharp": "Sharp",
+    "blurry": "Blurry",
+}
+NEGATIVE = re.compile(r"(?<![\w.])-(?=\d)")
 
 
-def latex_cell(value) -> str:
-    text = str(value)
+def display(text: str) -> str:
+    """Readable label for a raw identifier, including 'a / b' and 'a - b' combinations."""
+    if text in DISPLAY:
+        return DISPLAY[text]
+    for sep, joined in ((" - ", " − "), (" / ", " / ")):
+        if sep in text:
+            return joined.join(display(part) for part in text.split(sep))
+    return text
+
+
+def latex_cell(value, label: bool = True) -> str:
+    text = display(str(value)) if label else str(value)
     for raw, escaped in LATEX_ESCAPES.items():
         text = text.replace(raw, escaped)
-    return text
+    return NEGATIVE.sub(r"\\ensuremath{-}", text).replace("−", r"$-$")
 
 
 def table(header: list[str], rows: list[list[str]], name: str | None = None) -> list[str]:
@@ -38,7 +92,7 @@ def table(header: list[str], rows: list[list[str]], name: str | None = None) -> 
     if name:
         spec = "@{}l" + "r" * (len(header) - 1) + "@{}"
         body = [r"\begin{tabular}{" + spec + "}", r"\toprule"]
-        body.append(" & ".join(latex_cell(h) for h in header) + r" \\")
+        body.append(" & ".join(latex_cell(h, label=False) for h in header) + r" \\")
         body.append(r"\midrule")
         body += [" & ".join(latex_cell(c) for c in row) + r" \\" for row in rows]
         body += [r"\bottomrule", r"\end{tabular}"]
