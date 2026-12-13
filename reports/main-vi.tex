@@ -118,7 +118,7 @@
 
 \chapter*{Tóm tắt}
 \addcontentsline{toc}{chapter}{Tóm tắt}
-Bộ phân loại tổn thương da thường được huấn luyện trên ảnh soi da, nhưng ở tuyến cơ sở thiết bị sẵn có thường là điện thoại. Đề tài đo bộ phân loại như vậy giảm hiệu năng bao nhiêu khi đổi thiết bị chụp, suy giảm đến từ đâu, và mức tin cậy mà mô hình báo có còn đúng không. Miền nguồn là HAM10000 (9.758 ảnh soi da sau khi giữ năm lớp chung), miền đích là PAD-UFES-20 (2.298 ảnh điện thoại của 1.373 bệnh nhân). Hai bộ được chia theo tổn thương hoặc bệnh nhân, với tập test PAD-UFES-20 cố định gồm 470 ảnh của 277 bệnh nhân. Bốn backbone tiền huấn luyện giữ nguyên trọng số (EfficientNet-B3, DINOv3 ConvNeXt-T, DINOv3 ViT-B/16, SigLIP~2) biến mỗi ảnh thành một vector đặc trưng; PCA giảm chiều, thêm các trường lâm sàng, và bảy bộ phân loại, gồm TabPFN v2.5, được tinh chỉnh chỉ trên miền huấn luyện. Split conformal prediction biến xác suất thành tập chẩn đoán. Trên test PAD-UFES-20, mô hình học trên HAM10000 đạt độ chính xác cân bằng 0,38--0,48, so với 0,69--0,72 của mô hình học trên PAD-UFES-20; mức suy giảm ghép cặp là 0,24--0,31, khoảng tin cậy bootstrap 95\% theo bệnh nhân không chứa 0. Suy giảm tập trung ở AK/SCC, recall chỉ còn tối đa 0,10. Prior shift adjustment tăng accuracy nhưng không tăng độ chính xác cân bằng, nên suy giảm đến từ ảnh chứ không từ tỷ lệ lớp. Không phát hiện được khác biệt về mức suy giảm giữa các backbone: mọi khoảng tin cậy ghép cặp của hiệu số chứa 0 nhưng rộng tới khoảng $\pm 0{,}1$. Tuổi và vị trí tăng độ chính xác cân bằng khi đổi miền 0,107 [0,055; 0,165], không tăng nhiều hơn trên ảnh mờ. Tập conformal hiệu chuẩn trên ảnh soi da chỉ chứa chẩn đoán đúng ở 63\% ảnh điện thoại thay vì 90\%; hiệu chuẩn lại trên 464 ảnh điện thoại khôi phục 88,5\%, ngưỡng theo lớp đạt 91,3\%. Mã nguồn: \url{https://github.com/KhangDaoz/SkinShift}, tag \texttt{results-v1.1}.
+Bộ phân loại tổn thương da thường được huấn luyện trên ảnh soi da, nhưng ở tuyến cơ sở thiết bị sẵn có thường là điện thoại. Đề tài đo bộ phân loại như vậy giảm hiệu năng bao nhiêu khi đổi thiết bị chụp, suy giảm đến từ đâu, và mức tin cậy mà mô hình báo có còn đúng không. Miền nguồn là HAM10000 (9.758 ảnh soi da sau khi giữ năm lớp chung), miền đích là PAD-UFES-20 (2.298 ảnh điện thoại của 1.373 bệnh nhân). Hai bộ được chia theo tổn thương hoặc bệnh nhân, với tập test PAD-UFES-20 cố định gồm 470 ảnh của 277 bệnh nhân. Bốn backbone tiền huấn luyện giữ nguyên trọng số (EfficientNet-B3, DINOv3 ConvNeXt-T, DINOv3 ViT-B/16, SigLIP~2) biến mỗi ảnh thành một vector đặc trưng; PCA giảm chiều, thêm các trường lâm sàng, và bảy bộ phân loại, gồm TabPFN v2.5, được tinh chỉnh chỉ trên miền huấn luyện. Split conformal prediction biến xác suất thành tập chẩn đoán. Trên test PAD-UFES-20, mô hình học trên HAM10000 đạt độ chính xác cân bằng 0,38--0,48, so với 0,69--0,72 của mô hình học trên PAD-UFES-20; mức suy giảm ghép cặp là 0,24--0,31, khoảng tin cậy bootstrap 95\% theo bệnh nhân không chứa 0. Suy giảm tập trung ở AK/SCC, recall chỉ còn tối đa 0,10. Prior shift adjustment tăng accuracy nhưng không tăng độ chính xác cân bằng, nên suy giảm đến từ ảnh chứ không từ tỷ lệ lớp. Không phát hiện được mức suy giảm phụ thuộc vào kiến trúc mạng hay phương thức tiền huấn luyện của backbone: khoảng tin cậy ghép cặp của hiệu số chứa 0 ở mọi cặp so sánh nhưng rộng tới khoảng $\pm 0{,}1$. Tuổi và vị trí tăng độ chính xác cân bằng khi đổi miền 0,107 [0,055; 0,165], không tăng nhiều hơn trên ảnh mờ. Tập conformal hiệu chuẩn trên ảnh soi da chỉ chứa chẩn đoán đúng ở 63\% ảnh điện thoại thay vì 90\%; hiệu chuẩn lại trên 464 ảnh điện thoại khôi phục 88,5\%, ngưỡng theo lớp đạt 91,3\%. Mã nguồn: \url{https://github.com/KhangDaoz/SkinShift}, tag \texttt{results-v1.1}.
 
 \noindent Từ khóa: dịch chuyển miền, phân loại tổn thương da, conformal prediction, mô hình nền tảng
 
@@ -184,7 +184,7 @@ Bộ phân loại tổn thương da thường được huấn luyện trên ản
 
 Phần lớn mô hình AI da liễu học từ ảnh soi da, trong khi nhiều bệnh nhân được khám lần đầu bằng điện thoại. Một mô hình chạy tốt ở phòng khám da liễu vì thế có thể thất bại đúng ở nơi cần nó nhất. Báo cáo này đặt câu hỏi: bộ phân loại tổn thương da giảm hiệu năng bao nhiêu khi đổi thiết bị chụp từ máy soi da sang điện thoại, giảm nặng nhất ở bệnh nào, và kỹ thuật nào bù lại được một phần.
 
-Đề tài dùng hai bộ dữ liệu công khai, HAM10000 và PAD-UFES-20, và một pipeline gồm backbone tiền huấn luyện giữ nguyên trọng số, bộ phân loại kinh điển và conformal prediction. Đóng góp gồm: một quy trình không rò rỉ, chia cả hai bộ theo tổn thương hoặc bệnh nhân và chọn mọi mô hình chỉ trên miền huấn luyện của nó; số đo mức suy giảm của bốn backbone kèm khoảng tin cậy ghép cặp, tách khỏi ảnh hưởng của tỷ lệ lớp; kiểm chứng thông tin lâm sàng có giúp nhiều hơn trên ảnh mờ không; và kiểm chứng độ bao phủ của conformal prediction có còn đúng sau khi đổi miền không. Phạm vi chi tiết đặt ở Mục~\ref{sec:pham-vi}.
+Đề tài dùng hai bộ dữ liệu công khai, HAM10000 và PAD-UFES-20, và một pipeline gồm backbone tiền huấn luyện giữ nguyên trọng số, bộ phân loại kinh điển và conformal prediction. Đóng góp gồm: một quy trình không rò rỉ, chia cả hai bộ theo tổn thương hoặc bệnh nhân và chọn mọi mô hình chỉ trên miền huấn luyện của nó; số đo mức suy giảm của bốn backbone kèm khoảng tin cậy ghép cặp, tách khỏi ảnh hưởng của tỷ lệ lớp, và so sánh có kiểm soát giữa các kiến trúc mạng và phương thức tiền huấn luyện; kiểm chứng thông tin lâm sàng có giúp nhiều hơn trên ảnh mờ không; và kiểm chứng độ bao phủ của conformal prediction có còn đúng sau khi đổi miền không. Phạm vi chi tiết đặt ở Mục~\ref{sec:pham-vi}.
 
 Chương~1 phát biểu bài toán, nghiên cứu liên quan và giả thuyết. Chương~2 trình bày cơ sở lý thuyết. Chương~3 mô tả dữ liệu và phương pháp, Chương~4 mô tả triển khai, Chương~5 trình bày kết quả, phân tích lỗi và hạn chế.
 
@@ -207,9 +207,11 @@ Thông tin lâm sàng có thể bổ sung cho ảnh. Pacheco và Krohling cho th
 
 Mô hình nền tảng cho đặc trưng mạnh mà không cần huấn luyện lại. DINOv3 học đặc trưng ảnh không nhãn từ 1,7 tỷ ảnh~\cite{simeoni2025dinov3}. SigLIP~2 học từ cặp ảnh và văn bản~\cite{tschannen2025siglip2}. Derm Foundation được tiền huấn luyện trên ảnh da liễu~\cite{google2024dermfoundation}. Với dữ liệu bảng, TabPFN là một transformer tiền huấn luyện trên các bài toán tổng hợp, dự đoán một bộ dữ liệu mới ngay trong ngữ cảnh mà không cần huấn luyện bằng gradient~\cite{hollmann2025tabpfn,priorlabs2025tabpfn25}.
 
+Trong phân loại ảnh tự nhiên, hiệu năng ngoài miền thường tăng gần tuyến tính theo hiệu năng trong miền, nên một backbone chính xác hơn chưa chắc đã bền vững hơn trước dịch chuyển miền~\cite{taori2020measuring,miller2021accuracy}. Ngoại lệ được ghi nhận là các mô hình học từ cặp ảnh--văn bản như CLIP, có hiệu năng ngoài miền vượt mức dự đoán từ hiệu năng trong miền, gọi là độ bền vững hiệu dụng (\textit{effective robustness})~\cite{radford2021clip}. Fang và cộng sự cho thấy độ bền vững này đến chủ yếu từ sự đa dạng của dữ liệu tiền huấn luyện chứ không từ hàm mục tiêu ảnh--văn bản~\cite{fang2022data}. Chưa rõ các kết quả này có đúng với dịch chuyển từ ảnh soi da sang ảnh điện thoại hay không.
+
 Conformal prediction biến một bộ phân loại bất kỳ thành bộ dự đoán tập, kèm cam kết độ bao phủ không phụ thuộc phân phối~\cite{angelopoulos2021gentle}. Lu và cộng sự áp dụng phương pháp này cho ảnh y khoa và xét độ bao phủ theo nhóm con~\cite{lu2022fair}.
 
-Ít nghiên cứu đo trên cùng một khung: mô hình học trên ảnh soi da giảm bao nhiêu trên ảnh điện thoại, bao nhiêu phần do tỷ lệ lớp thay đổi, đặc trưng của mô hình nền tảng có giảm mức suy giảm không, và độ bao phủ của conformal prediction có còn đúng sau khi đổi miền không. Đề tài lấp khoảng trống này bằng đặc trưng cố định và bộ phân loại kinh điển, để mọi phép so sánh lặp lại được và có khoảng tin cậy.
+Ít nghiên cứu đo trên cùng một khung: mô hình học trên ảnh soi da giảm bao nhiêu trên ảnh điện thoại, bao nhiêu phần do tỷ lệ lớp thay đổi, mức suy giảm có phụ thuộc vào kiến trúc và phương thức tiền huấn luyện của backbone không, và độ bao phủ của conformal prediction có còn đúng sau khi đổi miền không. Đề tài lấp khoảng trống này bằng đặc trưng cố định và bộ phân loại kinh điển, để mọi phép so sánh lặp lại được và có khoảng tin cậy.
 
 \section{Mục tiêu, giả thuyết và phạm vi}
 \label{sec:pham-vi}
@@ -229,7 +231,7 @@ Bảng~\ref{tab:gia-thuyet} liệt kê bốn giả thuyết và phương pháp k
     \midrule
     H1 & Mô hình học trên ảnh soi da giảm hiệu năng khi kiểm thử trên ảnh điện thoại & So kết quả trên ảnh điện thoại của mô hình học từ ảnh soi da với mô hình học từ chính ảnh điện thoại, tính chung và theo từng lớp (E1) \\
     H2 & Thông tin lâm sàng giúp mô hình phân loại tốt hơn, nhất là khi ảnh kém chất lượng & So mô hình có và không có thông tin lâm sàng, xét riêng ảnh nét và ảnh mờ (E2) \\
-    H3 & Lựa chọn backbone ảnh hưởng đến mức giảm hiệu năng khi đổi thiết bị chụp & So mức giảm hiệu năng giữa các backbone (E1) \\
+    H3 & Độ bền vững của đặc trưng ảnh khi chuyển từ ảnh soi da sang ảnh điện thoại phụ thuộc vào kiến trúc mạng và phương thức tiền huấn luyện của backbone & So mức suy giảm giữa các cặp backbone khác nhau chủ yếu ở kiến trúc hoặc ở phương thức tiền huấn luyện (E1) \\
     H4 & Mức tin cậy mà mô hình cam kết trên ảnh soi da không còn đúng trên ảnh điện thoại & Đo độ bao phủ của tập dự đoán trong bốn kịch bản của E3 \\
     \bottomrule
   \end{tabularx}
@@ -443,7 +445,7 @@ Cấu hình chỉ được chọn trên dữ liệu của miền huấn luyện.
 \end{table}
 
 \section{Trích xuất và kết hợp đặc trưng}
-Bảng~\ref{tab:backbone} liệt kê bốn backbone. Chúng khác nhau về kiến trúc (CNN hay ViT), cách tiền huấn luyện (có nhãn, tự giám sát hay ảnh--văn bản), dữ liệu tiền huấn luyện và kích thước, nên khác biệt giữa chúng không quy được cho một yếu tố. Derm Foundation, dự kiến làm mốc tham chiếu chuyên ngành~\cite{google2024dermfoundation}, bị bỏ: đây là ResNet101x3 viết bằng TensorFlow với ảnh vào $448 \times 448$, không chạy chung môi trường PyTorch của pipeline, và model card không loại trừ việc dữ liệu huấn luyện chứa hai bộ dữ liệu của đề tài.
+Bảng~\ref{tab:backbone} liệt kê bốn backbone. Chúng khác nhau về kiến trúc (CNN hay ViT), cách tiền huấn luyện (có nhãn, tự giám sát hay ảnh--văn bản), dữ liệu tiền huấn luyện và kích thước. Hai backbone bất kỳ thường khác nhau ở nhiều yếu tố cùng lúc, nên H3 chỉ dùng các cặp giữ cố định phần lớn yếu tố còn lại (Mục~\ref{sec:thiet-ke}). Derm Foundation, dự kiến làm mốc tham chiếu chuyên ngành~\cite{google2024dermfoundation}, bị bỏ: đây là ResNet101x3 viết bằng TensorFlow với ảnh vào $448 \times 448$, không chạy chung môi trường PyTorch của pipeline, và model card không loại trừ việc dữ liệu huấn luyện chứa hai bộ dữ liệu của đề tài.
 
 \begin{table}[htbp]
   \centering
@@ -457,7 +459,7 @@ Bảng~\ref{tab:backbone} liệt kê bốn backbone. Chúng khác nhau về ki�
     EfficientNet-B3 & \texttt{efficientnet\_b3}~\cite{tan2019efficientnet} & Có nhãn, ImageNet-1k (timm \texttt{ra2}) & 288 & 1.536 \\
     DINOv3 ConvNeXt-T & \texttt{dinov3-\allowbreak convnext-\allowbreak tiny}~\cite{simeoni2025dinov3} & Tự giám sát, LVD-1689M & 224 & 768 \\
     DINOv3 ViT-B/16 & \texttt{dinov3-vitb16}~\cite{simeoni2025dinov3} & Tự giám sát, LVD-1689M & 224 & 768 \\
-    SigLIP~2 B/16 & \texttt{siglip2-\allowbreak base-\allowbreak patch16-\allowbreak 224}~\cite{tschannen2025siglip2} & Đối chiếu ảnh--văn bản & 224 & 768 \\
+    SigLIP~2 B/16 & \texttt{siglip2-\allowbreak base-\allowbreak patch16-\allowbreak 224}~\cite{tschannen2025siglip2} & Đối chiếu ảnh--văn bản, WebLI & 224 & 768 \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -496,6 +498,8 @@ Xác suất lấy trực tiếp từ từng bộ phân loại, riêng SVM đư�
 Với mỗi backbone, bước chọn cấu hình chọn số chiều PCA, bộ phân loại và siêu tham số riêng cho từng miền huấn luyện. Backbone chính là backbone có mô hình nguồn đạt độ chính xác cân bằng cao nhất trên validation HAM10000. Learning curve với 10--100\% train HAM10000 được vẽ cho cấu hình nguồn đã chọn của backbone chính. Sau đó là ba thí nghiệm.
 
 E1 (H1, H3) chấm hai mô hình trên test PAD-UFES-20 cho mỗi backbone: mô hình nguồn học trên HAM10000 và mô hình đích học trên PAD-UFES-20, cả hai dùng đặc trưng ảnh và tập trường lâm sàng chung. Mức suy giảm là hiệu ghép cặp đích trừ nguồn. Biến thể thứ ba áp dụng prior shift adjustment ở phương trình~\eqref{eq:prior-shift} lên mô hình nguồn, với $\pi_T$ lấy từ train PAD-UFES-20 và $\pi_S$ là prior mô hình thực sự dùng: prior đều với bộ phân loại có cân bằng lớp, tỷ lệ lớp train HAM10000 với bộ còn lại. Phần suy giảm mà biến thể này bù lại được quy cho sự thay đổi tỷ lệ lớp.
+
+H3 được kiểm định trên ba cặp backbone, mỗi cặp giữ cố định phần lớn các yếu tố khác (Bảng~\ref{tab:backbone}). Cặp kiến trúc gồm DINOv3 ConvNeXt-T và DINOv3 ViT-B/16, cùng phương thức và dữ liệu tiền huấn luyện. Cặp phương thức tiền huấn luyện gồm DINOv3 ViT-B/16 và SigLIP~2 B/16, cùng kiến trúc ViT-B/16 và kích thước ảnh vào. Cặp thứ ba, EfficientNet-B3 và DINOv3 ConvNeXt-T, so tiền huấn luyện có nhãn với tự giám sát trong cùng họ CNN. Với mỗi cặp, đại lượng kiểm định là hiệu mức suy giảm giữa hai backbone, tính ghép cặp trên cùng ảnh test và cùng các mẫu bootstrap. H3 được ủng hộ cho một yếu tố khi khoảng tin cậy 95\% của hiệu này không chứa 0. Các cặp không cô lập hoàn toàn một yếu tố: ConvNeXt-T có khoảng 29 triệu tham số so với 86 triệu của ViT-B/16, DINOv3 và SigLIP~2 học trên hai bộ dữ liệu khác nhau (LVD-1689M và WebLI), còn EfficientNet-B3 học trên ImageNet-1k với ảnh vào 288. Cặp phương thức tiền huấn luyện vì vậy đo tác động chung của phương thức và dữ liệu.
 
 E2 (H2) dùng backbone chính và so ba kiểu đầu vào: chỉ ảnh, chỉ lâm sàng và ảnh kèm lâm sàng. Thí nghiệm chạy ở hai bối cảnh: đổi miền (học trên HAM10000 với tập trường chung) và cùng miền (học trên PAD-UFES-20 với tập trường chung và sáu triệu chứng). Tập test được chia tại trung vị độ nét của train PAD-UFES-20 thành nửa nét và nửa mờ.
 
@@ -686,7 +690,24 @@ Thông tin lâm sàng giúp ích ở cả hai bối cảnh. Khi đổi miền, t
 Vế sau, mức tăng lớn hơn trên ảnh mờ, không được ủng hộ. Khi đổi miền, mức tăng là 0{,}128 trên ảnh nét và 0{,}096 trên ảnh mờ; trong PAD-UFES-20 là 0{,}108 và 0{,}119. Các khoảng tin cậy chồng lấn nhiều. Mô hình chỉ dùng ảnh cũng không kém rõ trên ảnh mờ. Hai nửa còn khác nhau về thành phần lớp: nửa mờ chứa 41 trong 58 ảnh NEV và 11 trong 16 ảnh MEL, nên độ nét và lớp bị gây nhiễu lẫn nhau.
 
 \section{Ảnh hưởng của mô hình trích xuất đặc trưng}
-Mức suy giảm ở Bảng~\ref{tab:e1} từ 0,24 với DINOv3 ConvNeXt-T và SigLIP~2 đến 0,31 với EfficientNet-B3, và các khoảng tin cậy chồng lấn. So sánh ghép cặp trên cùng ảnh test khẳng định điều này: hiệu mức suy giảm giữa hai backbone bất kỳ nằm trong khoảng $-0{,}035$ đến $+0{,}067$, và mọi khoảng tin cậy 95\% đều chứa 0 (ví dụ EfficientNet-B3 trừ SigLIP~2: 0{,}067 [$-$0{,}039; 0{,}185]). Các backbone khác nhau về mức hiệu năng tuyệt đối của mô hình nguồn: EfficientNet-B3 thấp hơn DINOv3 ConvNeXt-T $-$0{,}097 [$-$0{,}183; $-$0{,}019] và thấp hơn SigLIP~2 $-$0{,}102 [$-$0{,}169; $-$0{,}040].
+Mức suy giảm ở Bảng~\ref{tab:e1} từ 0,24 với DINOv3 ConvNeXt-T và SigLIP~2 đến 0,31 với EfficientNet-B3, và các khoảng tin cậy chồng lấn. Bảng~\ref{tab:h3} cho hiệu ghép cặp trên ba cặp kiểm định H3. Hiệu suy giảm dương nghĩa là A giảm nhiều hơn B. Kiến trúc không cho khác biệt phát hiện được: mức suy giảm của DINOv3 ViT-B/16 lớn hơn của DINOv3 ConvNeXt-T 0{,}035 [$-$0{,}055; 0{,}131]. Phương thức tiền huấn luyện cũng vậy: mức suy giảm của DINOv3 ViT-B/16 lớn hơn của SigLIP~2 0{,}035 [$-$0{,}055; 0{,}130], và của EfficientNet-B3 lớn hơn của DINOv3 ConvNeXt-T 0{,}067 [$-$0{,}025; 0{,}158]. Ba cặp còn lại khác nhau ở nhiều yếu tố cùng lúc và cũng có khoảng tin cậy chứa 0, với hiệu từ $-0{,}035$ đến $+0{,}067$. Các backbone khác nhau về mức hiệu năng tuyệt đối của mô hình nguồn: EfficientNet-B3 thấp hơn DINOv3 ConvNeXt-T $-$0{,}097 [$-$0{,}183; $-$0{,}019] và thấp hơn SigLIP~2 $-$0{,}102 [$-$0{,}169; $-$0{,}040]. SigLIP~2 và DINOv3 ViT-B/16 đạt độ chính xác cân bằng gần nhau trên test HAM10000 (0,681 và 0,686), nhưng trên test PAD-UFES-20 mô hình nguồn của SigLIP~2 cao hơn 0{,}050 [$-$0{,}001; 0{,}104]. Chiều của hiệu này khớp với độ bền vững hiệu dụng của mô hình ảnh--văn bản~\cite{radford2021clip}, nhưng khoảng tin cậy vẫn chứa 0.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Hiệu ghép cặp giữa các cặp backbone kiểm định H3 trên test PAD-UFES-20, kèm khoảng tin cậy bootstrap 95\% theo bệnh nhân}
+  \label{tab:h3}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\linewidth}{@{}lLcc@{}}
+    \toprule
+    Yếu tố & Cặp A $-$ B & Hiệu suy giảm & Hiệu BA nguồn \\
+    \midrule
+    Kiến trúc & DINOv3: ViT-B/16 $-$ ConvNeXt-T & 0{,}035 [$-$0{,}055; 0{,}131] & $-$0{,}045 [$-$0{,}122; 0{,}031] \\
+    Tiền huấn luyện (ViT) & DINOv3 ViT-B/16 $-$ SigLIP~2 & 0{,}035 [$-$0{,}055; 0{,}130] & $-$0{,}050 [$-$0{,}104; 0{,}001] \\
+    Tiền huấn luyện (CNN) & EfficientNet-B3 $-$ DINOv3 ConvNeXt-T & 0{,}067 [$-$0{,}025; 0{,}158] & $-$0{,}097 [$-$0{,}183; $-$0{,}019] \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 Hình~\ref{fig:umap} cho thấy hai miền tạo thành hai cụm tách rời với mọi backbone. Một bộ phân loại tuyến tính tách hai miền gần như hoàn hảo (Bảng~\ref{tab:auc-mien}); ngay cả với 8 thành phần chính, AUC là 0,987 với EfficientNet-B3 và ít nhất 0,998 với các backbone còn lại. AUC gần 1 ở mọi backbone, nên chỉ số này không đủ độ phân giải để liên hệ mức tách biệt với mức suy giảm. Kết luận rút ra được là cả bốn backbone đều tách hai miền gần như hoàn toàn.
 
@@ -713,7 +734,7 @@ Hình~\ref{fig:umap} cho thấy hai miền tạo thành hai cụm tách rời v�
   \end{tabular}
 \end{table}
 
-H3 không được ủng hộ: với bốn backbone giữ nguyên trọng số và 470 ảnh test, không có bằng chứng lựa chọn backbone thay đổi độ lớn của mức suy giảm, dù nó thay đổi mức hiệu năng. Các khoảng tin cậy rộng, nên khác biệt khoảng 0,1 giữa hai backbone vẫn chưa bị loại trừ. Derm Foundation không được đánh giá (Mục~\ref{sec:han-che}).
+H3 không được ủng hộ với cả hai yếu tố: với 470 ảnh test, không phát hiện được mức suy giảm phụ thuộc vào kiến trúc mạng hay phương thức tiền huấn luyện của backbone, dù phương thức tiền huấn luyện thay đổi mức hiệu năng (EfficientNet-B3 so với DINOv3 ConvNeXt-T). Các khoảng tin cậy rộng khoảng $\pm 0{,}1$, nên tác động cỡ đó của từng yếu tố vẫn chưa bị loại trừ. Derm Foundation không được đánh giá (Mục~\ref{sec:han-che}).
 
 \section{Conformal prediction dưới dịch chuyển miền}
 Bảng~\ref{tab:e3} cho độ bao phủ và kích thước tập trung bình với $\alpha = 0{,}1$ của mô hình nguồn dùng SigLIP~2. Hiệu chuẩn và kiểm thử trên HAM10000 (S1), LAC đạt 0,878 [0,856; 0,900] với 1,41 nhãn mỗi tập, thấp hơn mục tiêu 0,90 khoảng 0,02. Có hai nguyên nhân khả dĩ: validation HAM10000 vừa dùng để chọn cấu hình nên điểm hiệu chuẩn lạc quan hơn trên test, và nhiều ảnh cùng một tổn thương nên các điểm hiệu chuẩn không độc lập. Áp dụng nguyên cho ảnh điện thoại (S2), độ bao phủ rơi xuống 0,630: hơn một phần ba số tập không chứa chẩn đoán đúng, trong khi tập vẫn nhỏ (1,63 nhãn), tức mô hình báo một mức tin cậy nó không có. Độ bao phủ sụp ở AK/SCC (0,20) và MEL (0,31) (Bảng~\ref{tab:e3-lop}). Hiệu chuẩn lại trên 464 ảnh PAD-UFES-20 đưa độ bao phủ về 0,885 (S3), đổi lại tập lớn hơn, trung bình 2,94 nhãn. Ngưỡng Mondrian (S4) đạt 0,913 tính chung và 0,90--1,00 ở mọi lớp (NEV 0,897), với 2,77 nhãn mỗi tập.
@@ -828,7 +849,7 @@ Mười tám ảnh test (3,8\%) bị cả tám mô hình E1 đoán sai: 12 SCC, 
 \end{figure}
 
 \section{Thảo luận}
-Độ lớn của mức suy giảm khớp với các báo cáo rằng mô hình da liễu giảm độ chính xác trên dữ liệu từ nguồn khác~\cite{daneshjou2022disparities}. Thí nghiệm bổ sung ba điểm. Thứ nhất, suy giảm không do tỷ lệ lớp: độ chính xác cân bằng đã loại prior, và chỉnh prior đổi accuracy chứ không đổi độ chính xác cân bằng. Nguyên nhân nằm ở hình thái của cùng một bệnh dưới thiết bị khác, rõ nhất với AK/SCC. Thứ hai, các backbone tự giám sát và ảnh--văn bản mới hơn nâng mức hiệu năng, nhưng với 470 ảnh test không phát hiện được khác biệt về mức suy giảm; cả bốn đều đặt hai miền thành hai cụm tách rời. Thứ ba, thông tin lâm sàng giúp ích cả khi đổi miền lẫn khi cùng miền, phù hợp với Pacheco và Krohling~\cite{pacheco2020impact}, và mức giúp ích không phụ thuộc độ nét ảnh trong dữ liệu này.
+Độ lớn của mức suy giảm khớp với các báo cáo rằng mô hình da liễu giảm độ chính xác trên dữ liệu từ nguồn khác~\cite{daneshjou2022disparities}. Thí nghiệm bổ sung ba điểm. Thứ nhất, suy giảm không do tỷ lệ lớp: độ chính xác cân bằng đã loại prior, và chỉnh prior đổi accuracy chứ không đổi độ chính xác cân bằng. Nguyên nhân nằm ở hình thái của cùng một bệnh dưới thiết bị khác, rõ nhất với AK/SCC. Thứ hai, với 470 ảnh test, không phát hiện được mức suy giảm phụ thuộc vào kiến trúc mạng hay phương thức tiền huấn luyện của backbone. Các backbone tự giám sát và ảnh--văn bản mới hơn nâng mức hiệu năng, và cả bốn đều đặt hai miền thành hai cụm tách rời. Thứ ba, thông tin lâm sàng giúp ích cả khi đổi miền lẫn khi cùng miền, phù hợp với Pacheco và Krohling~\cite{pacheco2020impact}, và mức giúp ích không phụ thuộc độ nét ảnh trong dữ liệu này.
 
 Với conformal prediction, kết quả khớp với cảnh báo rằng độ bao phủ chỉ được đảm bảo khi dữ liệu hoán đổi được~\cite{barber2023conformal,mehrtens2025pitfalls}. Mức hụt không đều giữa các lớp, như Lu và cộng sự quan sát giữa các nhóm con~\cite{lu2022fair}: lớp mà mô hình nguồn đọc sai mất độ bao phủ nhiều nhất. Vài trăm ảnh miền đích đủ để khôi phục độ bao phủ, và ngưỡng Mondrian khôi phục nó trong từng lớp.
 
@@ -845,7 +866,7 @@ Hướng phát triển gồm tinh chỉnh backbone trên hỗn hợp ảnh soi d
 \chapter*{Kết luận}
 \addcontentsline{toc}{chapter}{Kết luận}
 
-Bộ phân loại tổn thương da học trên ảnh soi da thấp hơn 0,24--0,31 độ chính xác cân bằng trên ảnh điện thoại so với bộ học trên ảnh điện thoại. Suy giảm rơi chủ yếu vào dày sừng quang hóa và ung thư tế bào vảy, và đến từ hình thái tổn thương dưới thiết bị mới chứ không từ thay đổi tỷ lệ lớp. Các backbone tự giám sát và ảnh--văn bản mới hơn nâng hiệu năng của mô hình nguồn, nhưng với 470 ảnh test không phát hiện được khác biệt về mức suy giảm. Tuổi và vị trí bù lại một phần suy giảm, như nhau trên ảnh nét và ảnh mờ. Độ bao phủ mà conformal prediction cam kết không còn đúng sau khi đổi thiết bị, nhưng vài trăm ảnh điện thoại đủ để khôi phục.
+Bộ phân loại tổn thương da học trên ảnh soi da thấp hơn 0,24--0,31 độ chính xác cân bằng trên ảnh điện thoại so với bộ học trên ảnh điện thoại. Suy giảm rơi chủ yếu vào dày sừng quang hóa và ung thư tế bào vảy, và đến từ hình thái tổn thương dưới thiết bị mới chứ không từ thay đổi tỷ lệ lớp. Các backbone tự giám sát và ảnh--văn bản mới hơn nâng hiệu năng của mô hình nguồn, nhưng với 470 ảnh test không phát hiện được mức suy giảm phụ thuộc vào kiến trúc mạng hay phương thức tiền huấn luyện. Tuổi và vị trí bù lại một phần suy giảm, như nhau trên ảnh nét và ảnh mờ. Độ bao phủ mà conformal prediction cam kết không còn đúng sau khi đổi thiết bị, nhưng vài trăm ảnh điện thoại đủ để khôi phục.
 
 Đề tài đóng góp một quy trình đánh giá không rò rỉ với khoảng tin cậy theo bệnh nhân, cách tách dịch chuyển ảnh khỏi dịch chuyển prior, và một đánh giá conformal prediction khi thiết bị chụp thật sự thay đổi, tất cả tái lập được từ tag Git \texttt{results-v1.1}. Hạn chế quan trọng nhất là số ca ung thư hắc tố ít và lớp AK/SCC bị gộp. Hướng ưu tiên là thích ứng chính đặc trưng, bằng tinh chỉnh trên dữ liệu hỗn hợp hoặc thích ứng lúc suy luận, và đánh giá trên nhiều ảnh điện thoại hơn.
 
