@@ -4,9 +4,10 @@
         [--only K0 G1 ...] [--render-only]
 
 Kernels are pushed in dependency order. A kernel is pushed only when every kernel it reads is
-complete. Status is polled every 60 s. A GPU kernel still QUEUED after 5 minutes gets a new
-version pushed (the kernel is not deleted), at most 3 times. The output of each kernel is
-downloaded to runs/kaggle-<slug>-v<version>/ as soon as it completes.
+complete. Status is polled every 60 s. A GPU kernel is never pushed twice: a new version does
+not cancel a queued one, and the account has only two batch GPU sessions. --running adopts
+kernels pushed earlier. The output of each kernel is downloaded to
+runs/kaggle-<slug>-v<version>/ as soon as it completes.
 """
 
 import argparse
@@ -159,7 +160,7 @@ def push(path: Path) -> int:
     return int(match.group(1))
 
 
-def download(slug: str, version: int) -> Path:
+def download(slug: str, version: int | str) -> Path:
     """Download into a new directory. Versions restart at 1 after a delete, so a taken name
     gets a numeric suffix instead of being reused."""
     dest = RUNS / f"kaggle-{slug}-v{version}"
@@ -178,6 +179,9 @@ def main() -> None:
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--only", nargs="*", help="Kernel ids to run; others count as done.")
     parser.add_argument("--render-only", action="store_true")
+    parser.add_argument(
+        "--running", nargs="*", default=[], help="Kernel ids already pushed; wait, do not push."
+    )
     parser.add_argument("--poll", type=int, default=60)
     parser.add_argument("--queue-timeout", type=int, default=300)
     args = parser.parse_args()
@@ -192,6 +196,10 @@ def main() -> None:
     RUNS.mkdir(exist_ok=True)
     chain = {"git_ref": args.git_ref, "smoke": args.smoke, "kernels": {}}
     running: dict[str, dict] = {}
+    for k in args.running:
+        # Already pushed by hand: follow its latest version instead of pushing again.
+        running[k] = {"version": "latest", "pushed": time.time(), "retries": 0}
+        chain["kernels"][k] = {"slug": specs[k]["slug"], "version": "latest", "status": "ADOPTED"}
 
     def save() -> None:
         log_path.write_text(json.dumps(chain, indent=2) + "\n")
@@ -231,17 +239,13 @@ def main() -> None:
                 raise SystemExit(f"{k} {slug} v{info['version']} ended {state}; log in {dest}")
             elif (
                 state == "QUEUED"
-                and specs[k]["gpu"]
-                and time.time() - info["pushed"] > args.queue_timeout
+                and not info.get("warned")
+                and (time.time() - info["pushed"] > args.queue_timeout)
             ):
-                if info["retries"] >= 3:
-                    raise SystemExit(f"{k} still queued after 3 retries.")
-                # A new version gets a GPU where the stuck one does not; deleting the kernel
-                # instead loses its place and soon hits the API rate limit.
-                print(f"{k} queued too long; push a new version", flush=True)
-                retries = info["retries"] + 1
-                start(k)
-                running[k]["retries"] = retries
+                # Pushing again does not cancel the queued version: it takes a second GPU
+                # session (the account has two) and deleting the kernel triggers rate limits.
+                print(f"{k} still queued after {args.queue_timeout} s; waiting", flush=True)
+                info["warned"] = True
         save()
     print(f"Chain complete. Log: {log_path}", flush=True)
 
