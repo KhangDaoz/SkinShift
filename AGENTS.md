@@ -103,6 +103,15 @@ Script chọn hoặc đánh giá mô hình:
 - Nhận thêm `--evaluate-test`. Ghi `metrics.json` và mô hình tốt nhất (checkpoint hoặc file model).
 - Chọn mô hình theo validation hoặc cross-validation trên tập train. Chỉ dùng test khi có `--evaluate-test`.
 
+## Tái lập kết quả
+
+Mọi kết quả phải chạy lại được từ những gì đã lưu, theo ML Reproducibility Checklist của NeurIPS (Pineau et al., 2021).
+
+- Seed lấy từ config, áp dụng cho mọi bước ngẫu nhiên, và ghi vào `run.json`.
+- `run.json` ghi thêm lệnh chạy, phiên bản thư viện, GPU, và slug, version của kernel Kaggle cùng các input.
+- Mỗi lần chạy ghi `log.txt`, `metrics.json` kèm khoảng tin cậy, và dự đoán từng mẫu.
+- Hình sinh bằng code từ file kết quả. Không sửa tay số liệu hay hình.
+
 ## Kaggle
 
 Toàn bộ huấn luyện chạy trên Kaggle Notebook và được điều khiển bằng Kaggle CLI từ máy cá nhân. Pipeline được chia thành nhiều kernel chạy song song theo phụ thuộc dữ liệu: trích đặc trưng ảnh một lần, chạy E1 song song cho từng backbone, rồi chạy song song E2, E3 và phân tích lỗi. Trong mỗi kernel, các bộ phân loại của scikit-learn chạy song song trên CPU, còn XGBoost và TabPFN chạy trên GPU T4.
