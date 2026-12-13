@@ -1,8 +1,9 @@
 """Fixed-classifier controls for H2 and H3: every backbone and input uses the same classifier.
 
 --data-dir is an extract_features.py run; --e1-run is the train_domain_shift.py run that
-names the main backbone. One classifier family (logistic regression in the default config)
-replaces the full grid. Its hyperparameters and PCA size are still chosen as in the main
+names the main backbone. One classifier family replaces the full grid: logistic regression
+in configs/train_fixed_head.json, TabPFN v2.5 in configs/train_fixed_head_tabpfn.json, which
+needs a GPU for the full run. Its hyperparameters and PCA size are still chosen as in the main
 pipeline, on HAM10000 validation for source models and by group cross-validation on
 PAD-UFES-20 train for target models, so only the classifier switch is removed.
 With --evaluate-test, on the PAD-UFES-20 test set:
@@ -52,7 +53,10 @@ def main() -> None:
         "classifiers": {config["classifier"]: config["params"]},
         "use_tabpfn": False,
     }
-    runtime = resolve_runtime("cpu")  # Only scikit-learn models; --device is accepted and ignored.
+    # Only TabPFN uses the GPU; scikit-learn classifiers ignore --device.
+    runtime = resolve_runtime(args.device if config["classifier"] == "tabpfn" else "cpu")
+    if config["classifier"] == "tabpfn":
+        config["tabpfn"] = {**config["tabpfn"], "device": args.device}
     seed_everything(config["seed"])
     output_dir = start_run(args.output_dir)
     (output_dir / "selection").mkdir()

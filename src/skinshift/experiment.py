@@ -84,7 +84,9 @@ def select_and_fit(
         raise ValueError(f"Unknown domain: {domain!r}")
 
     candidates = expand_grid(config["classifiers"], pca_dims)
-    table = evaluate_candidates(candidates, x, y, splits, fields, seed, config["n_jobs"])
+    table = evaluate_candidates(
+        candidates, x, y, splits, fields, seed, config["n_jobs"], tabpfn=config.get("tabpfn")
+    )
     if config.get("use_tabpfn"):
         best_dim = table.iloc[0]["pca_dim"]
         best_dim = None if pd.isna(best_dim) else int(best_dim)
