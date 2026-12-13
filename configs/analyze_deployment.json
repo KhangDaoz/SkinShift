@@ -1,0 +1,9 @@
+{
+  "seed": 2026,
+  "alpha": 0.1,
+  "scores": ["lac", "aps"],
+  "bootstrap": 1000,
+  "smoke": {
+    "bootstrap": 20
+  }
+}
