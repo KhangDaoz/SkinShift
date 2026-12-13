@@ -24,3 +24,4 @@ reports/*.synctex.gz
 reports/*.toc
 reports/*.xdv
 reports/*.pdf
+kaggle/build/
