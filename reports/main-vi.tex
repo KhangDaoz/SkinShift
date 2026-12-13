@@ -292,7 +292,7 @@ Bộ phân loại xác suất ước lượng xác suất hậu nghiệm $p(y \m
 \end{equation}
 Ước lượng hợp lý cực đại (MLE) chọn tham số $\boldsymbol{\theta}$ làm cực đại $\prod_i p(y_i \mid \mathbf{x}_i; \boldsymbol{\theta})$. Lấy âm logarit được hàm mất mát entropy chéo $-\sum_i \log p(y_i \mid \mathbf{x}_i; \boldsymbol{\theta})$.
 
-Mô hình khớp cả nhiễu của tập huấn luyện có rủi ro thực nghiệm thấp nhưng rủi ro kỳ vọng cao. Đó là quá khớp. Sai số kỳ vọng tách thành độ chệch, do mô hình quá đơn giản so với dữ liệu, và phương sai, do mô hình nhạy với mẫu huấn luyện cụ thể~\cite{james2013islr}. Chính quy hóa thêm một số hạng phạt vào hàm mất mát để giảm phương sai: phạt L2 $\lambda \lVert \mathbf{w} \rVert_2^2$ co mọi trọng số, phạt L1 $\lambda \lVert \mathbf{w} \rVert_1$ đưa một số trọng số về 0. Backbone trong đề tài giữ nguyên trọng số, nên huấn luyện mạng sâu bằng gradient nằm ngoài phạm vi.
+Mô hình khớp cả nhiễu của tập huấn luyện có rủi ro thực nghiệm thấp nhưng rủi ro kỳ vọng cao, hiện tượng gọi là quá khớp. Sai số kỳ vọng tách thành độ chệch, do mô hình quá đơn giản so với dữ liệu, và phương sai, do mô hình nhạy với mẫu huấn luyện cụ thể~\cite{james2013islr}. Chính quy hóa thêm một số hạng phạt vào hàm mất mát để giảm phương sai: phạt L2 $\lambda \lVert \mathbf{w} \rVert_2^2$ co mọi trọng số, phạt L1 $\lambda \lVert \mathbf{w} \rVert_1$ đưa một số trọng số về 0. Backbone trong đề tài giữ nguyên trọng số, nên huấn luyện mạng sâu bằng gradient nằm ngoài phạm vi.
 
 \section{Dịch chuyển miền và học chuyển giao}
 Dịch chuyển miền xảy ra khi phân phối huấn luyện (miền nguồn) khác phân phối khi triển khai (miền đích), $P_S(\mathbf{x}, y) \neq P_T(\mathbf{x}, y)$. Moreno-Torres và cộng sự phân biệt ba trường hợp~\cite{morenotorres2012unifying}. Ở dịch chuyển hiệp biến, $P(\mathbf{x})$ đổi còn $P(y \mid \mathbf{x})$ giữ nguyên, ví dụ một camera mới làm ảnh mờ hơn. Ở dịch chuyển nhãn, còn gọi là dịch chuyển prior, $P(y)$ đổi còn $P(\mathbf{x} \mid y)$ giữ nguyên. Ví dụ, NEV chiếm 69\% số ảnh HAM10000 thuộc năm lớp chung nhưng chỉ 11\% PAD-UFES-20. Ở dịch chuyển khái niệm, chính $P(y \mid \mathbf{x})$ thay đổi, ví dụ khi cách gán nhãn khác nhau. Tỷ lệ lớp quan sát được khác nhau giữa hai bộ dữ liệu. Thiết kế này chưa tách được cả ba cơ chế.
@@ -334,13 +334,13 @@ Lựa chọn mô hình so các cấu hình ứng viên và chọn một. Đánh 
 
 Kiểm định chéo $k$ fold chia dữ liệu huấn luyện thành $k$ phần, học trên $k-1$ phần, chấm trên phần còn lại và lấy trung bình $k$ điểm. Khi nhiều ảnh thuộc cùng tổn thương hoặc cùng bệnh nhân, các ảnh không độc lập. Kiểm định chéo theo nhóm giữ mỗi nhóm trong một fold. Nếu không, các ảnh gần trùng nhau rò rỉ từ phần học sang phần chấm. Rò rỉ dữ liệu cũng xảy ra khi một bước tiền xử lý như chuẩn hóa, điền khuyết hay PCA được ước lượng trên dữ liệu có cả dòng validation hoặc test, hoặc khi một đặc trưng mã hóa luôn nhãn.
 
-Accuracy thưởng cho việc đoán lớp đa số. Với lớp $k$, gọi $\mathrm{TP}_k$ là số ảnh lớp $k$ được đoán đúng, $\mathrm{FN}_k$ là số ảnh lớp $k$ bị đoán sang lớp khác và $\mathrm{FP}_k$ là số ảnh lớp khác bị đoán là lớp $k$. Recall là $\mathrm{TP}_k / (\mathrm{TP}_k + \mathrm{FN}_k)$ và precision là $\mathrm{TP}_k / (\mathrm{TP}_k + \mathrm{FP}_k)$. Độ chính xác cân bằng (balanced accuracy) là trung bình recall của các lớp,
+Accuracy có thể cao với một mô hình chỉ đoán lớp đa số. Với lớp $k$, gọi $\mathrm{TP}_k$ là số ảnh lớp $k$ được đoán đúng, $\mathrm{FN}_k$ là số ảnh lớp $k$ bị đoán sang lớp khác và $\mathrm{FP}_k$ là số ảnh lớp khác bị đoán là lớp $k$. Recall là $\mathrm{TP}_k / (\mathrm{TP}_k + \mathrm{FN}_k)$ và precision là $\mathrm{TP}_k / (\mathrm{TP}_k + \mathrm{FP}_k)$. Độ chính xác cân bằng (balanced accuracy) là trung bình recall của các lớp,
 \begin{equation}
   \mathrm{BA} = \frac{1}{K} \sum_{k=1}^{K} \mathrm{recall}_k,
 \end{equation}
 và không phụ thuộc tỷ lệ lớp trong tập test~\cite{codella2019skin}. Macro-F1 lấy trung bình F1, tức trung bình điều hòa của precision và recall, trên các lớp. Precision phụ thuộc tỷ lệ lớp nên macro-F1 chỉ so được trên cùng một tập test~\cite{opitz2024closer}.
 
-Learning curve vẽ điểm trên tập huấn luyện và tập validation theo kích thước tập huấn luyện. Khoảng cách lớn giữa hai đường cho thấy phương sai cao. Hai đường cùng thấp và đã hội tụ cho thấy độ chệch cao.
+Learning curve vẽ điểm trên tập huấn luyện và tập validation theo kích thước tập huấn luyện. Khoảng cách lớn giữa hai đường cho thấy phương sai cao, còn hai đường cùng thấp và đã hội tụ cho thấy độ chệch cao.
 
 Bootstrap ước lượng độ biến thiên của một chỉ số bằng cách tính lại chỉ số trên các mẫu lấy lại có hoàn lại. Khi các dòng thuộc nhóm, bootstrap lấy lại cả nhóm. Phân vị 2,5 và 97,5 của phân phối bootstrap cho khoảng tin cậy (CI) 95\%. Khi so hai mô hình trên cùng tập test, hiệu số hai chỉ số được tính trên từng mẫu lấy lại, cho khoảng tin cậy ghép cặp.
 
