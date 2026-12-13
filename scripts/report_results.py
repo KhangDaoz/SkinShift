@@ -22,7 +22,27 @@ def ci(entry: dict | None, digits: int = 3) -> str:
     )
 
 
-def table(header: list[str], rows: list[list[str]]) -> list[str]:
+LATEX: dict[str, str] = {}
+LATEX_ESCAPES = {"_": r"\_", "%": r"\%", "&": r"\&", "#": r"\#", "±": r"$\pm$"}
+
+
+def latex_cell(value) -> str:
+    text = str(value)
+    for raw, escaped in LATEX_ESCAPES.items():
+        text = text.replace(raw, escaped)
+    return text
+
+
+def table(header: list[str], rows: list[list[str]], name: str | None = None) -> list[str]:
+    """Markdown table for results.md; with `name`, also a booktabs tabular for the report."""
+    if name:
+        spec = "@{}l" + "r" * (len(header) - 1) + "@{}"
+        body = [r"\begin{tabular}{" + spec + "}", r"\toprule"]
+        body.append(" & ".join(latex_cell(h) for h in header) + r" \\")
+        body.append(r"\midrule")
+        body += [" & ".join(latex_cell(c) for c in row) + r" \\" for row in rows]
+        body += [r"\bottomrule", r"\end{tabular}"]
+        LATEX[name] = "\n".join(body) + "\n"
     lines = ["| " + " | ".join(header) + " |", "| " + " | ".join("---" for _ in header) + " |"]
     lines += ["| " + " | ".join(str(c) for c in row) + " |" for row in rows]
     return lines + [""]
@@ -79,6 +99,7 @@ def main() -> None:
             "Drop after prior",
         ],
         rows,
+        name="e1_balanced_accuracy",
     )
     rows = []
     for bb in backbones:
@@ -106,6 +127,7 @@ def main() -> None:
             "Accuracy shift + prior",
         ],
         rows,
+        name="e1_macro_f1",
     )
     rows = []
     for bb in backbones:
@@ -119,7 +141,7 @@ def main() -> None:
             ]
         )
     lines += ["Per-class recall, shift / baseline (MEL: descriptive only).", ""]
-    lines += table(["Backbone", *CLASSES], rows)
+    lines += table(["Backbone", *CLASSES], rows, name="e1_recall")
     rows = [
         [bb]
         + [
@@ -129,20 +151,24 @@ def main() -> None:
         for bb in backbones
     ]
     lines += ["Per-class recall drop (baseline - shift).", ""]
-    lines += table(["Backbone", *CLASSES], rows)
+    lines += table(["Backbone", *CLASSES], rows, name="e1_recall_drop")
     if "h3_drop_differences" in m1:
         rows = [
             [pair, ci(d["drop"]), ci(d["drop_after_prior"])]
             for pair, d in m1["h3_drop_differences"].items()
         ]
         lines += ["H3: difference of the balanced-accuracy drop between backbones (A - B).", ""]
-        lines += table(["Pair A - B", "Drop difference", "Drop difference after prior"], rows)
+        lines += table(
+            ["Pair A - B", "Drop difference", "Drop difference after prior"],
+            rows,
+            name="h3_drop_differences",
+        )
     rows = [
         [bb, f"{d['domain_auc_mean']:.3f} ± {d['domain_auc_std']:.3f}"]
         for bb, d in m4["domain_separation"].items()
     ]
     lines += ["Domain classifier ROC AUC (5-fold group CV, HAM10000 vs PAD-UFES-20 features).", ""]
-    lines += table(["Backbone", "Domain AUC"], rows)
+    lines += table(["Backbone", "Domain AUC"], rows, name="domain_auc")
 
     lines += [f"## H2: clinical information (E2, backbone `{m2.get('backbone', main_bb)}`)", ""]
     t2 = m2["test"]
@@ -157,7 +183,9 @@ def main() -> None:
         for s in settings
     ]
     lines += ["Balanced accuracy by sharpness group (median of PAD-UFES-20 train).", ""]
-    lines += table(["Setting", "Classifier", "All", "Sharp", "Blurry"], rows)
+    lines += table(
+        ["Setting", "Classifier", "All", "Sharp", "Blurry"], rows, name="e2_balanced_accuracy"
+    )
     gains = [s for s in t2 if s.startswith("gain")]
     rows = [
         [g.removeprefix("gain ")]
@@ -168,10 +196,12 @@ def main() -> None:
         for g in gains
     ]
     lines += ["Gain in balanced accuracy over image only.", ""]
-    lines += table(["Comparison", "All", "Sharp", "Blurry", "Blurry - sharp"], rows)
+    lines += table(
+        ["Comparison", "All", "Sharp", "Blurry", "Blurry - sharp"], rows, name="e2_gains"
+    )
     rows = [[sub] + [str(n) for n in counts.values()] for sub, counts in t2["class_counts"].items()]
     lines += ["Class counts per sharpness group.", ""]
-    lines += table(["Group", *CLASSES], rows)
+    lines += table(["Group", *CLASSES], rows, name="e2_class_counts")
 
     lines += [
         f"## H4: conformal coverage (E3, alpha = {m3['alpha']}, backbone `{m3['backbone']}`)",
@@ -190,12 +220,16 @@ def main() -> None:
                         ci(sc[kind]["set_size"], 2),
                     ]
                 )
-    lines += table(["Calibration / test", "Score", "n calib", "Coverage", "Mean set size"], rows)
+    lines += table(
+        ["Calibration / test", "Score", "n calib", "Coverage", "Mean set size"],
+        rows,
+        name="e3_coverage",
+    )
     rows = []
     for name, sc in m3["scenarios"].items():
         rows.append([name] + [ci(sc["lac"][f"coverage_{c}"], 2) for c in CLASSES])
     lines += ["Per-class coverage (LAC).", ""]
-    lines += table(["Calibration / test", *CLASSES], rows)
+    lines += table(["Calibration / test", *CLASSES], rows, name="e3_class_coverage")
 
     lines += ["## Error analysis", ""]
     aw, ce = m4["all_models_wrong"], m4["confident_errors"]
@@ -215,8 +249,13 @@ def main() -> None:
             for value, g in groups.items():
                 rows.append([setting, name, value, g["n"], ci(g["metrics"]["balanced_accuracy"])])
     lines += ["Balanced accuracy by subgroup (small groups are descriptive only).", ""]
-    lines += table(["Model", "Subgroup", "Value", "n", "Balanced accuracy"], rows)
+    lines += table(
+        ["Model", "Subgroup", "Value", "n", "Balanced accuracy"], rows, name="error_subgroups"
+    )
     (out / "results.md").write_text("\n".join(lines) + "\n")
+    (out / "tables").mkdir()
+    for name, body in LATEX.items():
+        (out / "tables" / f"{name}.tex").write_text(body)
 
     figure_dir = out / "figures"
     figure_dir.mkdir()
