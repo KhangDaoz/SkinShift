@@ -21,9 +21,12 @@ Báo cáo nộp là `reports/main-en.tex`. `reports/main-vi.tex` là bản đọ
 
 ```bash
 uv sync --locked --extra cpu   # máy có GPU NVIDIA: --extra cu126
-uv run ruff format .
-uv run ruff check .
+uv run --extra cpu ruff format .
+uv run --extra cpu ruff check .
+uv run --extra cpu pytest
 ```
+
+Luôn truyền `--extra` cho `uv run`. `tabpfn` và `timm` phụ thuộc PyTorch, nên thiếu extra thì uv cài bản PyTorch CUDA từ PyPI.
 
 ## Cấu trúc thư mục
 
@@ -152,8 +155,8 @@ Môi trường trong kernel:
 
 ## Kiểm tra trước khi báo xong
 
-1. `uv run ruff format .` và `uv run ruff check .` không còn lỗi.
-2. Nếu có test trong `tests/`: `uv run pytest` pass.
+1. `uv run --extra cpu ruff format .` và `uv run --extra cpu ruff check .` không còn lỗi.
+2. Nếu có test trong `tests/`: `uv run --extra cpu pytest` pass.
 3. Sửa script trong `scripts/`: chạy `--smoke --device cpu` tới hết.
 4. Code GPU hoặc DDP không kiểm được trên máy không có GPU. Ghi rõ là cần chạy smoke test trên Kaggle với `NUM_GPUS = 2`.
 
