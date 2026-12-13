@@ -307,31 +307,232 @@ Table~\ref{tab:label-mapping} maps the original labels of both datasets to five 
 \chapter{Experimental results and discussion}
 
 \section{Performance degradation under domain shift}
-\draft{Present E1: results on the PAD-UFES-20 test set of the model trained on HAM10000 and the model trained on PAD-UFES-20, with 95\% confidence intervals and per-class recall. MEL recall is descriptive only. Separate the effect of the image domain from the effect of the class prior with the prior-adjusted variant. Conclude on H1.}
+\label{sec:results-e1}
+
+All numbers in this chapter come from one run of tag \texttt{results-v3}. Each value is a point estimate on the PAD-UFES-20 test set (458 images, 275 patients) with a 95\% confidence interval from 2{,}000 bootstrap resamples by patient. Differences are paired on the same test images. Table~\ref{tab:e1-ba} and Figure~\ref{fig:e1-ba} compare, for each backbone, the model trained on HAM10000 (shift model), the same model after prior shift adjustment~\cite{saerens2002adjusting}, and the model trained on the PAD-UFES-20 training set (baseline). Each model is the classifier with the best selection score in its training domain.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Balanced accuracy of the E1 models and the drop from the baseline to the shift model}
+  \label{tab:e1-ba}
+  \resizebox{\linewidth}{!}{\input{tables/e1_balanced_accuracy}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{e1_balanced_accuracy}
+  \caption{Balanced accuracy with 95\% confidence intervals: shift model on the HAM10000 and PAD-UFES-20 test sets, after prior shift adjustment, and baseline}
+  \label{fig:e1-ba}
+\end{figure}
+
+The shift models lose between 0.167 and 0.396 balanced accuracy compared with the baseline, and every confidence interval of the drop excludes zero. On HAM10000 test images the same models reach 0.632--0.754, so the loss comes from the change of domain and not from a weak model. Macro-F1 drops by 0.296--0.431 and accuracy by 0.277--0.410. These results support H1.
+
+The drop is concentrated in one class (Table~\ref{tab:e1-recall}, Figure~\ref{fig:e1-recall-drop}). AK/SCC recall falls from 0.65--0.71 for the baselines to 0.01--0.05 for the shift models, a drop of 0.63--0.66 for every backbone. AK/SCC is the largest class of PAD-UFES-20 (40\% of the training set) but only 3.4\% of HAM10000, and \texttt{akiec} in HAM10000 covers pigmented actinic keratoses and Bowen's disease seen through a dermatoscope. A smartphone photograph of a scaly, non-pigmented ACK has little in common with those images. BCC and BKL/SEK lose less and, for SigLIP~2, not at all. MEL recall is descriptive only, because the test set holds 10 MEL images.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Per-class recall on the PAD-UFES-20 test set, shift model / baseline}
+  \label{tab:e1-recall}
+  \resizebox{\linewidth}{!}{\input{tables/e1_recall}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{e1_recall_drop}
+  \caption{Per-class recall drop from the baseline to the shift model, with 95\% confidence intervals}
+  \label{fig:e1-recall-drop}
+\end{figure}
+
+Prior shift adjustment does not close the gap. It raises accuracy by 0.046--0.103, because it moves predictions toward the frequent classes of PAD-UFES-20, but it lowers balanced accuracy for three backbones (by 0.107--0.144) and leaves it unchanged for SigLIP~2 ($-0.027$ [$-0.065$, 0.008]). The shift models almost never predict AK/SCC, so raising the prior of that class cannot recover its recall, while it takes predictions away from the rare classes. Most of the drop is therefore due to the image domain, not to the class prior.
+
+Configuration selection on the training domain does not transfer either. For DINOv3 ViT-B/16, logistic regression and TabPFN tie on the HAM10000 validation set (0.733 and 0.731), but on the PAD-UFES-20 test set TabPFN reaches 0.528 and logistic regression only 0.352. Across all backbones TabPFN is the best shift classifier on PAD-UFES-20, and KNN the worst (0.20--0.28). Figure~\ref{fig:e1-learning} shows that the learning curves of the selected classifiers still rise at the full training size, so more data from the training domain would help. The selected shift models keep 256--512 PCA dimensions, while the baselines, fitted on about 1{,}100 images per fold, keep 32--128 (Figure~\ref{fig:e1-pca}). The chosen \texttt{max\_depth} of XGBoost lies at the edge of its range for every backbone, and the chosen $C$ of logistic regression does for several, so the search space may be too narrow for these two parameters. Neither classifier is selected as the best shift model except logistic regression for DINOv3 ViT-B/16.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{e1_learning_curves}
+  \caption{Learning curves of the selected classifier per backbone; solid lines: selection set, dashed lines: training set}
+  \label{fig:e1-learning}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{e1_pca_sensitivity}
+  \caption{Best selection score per number of PCA dimensions and classifier, main backbone}
+  \label{fig:e1-pca}
+\end{figure}
 
 \section{Contribution of clinical metadata}
-\draft{Present E2: three input types (image only, metadata only, both) under domain shift with the shared fields and within PAD-UFES-20 with its extra fields, stratified by sharp and blurry images. Conclude on H2.}
+\label{sec:results-e2}
+
+E2 uses the main backbone, SigLIP~2, which has the highest balanced accuracy of the shift models on the HAM10000 validation set (0.771 with TabPFN). The test set is split at the median sharpness of the PAD-UFES-20 training set into 238 sharp and 220 blurry images. Table~\ref{tab:e2} and Figure~\ref{fig:e2} report the three input types in both settings.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Balanced accuracy of E2 on the PAD-UFES-20 test set, overall and by sharpness group}
+  \label{tab:e2}
+  \resizebox{\linewidth}{!}{\input{tables/e2_balanced_accuracy}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{e2_balanced_accuracy}
+  \caption{Balanced accuracy of the three input types under domain shift (left) and within PAD-UFES-20 (right), with 95\% confidence intervals}
+  \label{fig:e2}
+\end{figure}
+
+Clinical metadata improve classification in both settings (Table~\ref{tab:e2-gain}). Adding age and location to the image features raises balanced accuracy by 0.044 [0.005, 0.083] under domain shift. Within PAD-UFES-20, adding age, location, and the six symptoms raises it by 0.080 [0.039, 0.121], from 0.784 to 0.864. Metadata alone are weaker than images alone, by 0.108 under shift and 0.191 within PAD-UFES-20.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Gain in balanced accuracy over the image-only model, by sharpness group}
+  \label{tab:e2-gain}
+  \resizebox{\linewidth}{!}{\input{tables/e2_gains}}
+\end{table}
+
+The gain is not larger on blurry images. Under shift it is 0.080 on sharp and 0.022 on blurry images, and within PAD-UFES-20 it is 0.065 and 0.088. The difference between the two groups is $-0.058$ [$-0.138$, 0.020] and 0.023 [$-0.064$, 0.105], and both intervals contain zero. H2 is supported for the first part, that metadata help, but not for the second, that they help more on low-quality images. The two groups also differ in class mix: the blurry group holds 31 of the 48 NEV images (Table~\ref{tab:e2-counts}), which explains why the image-only shift model scores higher on blurry (0.458) than on sharp images (0.357). The symptom fields \texttt{grew} and \texttt{changed} keep part of their label information after imputation (Section~\ref{sec:limitations}), so the in-domain gain may be optimistic.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Class counts of the PAD-UFES-20 test set per sharpness group}
+  \label{tab:e2-counts}
+  \input{tables/e2_class_counts}
+\end{table}
 
 \section{Effect of the pretrained feature extractor}
-\draft{Present the degradation of each backbone in E1 with confidence intervals for the differences, the UMAP projections of both domains, and the accuracy of the domain classifier. Report Derm Foundation separately as a reference. Conclude on H3.}
+\label{sec:results-h3}
+
+The balanced-accuracy drop differs between backbones (Table~\ref{tab:e1-ba}). It is smallest for the two convolutional backbones, DINOv3 ConvNeXt-Tiny (0.167 [0.041, 0.297]) and EfficientNet-B3 (0.168 [0.036, 0.305]), larger for SigLIP~2 (0.314 [0.252, 0.367]), and largest for DINOv3 ViT-B/16 (0.396 [0.289, 0.486]). Table~\ref{tab:h3-diff} gives the paired differences of the drop. The drop of DINOv3 ViT-B/16 exceeds that of DINOv3 ConvNeXt-Tiny by 0.230 [0.109, 0.361] and that of EfficientNet-B3 by 0.228 [0.073, 0.343], and the drop of SigLIP~2 exceeds those of the two CNNs by about 0.15, with intervals that exclude zero. The two CNNs do not differ from each other ($-0.001$ [$-0.142$, 0.135]).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Paired difference of the balanced-accuracy drop between two backbones (A $-$ B)}
+  \label{tab:h3-diff}
+  \resizebox{\linewidth}{!}{\input{tables/h3_drop_differences}}
+\end{table}
+
+A smaller drop does not mean a better model on smartphone images. The two ViT backbones reach the highest balanced accuracy on HAM10000 (0.754 and 0.751) and as baselines on PAD-UFES-20 (0.748 and 0.780), so their drop is large partly because their reference is high. On the PAD-UFES-20 test set the shift models of the two CNNs score 0.530 and 0.488, against 0.466 for SigLIP~2 and 0.352 for DINOv3 ViT-B/16.
+
+H3 is therefore supported in a narrow sense: the robustness of frozen features under the device shift depends on the backbone, and in this run the convolutional backbones lose less than the two ViT-B/16 backbones. The comparison cannot separate architecture from pretraining method, because DINOv3 ConvNeXt-Tiny and DINOv3 ViT-B/16 share the pretraining data but differ in architecture and size, while SigLIP~2 and DINOv3 ViT-B/16 share the architecture but differ in pretraining.
+
+Figure~\ref{fig:umap} projects the features of both datasets with UMAP~\cite{mcinnes2018umap}. A logistic-regression domain classifier on 64 PCA dimensions, evaluated by 5-fold grouped cross-validation, separates HAM10000 from PAD-UFES-20 almost perfectly for every backbone (ROC AUC 0.998--1.000, Table~\ref{tab:domain-auc}), so this measure does not rank the backbones. The projections differ in a way that matches the drop: for the two CNNs the PAD-UFES-20 cluster touches the HAM10000 cluster, while for the two ViT backbones it lies apart. This observation is descriptive.
+
+\begin{table}[htbp]
+  \centering
+  \caption{ROC AUC of the domain classifier, mean $\pm$ standard deviation over five folds}
+  \label{tab:domain-auc}
+  \input{tables/domain_auc}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{errors_umap_domains}
+  \caption{UMAP projection of the image features of HAM10000 and PAD-UFES-20 for each backbone}
+  \label{fig:umap}
+\end{figure}
 
 \section{Conformal prediction under domain shift}
-\draft{Present E3: coverage and average prediction-set size in the four scenarios, overall and per class. Conclude on H4.}
+\label{sec:results-e3}
+
+E3 applies split conformal prediction with $\alpha = 0.1$ to the SigLIP~2 shift model (TabPFN). Table~\ref{tab:e3} and Figure~\ref{fig:e3} report coverage and mean set size for LAC~\cite{sadinle2019least} and APS~\cite{romano2020classification} in the four scenarios.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Coverage and mean prediction-set size of E3, target coverage 0.90}
+  \label{tab:e3}
+  \resizebox{\linewidth}{!}{\input{tables/e3_coverage}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{e3_coverage}
+  \caption{Coverage (left, dashed line: target 0.90) and mean set size (right) in the four calibration / test scenarios}
+  \label{fig:e3}
+\end{figure}
+
+Within HAM10000 the guarantee holds: LAC covers 0.910 [0.893, 0.928] of the test images with 1.30 labels per set. With the same HAM10000 calibration, coverage on PAD-UFES-20 falls to 0.592 [0.542, 0.643], far below the target, while the sets grow only to 1.57 labels. The model is wrong and confident about it. Per class (Table~\ref{tab:e3-class}), coverage is 0.19 for AK/SCC and 0 for the 10 MEL images. APS keeps 0.921 coverage on PAD-UFES-20, but only because its sets contain 3.96 of the five labels on average, which carries almost no information. These results support H4.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Per-class coverage of LAC in the four scenarios}
+  \label{tab:e3-class}
+  \resizebox{\linewidth}{!}{\input{tables/e3_class_coverage}}
+\end{table}
+
+Recalibration on the 459 images of the PAD-UFES-20 calibration set restores coverage close to the target, at the cost of larger sets: 0.876 [0.843, 0.908] with 3.17 labels for LAC. Coverage is uneven across classes, 0.74 for AK/SCC against 0.98 for BCC. The class-wise Mondrian variant brings coverage to 0.906 [0.877, 0.933] with 3.13 labels and raises AK/SCC to 0.90, which is the most useful setting when a few labelled smartphone images are available. Figure~\ref{fig:e3-alpha} shows the same pattern for $\alpha$ from 0.05 to 0.30.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{e3_alpha_curve}
+  \caption{Empirical coverage against target coverage $1-\alpha$ for LAC and APS}
+  \label{fig:e3-alpha}
+\end{figure}
 
 \section{Error analysis}
-\draft{Place the confusion matrices of the two E1 models side by side to show which class pairs are confused more often after the change of capture device. Present subgroup performance by image quality and patient characteristics, with small subgroups reported descriptively. Review misclassified cases, prioritizing confident errors, to find shared causes such as blurry images, easily confused lesions, or possibly wrong labels. Illustrate with Grad-CAM if time permits. Check whether cases that every model misclassifies lack biopsy confirmation.}
+\label{sec:results-errors}
+
+Figure~\ref{fig:confusion} places the confusion matrices of the two E1 models with SigLIP~2 side by side. The shift model sends AK/SCC images to BCC (84 of 184) and to BKL/SEK (71), and labels only 9 correctly. The baseline confuses AK/SCC and BCC in both directions (42 and 34 images) but keeps the other classes apart. The change of device thus turns a moderate confusion between two keratinocyte lesions into a systematic failure on the most frequent target class. Recall of AK/SCC is 0.06 on ACK and 0.02 on SCC images for the shift model, and 0.78 and 0.43 for the baseline, so SCC is hard even within the domain.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{errors_confusion}
+  \caption{Row-normalized confusion matrices on the PAD-UFES-20 test set, SigLIP~2; counts in parentheses}
+  \label{fig:confusion}
+\end{figure}
+
+Subgroup results are descriptive, because several groups are small (Figure~\ref{fig:subgroups}). Balanced accuracy does not decrease with blur: for the shift model it is 0.461, 0.470, and 0.444 from the least to the most sharp tertile. Both models score lowest on Fitzpatrick type III (0.247 and 0.436, 55 images), and the baseline scores lower on biopsied lesions (0.519) than on lesions diagnosed clinically (0.857). Biopsy is done for clinically uncertain lesions and covers every BCC, SCC, and MEL image, so this gap reflects case difficulty and class mix rather than image quality.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{errors_subgroups}
+  \caption{Balanced accuracy of the E1 models by sharpness tertile and Fitzpatrick skin type, PAD-UFES-20 test set}
+  \label{fig:subgroups}
+\end{figure}
+
+The shift model is less confident when it is wrong (mean top probability 0.551) than when it is right (0.687), and only 1.2\% of its 248 errors have a top probability above 0.9. Figure~\ref{fig:confident} shows the most confident errors. Thirty-eight test images (8.3\%) are misclassified by all eight E1 models. Twenty-nine of them are AK/SCC, mostly SCC predicted as BCC (10) and ACK predicted as BCC (9). Of these 38 images, 89\% are biopsy-confirmed, against 60\% of the whole test set, so the cases that every model misses are not explained by unconfirmed labels. They are hard lesions, chiefly SCC and ACK that resemble BCC.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{errors_confident_cases}
+  \caption{The twelve most confident errors of the SigLIP~2 shift model on the PAD-UFES-20 test set}
+  \label{fig:confident}
+\end{figure}
 
 \section{Discussion}
-\draft{Relate the results to the hypotheses and related work, considering the capture device, sample composition, and label source.}
+\label{sec:discussion}
+
+The four hypotheses receive different answers. H1 holds clearly: frozen features with a classifier trained on dermoscopic images lose 0.17--0.40 balanced accuracy on smartphone images. The loss sits almost entirely in AK/SCC, the class whose appearance differs most between the two datasets and whose label definition differs as well, so the result mixes the effect of the capture device with that of the label mapping. Prior shift adjustment raises accuracy but not balanced accuracy, which shows that the drop is a change in $p(\mathbf{x} \mid y)$ and not only in $p(y)$~\cite{morenotorres2012unifying}.
+
+H3 holds in a narrow sense. The two convolutional backbones lose less than the two ViT-B/16 backbones, and their UMAP projections place the two domains closer together. The two ViTs, however, are better in both domains taken separately, and the design does not isolate architecture from pretraining.
+
+H2 holds only in part. Clinical metadata add 0.04--0.08 balanced accuracy, but not more on blurry images, and the sharpness groups differ in class mix. This agrees with earlier work on PAD-UFES-20 that found a gain from metadata fusion~\cite{pacheco2020impact}.
+
+H4 holds clearly. A coverage guarantee calibrated on dermoscopic images drops from 0.91 to 0.59 on smartphone images, as expected when exchangeability fails~\cite{barber2023conformal}, and the loss falls on AK/SCC and MEL. Recalibration on a small set from the target domain, in its class-wise form, restores coverage at about three labels per set, which is in line with the pitfalls reported for conformal prediction in medical imaging~\cite{mehrtens2025pitfalls,lu2022fair}.
 
 \section{Limitations and future work}
-\draft{State the limitations: few MEL cases, label reliability, the \texttt{akiec} mapping, the leakage risk of Derm Foundation, and the restriction to two datasets. State that the system supports and does not replace clinical diagnosis, and that the data licenses permit non-commercial use only. Propose backbone fine-tuning, test-time domain adaptation, and more smartphone data.}
+\label{sec:limitations}
+The results carry the following limitations.
+
+\begin{itemize}
+  \item HAM10000 has no patient identifier. The split keeps all images of a lesion in one part, but one patient with several lesions can still have images in both the training and the test set.
+  \item The class \texttt{akiec} of HAM10000 contains actinic keratosis and intraepithelial carcinoma (Bowen's disease). It is not fully equivalent to the union of ACK and SCC in PAD-UFES-20, so part of the AK/SCC drop can come from the label mapping rather than from the capture device.
+  \item PAD-UFES-20 has 52 MEL images from 36 patients, and the test split holds only 10 of them. MEL recall on PAD-UFES-20 is descriptive only.
+  \item About 42\% of PAD-UFES-20 images are not biopsy-confirmed. Most ACK, NEV, and SEK labels come from a clinical diagnosis and may be wrong.
+  \item The value \texttt{UNK} of \texttt{grew} and \texttt{changed} is far more frequent in BCC and SCC than in ACK and SEK. Mode imputation does not remove this information, so the in-domain gain from clinical metadata may be overestimated.
+  \item The HAM10000 validation set serves both for configuration selection and as the calibration set of the first two E3 scenarios. Selection uses balanced accuracy, not conformal scores, but the two uses are not independent.
+  \item Derm Foundation was planned as a dermatology-specific reference. Its SavedModel runs only on CPU, at about 6 seconds per image, so it was dropped from the reported run.
+  \item The four backbones differ at once in architecture, size, and pretraining data, so the comparison for H3 cannot attribute a difference to a single factor.
+  \item The study uses two datasets from two institutions. The results do not cover other devices, other populations, or darker skin types, which are rare in PAD-UFES-20.
+\end{itemize}
+
+The system is a research prototype that supports and does not replace clinical diagnosis. The HAM10000 license (CC BY-NC 4.0) permits non-commercial use only. Future work should fine-tune the backbones on dermoscopic images, test test-time domain adaptation, add smartphone images from other sources, and evaluate conformal methods designed for distribution shift~\cite{barber2023conformal}.
 
 % ================= CONCLUSION =================
 \chapter*{Conclusion}
 \addcontentsline{toc}{chapter}{Conclusion}
 
-\draft{Answer the research question, summarize the main contributions, and briefly restate the most important limitation and the priority direction for future work.}
+This project measured how a skin lesion classifier built on frozen pretrained features behaves when the capture device changes from a dermatoscope (HAM10000) to a smartphone (PAD-UFES-20). With four backbones, five classifiers tuned with equal random-search budgets, and confidence intervals from patient-level bootstrap, the shift model loses 0.17--0.40 balanced accuracy against a model trained on smartphone images, almost entirely through the AK/SCC class. Prior shift adjustment does not recover this loss. Convolutional backbones lose less than ViT-B/16 backbones, clinical metadata add 0.04--0.08 balanced accuracy without a larger effect on blurry images, and the 90\% coverage of conformal prediction calibrated on dermoscopic images falls to 59\% on smartphone images, while class-wise recalibration on 459 smartphone images restores it.
+
+The main contributions are a reproducible pipeline with grouped splits and leakage-free preprocessing, an equal-budget comparison of classical classifiers and TabPFN on frozen features, and an evaluation of conformal prediction under a realistic device shift. The most important limitation is that the AK/SCC label mapping and the device change are confounded. The priority for future work is to add smartphone images from other sources and to fine-tune or adapt the backbone to the target domain.
 
 % ================= REFERENCES =================
 \cleardoublepage
