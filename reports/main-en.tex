@@ -565,7 +565,7 @@ E2 uses the main backbone, SigLIP~2, which has the highest balanced accuracy of 
   \label{fig:e2}
 \end{figure}
 
-Clinical metadata improve classification in both settings (Table~\ref{tab:e2-gain}). Adding age and location to the image features raises balanced accuracy by 0.044 [0.005, 0.083] under domain shift. Within PAD-UFES-20, adding age, location, and the six symptoms raises it by 0.080 [0.039, 0.121], from 0.784 to 0.864. Metadata alone are weaker than images alone, by 0.108 under shift and 0.191 within PAD-UFES-20.
+Clinical metadata improve classification in both settings (Table~\ref{tab:e2-gain}). Adding age and location to the image features raises balanced accuracy by 0.044 [0.005, 0.083] under domain shift. Both the image-only model and the model with age and location selected TabPFN with 256 PCA components on HAM10000 validation. Within PAD-UFES-20, adding age, location, and the six symptoms raises it by 0.080 [0.039, 0.121], from 0.784 to 0.864. Metadata alone are weaker than images alone, by 0.108 under shift and 0.191 within PAD-UFES-20.
 
 \begin{table}[htbp]
   \centering

@@ -563,7 +563,7 @@ E2 dùng backbone chính SigLIP~2, là backbone có balanced accuracy cao nhất
   \label{fig:e2}
 \end{figure}
 
-Thông tin lâm sàng giúp phân loại tốt hơn ở cả hai bối cảnh (Bảng~\ref{tab:e2-gain}). Thêm tuổi và vị trí vào đặc trưng ảnh tăng balanced accuracy 0,044 [0,005; 0,083] khi đổi miền. Trong PAD-UFES-20, thêm tuổi, vị trí và sáu triệu chứng tăng 0,080 [0,039; 0,121], từ 0,784 lên 0,864. Chỉ dùng thông tin lâm sàng thì kém hơn chỉ dùng ảnh, thấp hơn 0,108 khi đổi miền và 0,191 trong PAD-UFES-20.
+Thông tin lâm sàng giúp phân loại tốt hơn ở cả hai bối cảnh (Bảng~\ref{tab:e2-gain}). Thêm tuổi và vị trí vào đặc trưng ảnh tăng balanced accuracy 0,044 [0,005; 0,083] khi đổi miền. Với cả đầu vào chỉ có ảnh và đầu vào thêm tuổi, vị trí, nhóm đều chọn TabPFN với 256 chiều PCA theo kết quả trên tập validation HAM10000. Trong PAD-UFES-20, thêm tuổi, vị trí và sáu triệu chứng tăng 0,080 [0,039; 0,121], từ 0,784 lên 0,864. Chỉ dùng thông tin lâm sàng thì kém hơn chỉ dùng ảnh, thấp hơn 0,108 khi đổi miền và 0,191 trong PAD-UFES-20.
 
 \begin{table}[htbp]
   \centering
