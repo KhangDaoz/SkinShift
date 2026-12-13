@@ -174,7 +174,7 @@ S4, S6 và S7 chỉ phụ thuộc S3 nên chạy song song được. S2 có th�
   - Ước lượng chạy đầy đủ: S2 khoảng 25 phút khi chạy 4 tiến trình song song, S4 khoảng 30–40 phút, cả chuỗi khoảng 1,5 giờ. Kịp hạn nên giữ nguyên phạm vi, không cắt theo mục C.
 
 - 2026-12-13: smoke CPU dừng sau S0–S3 theo yêu cầu, để dành CPU cho lần chạy đầy đủ. Mục C vì vậy chỉ đạt một phần: chuỗi S0–S8 đã qua trên CUDA, còn trên CPU mới qua S0–S3.
-- 2026-12-13: chạy đầy đủ từ tag `results-v3` (commit `4d8f15b`), stamp `20261213T114711Z`, xong lúc 20:29.
+- 2026-12-13: chạy đầy đủ từ tag `results-v4` (commit `4d8f15b`), stamp `20261213T114711Z`, xong lúc 20:29.
   - Lần chạy S2 đầu tiên làm quá tải CPU (load khoảng 85 trên 20 luồng), vì BLAS của mỗi tiến trình con tự mở nhiều luồng. Đã dừng rồi chạy tiếp bằng `--resume`, giới hạn ở `taskset -c 0-17` (90% số luồng) với `OMP_NUM_THREADS=1` và các biến BLAS tương tự.
   - `run.json` của cả 4 thư mục S2 ghi `git.dirty=True` ở lần khởi chạy đầu (11:49:57Z), vì lúc đó có một file đang sửa. Mọi lần `--resume` (11:58:55Z, và 12:48:46Z với `siglip2_base`) ghi `dirty=False`, và không có `best.json` nào được ghi trước 11:58:55Z. Vì vậy mọi kết quả S2 đến từ tag sạch. Các bước còn lại đều `dirty=False`.
   - S2 `siglip2_base` bị CUDA OOM ở XGBoost lúc 19:36 khi 4 tiến trình cùng dùng GPU. Đã chạy lại bằng `--resume` khi còn tối đa 2 tiến trình, xong 10/10 bộ phân loại lúc 19:54.
@@ -184,3 +184,4 @@ S4, S6 và S7 chỉ phụ thuộc S3 nên chạy song song được. S2 có th�
 - 2026-12-13: đưa hình, bảng (`reports/tables/` và bản dấu phẩy thập phân `reports/tables-vi/`) và nội dung Chương 5, Kết luận vào hai bản báo cáo. `xelatex` biên dịch được cả hai bản. Máy chưa có `biber`, nên trích dẫn chưa được giải và `latexmk` chưa chạy hết.
 - 2026-12-13: hai bản báo cáo còn 31 khung nháp mỗi bản (`\draft{}` ở bản tiếng Anh, `
 hap{}` ở bản tiếng Việt): bìa, tóm tắt, phân công, Chương 1–4 và Phụ lục A. Plan này chỉ đưa kết quả vào Chương 5, mục Hạn chế và Kết luận, nên các phần trên chưa được viết.
+- 2026-12-13: đổi tên tag của lần chạy đầy đủ từ `results-v3` thành `results-v4`, vì remote đã có một tag `results-v3` khác trỏ tới commit `bfc6b4b`. Tag mới vẫn trỏ tới `4d8f15b`. Các file `run.json` trong `runs/` vẫn ghi tên cũ `results-v3`. Căn cứ để tái lập là commit `4d8f15b` được ghi trong cùng file đó.

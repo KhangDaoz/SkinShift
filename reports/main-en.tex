@@ -309,7 +309,7 @@ Table~\ref{tab:label-mapping} maps the original labels of both datasets to five 
 \section{Performance degradation under domain shift}
 \label{sec:results-e1}
 
-All numbers in this chapter come from one run of tag \texttt{results-v3}. Each value is a point estimate on the PAD-UFES-20 test set (458 images, 275 patients) with a 95\% confidence interval from 2{,}000 bootstrap resamples by patient. Differences are paired on the same test images. Table~\ref{tab:e1-ba} and Figure~\ref{fig:e1-ba} compare, for each backbone, the model trained on HAM10000 (shift model), the same model after prior shift adjustment~\cite{saerens2002adjusting}, and the model trained on the PAD-UFES-20 training set (baseline). Each model is the classifier with the best selection score in its training domain.
+All numbers in this chapter come from one run of tag \texttt{results-v4} (commit \texttt{4d8f15b}). Each value is a point estimate on the PAD-UFES-20 test set (458 images, 275 patients) with a 95\% confidence interval from 2{,}000 bootstrap resamples by patient. Differences are paired on the same test images. Table~\ref{tab:e1-ba} and Figure~\ref{fig:e1-ba} compare, for each backbone, the model trained on HAM10000 (shift model), the same model after prior shift adjustment~\cite{saerens2002adjusting}, and the model trained on the PAD-UFES-20 training set (baseline). Each model is the classifier with the best selection score in its training domain.
 
 \begin{table}[htbp]
   \centering
