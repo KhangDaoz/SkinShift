@@ -224,7 +224,7 @@
 \nhap{Trình bày nguyên lý của CNN và ViT~\cite{tan2019efficientnet}, các phương thức tiền huấn luyện có nhãn, tự giám sát và đối chiếu ảnh--văn bản~\cite{simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation}. Trình bày PCA và tỷ lệ phương sai được giữ lại.}
 
 \section{Các mô hình phân loại}
-\nhap{Trình bày nguyên lý, hàm mục tiêu và siêu tham số chính của: hồi quy logistic và softmax; KNN với cách chọn khoảng cách và chuẩn hóa đặc trưng; Gaussian naive Bayes~\cite{james2013islr}; SVM với lề mềm và hàm nhân~\cite{cortes1995support}; cây quyết định và rừng ngẫu nhiên~\cite{breiman2001random}; tăng cường gradient và XGBoost~\cite{chen2016xgboost}; TabPFN và học trong ngữ cảnh~\cite{hollmann2025tabpfn,priorlabs2025tabpfn25}.}
+\nhap{Trình bày nguyên lý, hàm mục tiêu và siêu tham số chính của: hồi quy logistic và softmax; KNN với cách chọn khoảng cách và chuẩn hóa đặc trưng~\cite{james2013islr}; SVM với lề mềm và hàm nhân~\cite{cortes1995support}; cây quyết định, tăng cường gradient và XGBoost~\cite{chen2016xgboost}; TabPFN và học trong ngữ cảnh~\cite{hollmann2025tabpfn,priorlabs2025tabpfn25}.}
 
 \section{Đánh giá và lựa chọn mô hình}
 \nhap{Phân biệt lựa chọn mô hình với đánh giá độc lập. Trình bày kiểm định chéo theo nhóm, các dạng rò rỉ dữ liệu, chỉ số cho dữ liệu mất cân bằng gồm recall, macro-F1 và độ chính xác cân bằng, learning curve và khoảng tin cậy bootstrap theo nhóm~\cite{james2013islr,bishop2006pattern}.}
@@ -280,7 +280,7 @@ Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về 
 \nhap{Liệt kê năm backbone và các yếu tố khác nhau giữa chúng: cách học, dữ liệu tiền huấn luyện và kích thước. Mô tả tiền xử lý ảnh theo từng backbone, PCA với nhiều số chiều giữ lại và cách ghép đặc trưng ảnh với các trường lâm sàng được chọn sau bước phân tích khám phá. Mô tả mã hóa và điền khuyết thông tin lâm sàng, chỉ ước lượng trên phần huấn luyện.}
 
 \section{Phân loại và conformal prediction}
-\nhap{Nêu các bộ phân loại so sánh: hồi quy logistic, KNN, Gaussian naive Bayes, SVM, Random Forest, XGBoost và TabPFN. Nêu cách xử lý mất cân bằng lớp, miền tìm kiếm siêu tham số và cách chọn cấu hình: theo validation HAM10000 cho mô hình học trên HAM10000, bằng kiểm định chéo theo bệnh nhân trên train PAD-UFES-20 cho mô hình học trên PAD-UFES-20. Mô tả cách lấy xác suất, cách sinh tập dự đoán bằng split conformal prediction và biến thể Mondrian, và cách hiệu chuẩn lại bằng tập calib của PAD-UFES-20.}
+\nhap{Nêu các bộ phân loại so sánh: hồi quy logistic, KNN, SVM, XGBoost và TabPFN. Nêu cách xử lý mất cân bằng lớp, miền tìm kiếm siêu tham số và cách chọn cấu hình: theo validation HAM10000 cho mô hình học trên HAM10000, bằng kiểm định chéo theo bệnh nhân trên train PAD-UFES-20 cho mô hình học trên PAD-UFES-20. Mô tả cách lấy xác suất, cách sinh tập dự đoán bằng split conformal prediction và biến thể Mondrian, và cách hiệu chuẩn lại bằng tập calib của PAD-UFES-20.}
 
 \section{Thiết kế thực nghiệm và quy trình đánh giá}
 \label{sec:thiet-ke}
