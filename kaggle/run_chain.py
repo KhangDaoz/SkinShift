@@ -153,9 +153,13 @@ def push(path: Path) -> int:
 
 
 def download(slug: str, version: int) -> Path:
+    """Download into a new directory. Versions restart at 1 after a delete, so a taken name
+    gets a numeric suffix instead of being reused."""
     dest = RUNS / f"kaggle-{slug}-v{version}"
-    if dest.exists():
-        return dest
+    n = 1
+    while dest.exists():
+        n += 1
+        dest = RUNS / f"kaggle-{slug}-v{version}-{n}"
     dest.mkdir(parents=True)
     kaggle("kernels", "output", f"{USER}/{slug}", "-p", str(dest))
     return dest
