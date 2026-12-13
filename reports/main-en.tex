@@ -105,11 +105,11 @@
     TO SMARTPHONE IMAGES\par}
   \vfill
   \begin{tabular}{@{}ll@{}}
-    \textbf{Supervisor} & \draft{name} \\[0.15cm]
-    \textbf{Students}   & \draft{name, student ID} \\[0.15cm]
-                        & \draft{name, student ID} \\[0.15cm]
-    \textbf{Class}      & \draft{class code} \\[0.15cm]
-    \textbf{Group}      & \draft{group number} \\
+    \textbf{Supervisor} & Dr. Nguyen Xuan Duc \\[0.15cm]
+    \textbf{Students}   & Tran Trung Hieu -- B23DCCN312 \\[0.15cm]
+                        & Dao Van Khang -- B23DCVT218 \\[0.15cm]
+    \textbf{Class}      & E23TTNT01 \\[0.15cm]
+    \textbf{Group}      & 03 \\
   \end{tabular}
   \vfill
   {\large\bfseries HANOI -- 2026\par}
@@ -121,7 +121,7 @@
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-Skin lesion classifiers are usually trained on dermoscopic images, but in primary care the available camera is often a smartphone. This project measures how much such a classifier loses when the capture device changes, where the loss comes from, and whether the confidence it reports survives the change. The source domain is HAM10000 (9{,}758 dermoscopic images after keeping five shared classes) and the target domain is PAD-UFES-20 (2{,}298 smartphone images from 1{,}373 patients). Both are split by lesion or patient, with a fixed PAD-UFES-20 test set of 470 images from 277 patients. Four frozen pretrained backbones (EfficientNet-B3, DINOv3 ConvNeXt-T, DINOv3 ViT-B/16, SigLIP~2) turn each image into a feature vector; PCA reduces it, clinical fields are added, and seven classifiers including TabPFN v2.5 are tuned on the training domain only. Split conformal prediction turns probabilities into sets of diagnoses. On the PAD-UFES-20 test set, models trained on HAM10000 reach a balanced accuracy of 0.38--0.48, against 0.69--0.72 for models trained on PAD-UFES-20; the paired drop is 0.24--0.31 with 95\% patient-level bootstrap intervals excluding zero. The loss concentrates on AK/SCC, whose recall falls to at most 0.10. Prior shift adjustment raises accuracy but not balanced accuracy, so the drop comes from the images rather than from class frequencies. No backbone shows a smaller drop than another. Age and body site raise balanced accuracy under shift by 0.107 [0.055, 0.165], with no larger gain on blurry images. Conformal sets calibrated on dermoscopic images cover the true diagnosis in 63\% of smartphone images instead of 90\%; recalibration on 464 smartphone images restores 88.5\%, and per-class thresholds 91.3\%. Code: \url{https://github.com/KhangDaoz/SkinShift}, tag \texttt{results-v1}.
+Skin lesion classifiers are usually trained on dermoscopic images, but in primary care the available camera is often a smartphone. This project measures how much such a classifier loses when the capture device changes, where the loss comes from, and whether the confidence it reports survives the change. The source domain is HAM10000 (9{,}758 dermoscopic images after keeping five shared classes) and the target domain is PAD-UFES-20 (2{,}298 smartphone images from 1{,}373 patients). Both are split by lesion or patient, with a fixed PAD-UFES-20 test set of 470 images from 277 patients. Four frozen pretrained backbones (EfficientNet-B3, DINOv3 ConvNeXt-T, DINOv3 ViT-B/16, SigLIP~2) turn each image into a feature vector; PCA reduces it, clinical fields are added, and seven classifiers including TabPFN v2.5 are tuned on the training domain only. Split conformal prediction turns probabilities into sets of diagnoses. On the PAD-UFES-20 test set, models trained on HAM10000 reach a balanced accuracy of 0.38--0.48, against 0.69--0.72 for models trained on PAD-UFES-20; the paired drop is 0.24--0.31 with 95\% patient-level bootstrap intervals excluding zero. The loss concentrates on AK/SCC, whose recall falls to at most 0.10. Prior shift adjustment raises accuracy but not balanced accuracy, so the drop comes from the images rather than from class frequencies. No difference in drop between backbones was detected: every paired interval of the difference contains zero but spans about $\pm 0.1$. Age and body site raise balanced accuracy under shift by 0.107 [0.055, 0.165], with no larger gain on blurry images. Conformal sets calibrated on dermoscopic images cover the true diagnosis in 63\% of smartphone images instead of 90\%; recalibration on 464 smartphone images restores 88.5\%, and per-class thresholds 91.3\%. Code: \url{https://github.com/KhangDaoz/SkinShift}, tag \texttt{results-v1.1}.
 
 \noindent Keywords: domain shift, skin lesion classification, conformal prediction, foundation models
 
@@ -132,8 +132,8 @@ Skin lesion classifiers are usually trained on dermoscopic images, but in primar
   \toprule
   Member & Responsibilities \\
   \midrule
-  \draft{name} & \draft{tasks} \\
-  \draft{name} & \draft{tasks} \\
+  Tran Trung Hieu & \draft{tasks} \\
+  Dao Van Khang & \draft{tasks} \\
   \bottomrule
 \end{tabularx}
 
@@ -150,6 +150,7 @@ Skin lesion classifiers are usually trained on dermoscopic images, but in primar
   \toprule
   Abbreviation & Definition \\
   \midrule
+  ACK     & Actinic keratosis (original PAD-UFES-20 label) \\
   AK      & Actinic keratosis \\
   APS     & Adaptive prediction sets \\
   AUC     & Area under the ROC curve \\
@@ -193,7 +194,7 @@ Chapter~1 states the problem, related work, and hypotheses. Chapter~2 presents t
 \chapter{Problem formulation and related work}
 
 \section{Background and problem statement}
-Skin cancer is the most common group of cancers, and early detection decides the outcome for melanoma. Deep networks trained on large collections of dermoscopic images classify skin lesions at the level of dermatologists~\cite{esteva2017dermatologist}. A dermatoscope is a magnifying device with controlled lighting, so its images are sharp, evenly lit, and centred on the lesion. In primary care and in self-examination the available camera is usually a smartphone. Smartphone images are often blurred, unevenly lit, and show surrounding skin and background. A model trained on dermoscopic images, the source domain, may therefore fail on smartphone images, the target domain.
+Skin cancer is the most common group of cancers, and early detection decides the outcome for melanoma~\cite{esteva2017dermatologist}. Deep networks trained on large collections of dermoscopic images classify skin lesions at the level of dermatologists~\cite{esteva2017dermatologist}. A dermatoscope is a magnifying device with controlled lighting, so its images are sharp, evenly lit, and centred on the lesion. In primary care and in self-examination the available camera is usually a smartphone. Smartphone images are often blurred, unevenly lit, and show surrounding skin and background. A model trained on dermoscopic images, the source domain, may therefore fail on smartphone images, the target domain.
 
 This project studies that failure on two public datasets. The source domain is HAM10000, 10{,}015 dermoscopic images~\cite{tschandl2018ham10000}. The target domain is PAD-UFES-20, 2{,}298 smartphone images with patient metadata~\cite{pacheco2020padufes20}. The input of the classifier is one lesion image together with clinical fields such as age and body site. The output is one of five diagnostic classes shared by both datasets: AK/SCC, BCC, BKL/SEK, MEL, and NEV (Table~\ref{tab:label-mapping}).
 
@@ -264,16 +265,16 @@ Under pure label shift, Bayes' theorem~\eqref{eq:bayes} gives the target posteri
   p_T(y \mid \mathbf{x}) \propto p_S(y \mid \mathbf{x})\, \frac{\pi_T(y)}{\pi_S(y)},
   \label{eq:prior-shift}
 \end{equation}
-where $\pi_S$ and $\pi_T$ are the class priors. Theory on domain adaptation bounds the target error by the source error plus a term that grows with the distance between the two feature distributions. A representation in which the two domains are hard to tell apart therefore tends to transfer better.
+where $\pi_S$ and $\pi_T$ are the class priors. Theory on domain adaptation bounds the target error by the source error plus a term that grows with the distance between the two feature distributions~\cite{bendavid2010theory}. A representation in which the two domains are hard to tell apart therefore tends to transfer better.
 
 Transfer learning reuses knowledge learned on one task for another~\cite{pan2010survey}. The simplest form uses a network pretrained on a large dataset as a fixed feature extractor: each image passes once through the frozen network, and only a light classifier is trained on the resulting vectors.
 
 \section{Image representation and dimensionality reduction}
-A convolutional neural network (CNN) applies learned filters that slide over the image, so it builds features from local patterns and shares weights across positions. EfficientNet scales the depth, width, and input resolution of a CNN together with one compound coefficient~\cite{tan2019efficientnet}. ConvNeXt is a modern CNN whose design borrows from transformers. A vision transformer (ViT) cuts the image into patches, for example $16 \times 16$ pixels, embeds each patch as a token, and relates all tokens to each other with self-attention. A special class token or the mean of the patch tokens summarizes the image.
+A convolutional neural network (CNN) applies learned filters that slide over the image, so it builds features from local patterns and shares weights across positions. EfficientNet scales the depth, width, and input resolution of a CNN together with one compound coefficient~\cite{tan2019efficientnet}. ConvNeXt is a modern CNN whose design borrows from transformers~\cite{liu2022convnext}. A vision transformer (ViT) cuts the image into patches, for example $16 \times 16$ pixels, embeds each patch as a token, and relates all tokens to each other with self-attention~\cite{dosovitskiy2021vit}. A special class token or the mean of the patch tokens summarizes the image.
 
 Backbones differ in how they are pretrained. Supervised pretraining fits labels such as the 1{,}000 ImageNet classes. Self-supervised pretraining, as in DINOv3, learns without labels by making a student network match a teacher network on different views of the same image~\cite{simeoni2025dinov3}. Image--text contrastive pretraining, as in SigLIP~2, pulls the embedding of an image towards the embedding of its caption and pushes it away from other captions~\cite{tschannen2025siglip2}.
 
-Principal component analysis (PCA) projects centred data onto the $d$ orthogonal directions of largest variance. These directions are the leading eigenvectors of the covariance matrix $\mathbf{S} = \frac{1}{n}\sum_i (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^{\top}$, and the share of variance retained is $\sum_{j \le d} \lambda_j / \sum_j \lambda_j$, with $\lambda_j$ the sorted eigenvalues~\cite{bishop2006pattern}. PCA reduces a backbone vector of 768--1{,}536 dimensions to a few dozen, which removes redundant directions and keeps the image block from swamping a handful of clinical fields.
+Principal component analysis (PCA) projects centred data onto the $d$ orthogonal directions of largest variance. These directions are the leading eigenvectors of the covariance matrix $\mathbf{S} = \frac{1}{n}\sum_i (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^{\top}$, and the share of variance retained is $\sum_{j \le d} \lambda_j / \sum_j \lambda_j$, with $\lambda_j$ the sorted eigenvalues~\cite{bishop2006pattern}. PCA reduces a backbone vector of 768--1{,}536 dimensions to 16--512, which removes redundant directions and keeps the image block from swamping a handful of clinical fields.
 
 \section{Classification models}
 \subsection{Logistic regression}
@@ -286,7 +287,7 @@ KNN predicts the majority class among the $k$ training points closest to $\mathb
 Naive Bayes assumes that features are independent given the class, so $p(\mathbf{x} \mid y) = \prod_j p(x_j \mid y)$, with each factor a univariate Gaussian. The posterior then follows from Equation~\eqref{eq:bayes}~\cite{james2013islr}. The independence assumption fits PCA components better than raw features, because principal components are uncorrelated.
 
 \subsection{Support vector machines}
-A soft-margin SVM finds the hyperplane with the largest margin between classes while paying a cost $C$ for each margin violation~\cite{cortes1995support}. A kernel $k(\mathbf{x}, \mathbf{x}')$ such as the radial basis function $\exp(-\gamma\lVert \mathbf{x} - \mathbf{x}' \rVert^2)$ makes the boundary non-linear. Multiclass problems are split into binary ones, and probabilities come from Platt scaling, a logistic fit on the SVM scores.
+A soft-margin SVM finds the hyperplane with the largest margin between classes while paying a cost $C$ for each margin violation~\cite{cortes1995support}. A kernel $k(\mathbf{x}, \mathbf{x}')$ such as the radial basis function $\exp(-\gamma\lVert \mathbf{x} - \mathbf{x}' \rVert^2)$ makes the boundary non-linear. Multiclass problems are split into binary ones, and probabilities come from Platt scaling, a logistic fit on the SVM scores~\cite{platt1999probabilistic}.
 
 \subsection{Decision trees and random forests}
 A decision tree splits the feature space with threshold rules chosen to reduce impurity, such as the Gini index. Trees have low bias and high variance. A random forest averages many trees, each grown on a bootstrap sample with a random subset of features at each split, which lowers variance~\cite{breiman2001random}. The out-of-bag (OOB) samples left out of each bootstrap give a built-in error estimate.
@@ -302,7 +303,7 @@ Model selection compares candidate configurations and picks one. Model assessmen
 
 $k$-fold cross-validation splits the training data into $k$ folds, fits on $k-1$ folds, scores on the remaining one, and averages the $k$ scores. When several images come from the same lesion or patient, the images are not independent. Grouped cross-validation keeps every group inside one fold; otherwise near-duplicates leak from training to validation. Data leakage also occurs when a preprocessing step, such as standardization, imputation, or PCA, is fitted on data that includes validation or test rows, or when a feature encodes the label.
 
-Accuracy rewards predicting the majority class. For a class $k$, recall is $\mathrm{TP}_k / (\mathrm{TP}_k + \mathrm{FN}_k)$ and precision is $\mathrm{TP}_k / (\mathrm{TP}_k + \mathrm{FP}_k)$. Balanced accuracy is the mean recall over classes,
+Accuracy rewards predicting the majority class. For a class $k$, let $\mathrm{TP}_k$ be the number of class-$k$ images predicted correctly, $\mathrm{FN}_k$ the class-$k$ images predicted as another class, and $\mathrm{FP}_k$ the images of other classes predicted as $k$. Recall is $\mathrm{TP}_k / (\mathrm{TP}_k + \mathrm{FN}_k)$ and precision is $\mathrm{TP}_k / (\mathrm{TP}_k + \mathrm{FP}_k)$. Balanced accuracy is the mean recall over classes,
 \begin{equation}
   \mathrm{BA} = \frac{1}{K} \sum_{k=1}^{K} \mathrm{recall}_k,
 \end{equation}
@@ -329,7 +330,7 @@ The guarantee in Equation~\eqref{eq:coverage} is marginal: it averages over clas
 \chapter{Data and methods}
 
 \section{Method overview}
-Figure~\ref{fig:pipeline} shows the pipeline. Each image passes once through a frozen pretrained backbone, which outputs one feature vector. PCA reduces the vector to a few dozen dimensions. The reduced vector is concatenated with encoded clinical fields into one table row. A classifier maps the row to class probabilities, and split conformal prediction turns the probabilities into a set of diagnoses.
+Figure~\ref{fig:pipeline} shows the pipeline. Each image passes once through a frozen pretrained backbone, which outputs one feature vector. PCA reduces the vector to 16--512 dimensions. The reduced vector is concatenated with encoded clinical fields into one table row. A classifier maps the row to class probabilities, and split conformal prediction turns the probabilities into a set of diagnoses.
 
 The backbone stays frozen for two reasons. Fine-tuning on 7{,}000 dermoscopic images would adapt the features to the source domain, which is the opposite of what the study measures. In addition, feature extraction runs once per backbone, after which every classifier, PCA size, and experiment works on a small table and finishes in minutes. All steps run on CPU or GPU; feature extraction is the only step that benefits from a GPU.
 
@@ -444,7 +445,7 @@ Configurations are selected only on data from the training domain. Models traine
 \end{table}
 
 \section{Feature extraction and fusion}
-Table~\ref{tab:backbones} lists the four backbones. They differ in architecture (CNN or ViT), pretraining method (supervised, self-supervised, or image--text), pretraining data, and size, so a difference between them cannot be attributed to one factor. Derm Foundation, planned as a dermatology reference~\cite{google2024dermfoundation}, was dropped: it is a TensorFlow ResNet101x3 with $448 \times 448$ inputs, too slow for the CPU used in this trial run, and its model card does not exclude that its training data include the two datasets.
+Table~\ref{tab:backbones} lists the four backbones. They differ in architecture (CNN or ViT), pretraining method (supervised, self-supervised, or image--text), pretraining data, and size, so a difference between them cannot be attributed to one factor. Derm Foundation, planned as a dermatology reference~\cite{google2024dermfoundation}, was dropped: it is a TensorFlow ResNet101x3 with $448 \times 448$ inputs, which does not run in the PyTorch environment of the pipeline, and its model card does not exclude that its training data include the two datasets.
 
 \begin{table}[htbp]
   \centering
@@ -529,7 +530,7 @@ All experiments ran in one Kaggle kernel on a single NVIDIA T4 GPU with 4 CPU co
     timm, Transformers & 1.0.30$^{*}$, 5.20.2$^{*}$ \\
     umap-learn & 0.5.12$^{*}$ \\
     \midrule
-    \multicolumn{2}{@{}l@{}}{\footnotesize $^{*}$Read from the Kaggle CPU image on the same day.} \\
+    \multicolumn{2}{@{}l@{}}{\footnotesize $^{*}$Read from the Kaggle CPU image on the same day; the \texttt{run.json} files of the run do not record these versions.} \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -582,7 +583,7 @@ Table~\ref{tab:selected} lists the configuration selected for each backbone and 
   \par\smallskip{\footnotesize BA: balanced accuracy on HAM10000 validation (HAM10000) or mean over five patient-grouped folds of PAD-UFES-20 train (PAD-UFES-20).}
 \end{table}
 
-Figure~\ref{fig:learning-curve} shows the learning curve of the selected source configuration of SigLIP~2. Training balanced accuracy stays near 0.96 while validation balanced accuracy rises from 0.59 with 10\% of the data to 0.74 with all of it and has not levelled off. The model is in the high-variance regime, so more dermoscopic data would still help on the source domain.
+Figure~\ref{fig:learning-curve} shows the learning curve of the selected source configuration of SigLIP~2. This configuration uses TabPFN, which predicts on the very training rows held in its context, so its training score is always high (near 0.96) and says nothing about variance. Validation balanced accuracy rises from 0.59 with 10\% of the data to 0.74 with all of it and has not levelled off, so more dermoscopic data may still improve the model on the source domain.
 
 \begin{figure}[htbp]
   \centering
@@ -595,7 +596,7 @@ Figure~\ref{fig:learning-curve} shows the learning curve of the selected source 
 \chapter{Experimental results and discussion}
 
 \section{Performance degradation under domain shift}
-Table~\ref{tab:e1} gives the E1 results. On HAM10000 the source models reach a balanced accuracy of 0.62--0.69 on the test set, close to their validation scores. On the PAD-UFES-20 test set the same models fall to 0.38--0.48, while the target models trained on PAD-UFES-20 reach 0.69--0.72. The paired drop is 0.24--0.31 for every backbone, and no interval comes near zero. H1 is confirmed: on smartphone images a model trained on dermoscopic images scores 0.24--0.31 lower in balanced accuracy than a model trained on smartphone images, a third or more of the latter's score.
+Table~\ref{tab:e1} gives the E1 results. On HAM10000 the source models reach a balanced accuracy of 0.62--0.69 on the test set, 0.00--0.06 below validation. The gap is largest for DINOv3 ViT-B/16 and SigLIP~2, reflecting the optimism of picking one of 79 configurations on the same HAM10000 validation set. On the PAD-UFES-20 test set the same models fall to 0.38--0.48, while the target models trained on PAD-UFES-20 reach 0.69--0.72. The paired drop is 0.24--0.31 for every backbone, and no interval comes near zero. H1 is confirmed: on smartphone images a model trained on dermoscopic images scores 0.24--0.31 lower in balanced accuracy than a model trained on smartphone images, a third or more of the latter's score.
 
 \begin{table}[htbp]
   \centering
@@ -638,7 +639,7 @@ The loss is concentrated in some classes (Table~\ref{tab:e1-recall}). The source
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:e1-prior} separates the effect of the class prior. Adjusting the source probabilities to the PAD-UFES-20 class frequencies raises accuracy for every backbone, by 0.01 to 0.12, because predictions move towards AK/SCC and BCC, which make up 74\% of the test set. It does not raise balanced accuracy, which changes by $-0.10$ to $+0.00$. This is expected: balanced accuracy averages per-class recall, and recall depends on $p(\mathbf{x} \mid y)$, not on the prior. The drop measured in balanced accuracy is therefore caused by the change in the images and their class-conditional appearance, not by the change in class frequencies.
+Table~\ref{tab:e1-prior} separates the effect of the class prior. Adjusting the source probabilities to the PAD-UFES-20 class frequencies raises accuracy for every backbone, by 0.01 to 0.12, because predictions move towards AK/SCC and BCC, which make up 74\% of the test set. It does not raise balanced accuracy, which changes by $-0.10$ to $+0.00$. Balanced accuracy averages per-class recall, so it does not depend on the class frequencies of the test set. The source models are already class-balanced, that is, they use a decision rule suited to balanced accuracy. Multiplying by $\pi_T/\pi_S$ pushes predictions towards the frequent classes: for SigLIP~2, AK/SCC recall rises from 0.01 to 0.16 and BCC from 0.86 to 0.96, but BKL/SEK falls from 0.66 to 0.16, so balanced accuracy does not rise. The drop of 0.24--0.31 in balanced accuracy is therefore not caused by the change in class frequencies but by $p(\mathbf{x} \mid y)$, the appearance of each diagnosis in the image, differing between the two devices.
 
 \begin{table}[htbp]
   \centering
@@ -689,7 +690,7 @@ The second part, a larger gain on blurry images, is not supported. Under domain 
 \section{Effect of the pretrained feature extractor}
 The drops in Table~\ref{tab:e1} range from 0.24 for DINOv3 ConvNeXt-T and SigLIP~2 to 0.31 for EfficientNet-B3, and their intervals overlap. Paired comparisons on the same test images confirm this: the difference in drop between any two backbones lies between $-0.035$ and $+0.067$, and every 95\% interval contains zero (for example EfficientNet-B3 minus SigLIP~2: 0.067 [$-$0.039, 0.185]). The backbones do differ in absolute performance of the source model: EfficientNet-B3 is below DINOv3 ConvNeXt-T by $-$0.097 [$-$0.183, $-$0.019] and below SigLIP~2 by $-$0.102 [$-$0.169, $-$0.040].
 
-Figure~\ref{fig:umap} shows that the two domains form separate clusters for every backbone. A linear domain classifier separates them almost perfectly (Table~\ref{tab:domain-auc}); even with 8 principal components the AUC is 0.987 for EfficientNet-B3 and at least 0.998 for the others. Lower separability did not translate into a smaller drop: EfficientNet-B3 has the lowest domain AUC and the largest drop.
+Figure~\ref{fig:umap} shows that the two domains form separate clusters for every backbone. A linear domain classifier separates them almost perfectly (Table~\ref{tab:domain-auc}); even with 8 principal components the AUC is 0.987 for EfficientNet-B3 and at least 0.998 for the others. The AUC is close to 1 for every backbone, so it lacks the resolution to relate separability to the size of the drop. The conclusion it supports is that all four backbones separate the two domains almost completely.
 
 \begin{figure}[htbp]
   \centering
@@ -714,10 +715,10 @@ Figure~\ref{fig:umap} shows that the two domains form separate clusters for ever
   \end{tabular}
 \end{table}
 
-H3 is not supported: with four frozen backbones and 470 test images, there is no evidence that the choice of backbone changes the size of the drop, although it changes the level of performance. Derm Foundation was not evaluated (Section~\ref{sec:limitations}).
+H3 is not supported: with four frozen backbones and 470 test images, there is no evidence that the choice of backbone changes the size of the drop, although it changes the level of performance. The intervals are wide, so a difference of about 0.1 between two backbones is not ruled out. Derm Foundation was not evaluated (Section~\ref{sec:limitations}).
 
 \section{Conformal prediction under domain shift}
-Table~\ref{tab:e3} gives coverage and average set size at $\alpha = 0.1$ for the source model of SigLIP~2. Calibrated and tested on HAM10000 (S1), LAC reaches 0.878 [0.856, 0.900], at the edge of the 0.90 target, with 1.41 labels per set. Applied unchanged to smartphone images (S2), coverage falls to 0.630: more than a third of the sets miss the true diagnosis, while the sets stay small (1.63 labels), so the model reports confidence it does not have. Coverage collapses for AK/SCC (0.20) and MEL (0.31) (Table~\ref{tab:e3-class}). Recalibrating on 464 PAD-UFES-20 images restores coverage to 0.885 (S3); the price is larger sets, 2.94 labels on average. Mondrian thresholds (S4) reach 0.913 overall and 0.90--1.00 in every class (NEV 0.897), with 2.77 labels per set.
+Table~\ref{tab:e3} gives coverage and average set size at $\alpha = 0.1$ for the source model of SigLIP~2. Calibrated and tested on HAM10000 (S1), LAC reaches 0.878 [0.856, 0.900] with 1.41 labels per set, about 0.02 below the 0.90 target. Two causes are plausible: the HAM10000 validation set also served for model selection, so its scores are optimistic relative to the test set, and many images share a lesion, so calibration scores are not independent. Applied unchanged to smartphone images (S2), coverage falls to 0.630: more than a third of the sets miss the true diagnosis, while the sets stay small (1.63 labels), so the model reports confidence it does not have. Coverage collapses for AK/SCC (0.20) and MEL (0.31) (Table~\ref{tab:e3-class}). Recalibrating on 464 PAD-UFES-20 images restores coverage to 0.885 (S3); the price is larger sets, 2.94 labels on average. Mondrian thresholds (S4) reach 0.913 overall and 0.90--1.00 in every class (NEV 0.897), with 2.77 labels per set.
 
 \begin{table}[htbp]
   \centering
@@ -754,6 +755,8 @@ Table~\ref{tab:e3} gives coverage and average set size at $\alpha = 0.1$ for the
 
 APS behaves differently under shift. Its S2 coverage is 0.953, above the target, but the sets hold 3.95 of the 5 labels on average: the source model is so uncertain on smartphone images that APS includes almost every class. High coverage then says little. Figure~\ref{fig:coverage} shows the same pattern for $\alpha$ from 0.05 to 0.30: LAC under S2 stays roughly 0.1--0.4 below the target at every level, while the other scenarios follow the diagonal.
 
+Mondrian thresholds need enough calibration points per class. The PAD-UFES-20 calibration set holds only 12 MEL and 46 NEV images, so the thresholds of these two classes vary strongly. With APS, Mondrian thresholds reach only 0.870 [0.839, 0.902], below S3, and coverage of MEL and NEV drops to about 0.81. With LAC, the MEL coverage of 1.00 under S4 arises because with 12 points the threshold equals the largest calibration score, at the price of MEL appearing in many sets.
+
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{coverage_vs_alpha}
@@ -773,7 +776,7 @@ H4 is confirmed: the coverage guaranteed on dermoscopic images does not hold on 
   \label{fig:confusion}
 \end{figure}
 
-Table~\ref{tab:subgroups} reports balanced accuracy by subgroup; it is descriptive because subgroups are small and differ in class mix. Image sharpness shows no consistent trend for either model. The target model scores 0.82 on images without Fitzpatrick type, but those images are all ACK, NEV, or SEK because the field is missing by class, so the subgroup is easier rather than different. The target model scores 0.53 on biopsied images and 0.83 on clinically diagnosed ones; biopsied images contain all BCC, SCC, and MEL cases, which are the hardest to tell apart.
+Table~\ref{tab:subgroups} reports balanced accuracy by subgroup; it is descriptive because subgroups are small and differ in class mix. Image sharpness shows no consistent trend for either model. The target model scores 0.82 on images without Fitzpatrick type, but those images are all ACK, NEV, or SEK because the field is missing by class, so the subgroup is easier rather than different. The target model scores 0.53 on biopsied images (five classes) and 0.83 on clinically diagnosed ones (three classes, no BCC, SCC, or MEL). The two numbers are not directly comparable, but they show that the biopsied group, which holds every BCC, SCC, and MEL case, is harder.
 
 \begin{table}[htbp]
   \centering
@@ -805,6 +808,7 @@ Table~\ref{tab:subgroups} reports balanced accuracy by subgroup; it is descripti
      & clinical & 202 & 142 & 0.51 [0.45, 0.56] & 0.83 [0.77, 0.88] \\
     \bottomrule
   \end{tabularx}
+  \par\smallskip{\footnotesize Balanced accuracy is computed over the classes present in each subgroup. The subgroups without Fitzpatrick type and with clinical labels contain only AK/SCC (all ACK), BKL/SEK, and NEV; the subgroup aged 70 or over has no NEV.}
 \end{table}
 
 The most confident errors of the source model (Figure~\ref{fig:top-errors}) are mostly AK/SCC lesions, seven of them biopsy-confirmed SCC, predicted as BCC with probabilities of 0.79--0.86. These lesions are red, crusted, or ulcerated, whereas the HAM10000 \texttt{akiec} class consists of actinic keratoses and intraepithelial carcinoma seen through a dermatoscope. Two of the images show surgical marker lines drawn around the lesion, an artefact absent from HAM10000.
@@ -826,7 +830,7 @@ Eighteen test images (3.8\%) are misclassified by all eight E1 models: 12 SCC, 4
 \end{figure}
 
 \section{Discussion}
-The size of the drop agrees with reports that dermatology models lose accuracy on data from other sources~\cite{daneshjou2022disparities}. The experiments add three points. First, the drop is not a class-frequency effect: balanced accuracy removes the prior, and prior adjustment changes accuracy but not balanced accuracy. The cause lies in how the same diagnoses look under a different device, most clearly for AK/SCC. Second, newer self-supervised and image--text backbones raise the level of performance but do not narrow the gap; all four embed the two domains as separate clusters. Third, clinical metadata help under shift as well as in domain, in line with Pacheco and Krohling~\cite{pacheco2020impact}, and the help does not depend on image sharpness in these data.
+The size of the drop agrees with reports that dermatology models lose accuracy on data from other sources~\cite{daneshjou2022disparities}. The experiments add three points. First, the drop is not a class-frequency effect: balanced accuracy removes the prior, and prior adjustment changes accuracy but not balanced accuracy. The cause lies in how the same diagnoses look under a different device, most clearly for AK/SCC. Second, newer self-supervised and image--text backbones raise the level of performance, but with 470 test images no difference in the drop was detected; all four embed the two domains as separate clusters. Third, clinical metadata help under shift as well as in domain, in line with Pacheco and Krohling~\cite{pacheco2020impact}, and the help does not depend on image sharpness in these data.
 
 For conformal prediction, the results match the warning that coverage is guaranteed only under exchangeability~\cite{barber2023conformal,mehrtens2025pitfalls}. The failure is uneven across classes, as Lu et al. observed across subgroups~\cite{lu2022fair}: the classes the source model misreads lose most coverage. A few hundred target images suffice to restore coverage, and Mondrian thresholds restore it per class.
 
@@ -843,9 +847,9 @@ Future work should fine-tune the backbones on a mix of dermoscopic and smartphon
 \chapter*{Conclusion}
 \addcontentsline{toc}{chapter}{Conclusion}
 
-A skin lesion classifier trained on dermoscopic images loses 0.24--0.31 balanced accuracy on smartphone images compared with one trained on smartphone images. The loss falls mostly on actinic keratosis and squamous cell carcinoma, and it comes from how lesions look under the new device, not from the change in class frequencies. Newer self-supervised and image--text backbones raise performance but do not narrow the gap. Age and body site recover part of the loss, equally on sharp and blurry images. The coverage promised by conformal prediction does not survive the change, but a few hundred smartphone images restore it.
+A skin lesion classifier trained on dermoscopic images loses 0.24--0.31 balanced accuracy on smartphone images compared with one trained on smartphone images. The loss falls mostly on actinic keratosis and squamous cell carcinoma, and it comes from how lesions look under the new device, not from the change in class frequencies. Newer self-supervised and image--text backbones raise the performance of the source model, but with 470 test images no difference in the drop was detected. Age and body site recover part of the loss, equally on sharp and blurry images. The coverage promised by conformal prediction does not survive the change, but a few hundred smartphone images restore it.
 
-The project contributes a leakage-free evaluation protocol with patient-level confidence intervals, a separation of image shift from prior shift, and an assessment of conformal prediction under a real change of capture device, all reproducible from one Git tag. The main limitation is the small number of melanoma cases and the merged AK/SCC class. The priority for future work is to adapt the features themselves, by fine-tuning on mixed data or test-time adaptation, and to evaluate on more smartphone data.
+The project contributes a leakage-free evaluation protocol with patient-level confidence intervals, a separation of image shift from prior shift, and an assessment of conformal prediction under a real change of capture device, all reproducible from Git tag \texttt{results-v1.1}. The main limitation is the small number of melanoma cases and the merged AK/SCC class. The priority for future work is to adapt the features themselves, by fine-tuning on mixed data or test-time adaptation, and to evaluate on more smartphone data.
 
 % ================= REFERENCES =================
 \cleardoublepage
@@ -867,9 +871,9 @@ Table~\ref{tab:grid} lists the full search space and Table~\ref{tab:selected} th
     \toprule
     Item & Value \\
     \midrule
-    Code & \url{https://github.com/KhangDaoz/SkinShift}, tag \texttt{results-v1}, commit \texttt{e16d7ee} \\
+    Code & \url{https://github.com/KhangDaoz/SkinShift}, tag \texttt{results-v1.1}, commit \texttt{008b8cb}. The six pipeline steps ran at commit \texttt{e16d7ee}, a direct ancestor of the tag; commit \texttt{008b8cb} only adds the backbone comparison script and library version recording, without changing pipeline code \\
     Run & Kaggle kernel \texttt{khangdaoz/skinshift-pipeline}, version 2, 8 December 2026 \\
-    Run folders & \texttt{runs/<script>-20261208T124351/} for the six pipeline steps; \texttt{runs/compare\_backbones-*} for the paired backbone comparison, computed locally from the downloaded predictions \\
+    Run folders & \texttt{runs/<script>-20261208T124351/} for the six pipeline steps; \texttt{runs/compare\_backbones-20261213T025806/} for the paired backbone comparison, run locally from tag \texttt{results-v1.1} on the downloaded predictions \\
     HAM10000 & Kaggle dataset \texttt{kmader/skin-cancer-mnist-ham10000}; original at Harvard Dataverse, doi:10.7910/DVN/DBW86T, CC BY-NC 4.0 \\
     PAD-UFES-20 & Kaggle dataset \texttt{pssingh1434131/pad-ufes-20}; original at Mendeley Data, doi:10.17632/zr7vgbcyr2.1, CC BY 4.0 \\
     Seed & 2026 for splits, PCA, classifiers, and bootstrap \\
