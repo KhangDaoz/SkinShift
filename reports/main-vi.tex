@@ -531,10 +531,58 @@ Nhóm báo cáo độ chính xác cân bằng, recall từng lớp và macro-F1 
 Nhóm chạy trên máy cá nhân có GPU NVIDIA RTX 4090 24 GB, 20 luồng CPU và 31 GB RAM. Môi trường dùng Python 3.12.3, PyTorch 2.14.1 (CUDA 12.6), timm 1.0.32, Transformers 5.27.1, scikit-learn 1.9.1, XGBoost 3.3.0 và TabPFN 10.3.0 với trọng số v2.5. Trên 12.056 ảnh, thời gian trích đặc trưng lần lượt là 38,9 giây cho EfficientNet-B3, 34,4 giây cho DINOv3 ConvNeXt-T, 27,9 giây cho DINOv3 ViT và 21,7 giây cho SigLIP~2.
 
 \section{Tổ chức mã nguồn và quy trình thực nghiệm}
-Mã dùng chung nằm trong \texttt{src/skinshift/}. Các chương trình trong \texttt{scripts/} đọc cấu hình cùng tên ở \texttt{configs/}. Hai bước đầu tạo bảng chia tập và ma trận đặc trưng. E1 huấn luyện riêng từng backbone rồi tổng hợp điểm chọn để xác định backbone cho E2 và mô hình nguồn cho E3. E2 chạy sáu tổ hợp miền và đầu vào. Sau khi tổng hợp kết quả, nhóm phân tích lỗi và dùng \texttt{report\_results.py} để tạo bảng và hình từ các lần chạy đã lưu.
+Mã nguồn tách mô-đun dùng chung khỏi các chương trình chạy, và mỗi chương trình đọc siêu tham số từ tệp cấu hình thay vì viết cứng trong mã. Bảng~\ref{tab:workflow} liệt kê các chương trình theo thứ tự chạy. E1 huấn luyện riêng từng backbone rồi tổng hợp điểm chọn để xác định backbone cho E2 và mô hình nguồn cho E3. Bước cuối tạo mọi bảng và hình ở Chương~5 từ kết quả đã lưu, nên không có số liệu nào được chép tay.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Các chương trình trong quy trình thực nghiệm}
+  \label{tab:workflow}
+  \small
+  \begin{tabularx}{\linewidth}{@{}rlL@{}}
+    \toprule
+    Bước & Chương trình & Nhiệm vụ \\
+    \midrule
+    1 & \texttt{prepare\_splits} & Chia hai bộ dữ liệu theo tổn thương hoặc bệnh nhân \\
+    2 & \texttt{extract\_features} & Trích đặc trưng cố định bằng bốn backbone \\
+    3 & \texttt{train\_domain\_shift} & E1: chọn và đánh giá mô hình nguồn, mô hình đích cho từng backbone \\
+    4 & \texttt{collect\_domain\_shift} & Tổng hợp E1 và chọn backbone cho E2, E3 \\
+    5 & \texttt{train\_clinical} & E2: so sánh đầu vào ảnh, lâm sàng và kết hợp \\
+    6 & \texttt{collect\_clinical} & Tổng hợp E2 theo nhóm độ nét \\
+    7 & \texttt{evaluate\_conformal} & E3: conformal prediction trong bốn kịch bản hiệu chuẩn \\
+    8 & \texttt{analyze\_errors} & Ma trận nhầm lẫn, lỗi tự tin, nhóm con và mức tách miền \\
+    9 & \texttt{analyze\_shift} & Bổ sung: so sánh với LR cố định, sàng lọc và ngân sách nhãn \\
+    10 & \texttt{analyze\_transfer} & Bổ sung: hiệu chuẩn độc lập, cỡ tập hiệu chuẩn, CORAL và học lại nhiều lần \\
+    11 & \texttt{report\_results} & Tạo bảng và hình từ kết quả đã lưu \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Mọi lần chạy dùng seed 2026 và môi trường phần mềm đã khóa phiên bản. Mỗi lần chạy ghi vào một thư mục mới, lưu lệnh chạy, phiên bản thư viện và mã băm của tệp đầu vào, cùng các chỉ số, khoảng tin cậy và dự đoán cho từng ảnh. Tập test chỉ được dùng sau khi đã chọn mô hình. Các bước 1--8 và 11 thuộc lần chạy chính, 20261213T114711Z. Bước~9 chạy hai lần, 20261213T144133Z và 20261213T145429Z với lưới LR mở rộng và chênh lệch nguồn ở Mục~\ref{sec:h3-control}, còn bước~10 chạy với mã 20261213T150838Z. HAM10000 và PAD-UFES-20 được tải từ kho gốc~\cite{tschandl2018ham10000,pacheco2020padufes20}, và trọng số DINOv3, TabPFN cần được nhà cung cấp cấp quyền truy cập.
 
 \section{Cấu hình siêu tham số}
-Bảng~\ref{tab:selected} ghi cấu hình thắng ở mỗi miền. Điểm chọn là độ chính xác cân bằng trên validation HAM10000 hoặc trung bình năm phần trên train PAD-UFES-20. SigLIP~2 với TabPFN đạt điểm cao nhất trên validation nguồn. Hình~\ref{fig:e1-learning} và Hình~\ref{fig:e1-pca} ở Chương~5 trình bày đường học và độ nhạy theo số chiều PCA. Phụ lục~A nêu miền tìm kiếm.
+Hồi quy logistic, KNN, SVM và XGBoost mỗi họ lấy 30 cấu hình từ miền tìm kiếm ở Bảng~\ref{tab:grid}, còn TabPFN dùng một cấu hình, trong đó $\log[a,b]$ chỉ lấy mẫu đều trên thang logarit. XGBoost dùng tối đa 1.000 vòng và dừng sau 50 vòng không cải thiện trên 10\% nhóm dành riêng trong phần học.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Miền tìm kiếm siêu tham số}
+  \label{tab:grid}
+  \small
+  \begin{tabularx}{\linewidth}{@{}lL@{}}
+    \toprule
+    Thành phần & Giá trị \\
+    \midrule
+    PCA & $d\in\{16,32,64,128,256,512\}$ \\
+    LR & $C\sim\log[10^{-4},10^2]$ \\
+    KNN & $k=1,\ldots,101$, khoảng cách Euclid hoặc cosine, trọng số đều hoặc theo khoảng cách \\
+    SVM (RBF) & $C\sim\log[10^{-2},10^3]$, $\gamma\sim\log[10^{-4},10]$ \\
+    XGBoost & Tốc độ học $\sim\log[0{,}01;0{,}3]$, độ sâu tối đa $3,\ldots,10$, trọng số nút con tối thiểu $[1,10]$, tỷ lệ lấy mẫu hàng và cột $[0{,}5;1]$, hệ số phạt L2 $\sim\log[10^{-3},10]$ \\
+    TabPFN & Trọng số mặc định v2.5, dùng số chiều PCA của cấu hình tốt nhất trong bốn họ trên \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:selected} ghi cấu hình được chọn ở mỗi miền. Điểm chọn là độ chính xác cân bằng trên validation HAM10000 hoặc trung bình năm phần trên train PAD-UFES-20, và SigLIP~2 với TabPFN đạt điểm cao nhất trên validation nguồn. Hình~\ref{fig:e1-learning} và Hình~\ref{fig:e1-pca} ở Chương~5 trình bày đường học và độ nhạy theo số chiều PCA.
+
 \begin{table}[htbp]
   \centering
   \caption{Cấu hình E1 và thời gian ghi nhận của họ được chọn}
@@ -1076,35 +1124,4 @@ Trong giới hạn của đặc trưng giữ nguyên trọng số, hai bộ dữ
 \end{otherlanguage}
 
 % ================= PHỤ LỤC =================
-\appendix
-\chapter{Cấu hình và thông tin tái lập thí nghiệm}
-Lần chạy chính có mã \texttt{20261213T114711Z} và dùng seed 2026. Dữ liệu gốc gồm \href{https://doi.org/10.7910/DVN/DBW86T}{HAM10000} và \href{https://doi.org/10.17632/zr7vgbcyr2.1}{PAD-UFES-20}. Cần có quyền truy cập trọng số DINOv3 và TabPFN.
-
-\begin{sloppypar}
-Với phân tích bổ sung thứ nhất (lần chạy \texttt{20261213T144133Z}, seed 2026), chạy \texttt{scripts/analyze\_shift.py} với \texttt{configs/analyze\_shift.json} và \texttt{--evaluate-test}. Truyền qua \texttt{--inputs} bảy thư mục gốc gồm bước chia tập, trích đặc trưng, bốn lần huấn luyện E1 và bước tổng hợp E1. Tệp \texttt{budget.csv} ghi kết quả từng lần chia theo mô hình.
-\end{sloppypar}
-
-Lần chạy thứ hai của cùng lệnh (\texttt{20261213T145429Z}) mở rộng lưới LR và tính thêm chênh lệch nguồn với LR cố định. Với phân tích thứ ba (lần chạy \texttt{20261213T150838Z}), chạy \texttt{scripts/analyze\_transfer.py} với \texttt{configs/transfer.json}, cùng bảy đầu vào và thư mục của lần chạy thứ hai qua \texttt{--fixed-run}. Dùng \texttt{--evaluate-test}, \texttt{--refit} và \texttt{--device cuda}. Cả hai phân tích dùng seed 2026. Lần chạy thứ ba ghi \texttt{calibration.csv} cho từng lần chia và \texttt{predictions.csv} cho từng mẫu.
-
-Cài môi trường bằng \texttt{uv sync --locked}. Dùng \texttt{uv run python} để chạy các bước ở Chương~4 theo kế hoạch trong \texttt{docs/plans/}. Mỗi bước ghi vào thư mục mới dưới \texttt{runs/}. Đối chiếu lệnh, phiên bản và mã băm đầu vào trong \texttt{run.json}, kết quả trong \texttt{metrics.json} và cấu hình từng họ trong \texttt{best.json}. Chỉ bật \texttt{--evaluate-test} khi đánh giá cấu hình đã chọn.
-
-Bảng~\ref{tab:grid} ghi miền tìm kiếm. Ký hiệu $\log[a,b]$ chỉ lấy mẫu đều trên thang logarit. XGBoost dùng tối đa 1.000 vòng và dừng sau 50 vòng không cải thiện trên 10\% nhóm dành riêng trong phần học.
-\begin{table}[htbp]
-  \centering
-  \caption{Miền tìm kiếm siêu tham số}
-  \label{tab:grid}
-  \small
-  \begin{tabularx}{\linewidth}{@{}lL@{}}
-    \toprule
-    Thành phần & Giá trị \\
-    \midrule PCA & $d\in\{16,32,64,128,256,512\}$ \\
-    LR & $C\sim\log[10^{-4},10^2]$ \\
-    KNN & $k=1,\ldots,101$, khoảng cách Euclid hoặc cosine, trọng số đều hoặc theo khoảng cách \\
-    SVM (RBF) & $C\sim\log[10^{-2},10^3]$, $\gamma\sim\log[10^{-4},10]$ \\
-    XGBoost & \texttt{learning\_rate} $\sim\log[0.01,0.3]$, \texttt{max\_depth} $3,\ldots,10$, \texttt{min\_child\_weight} $[1,10]$, \texttt{subsample}, \texttt{colsample\_bytree} $[0.5,1]$, \texttt{reg\_lambda} $\sim\log[10^{-3},10]$ \\
-    TabPFN & Trọng số mặc định v2.5, dùng số chiều PCA của cấu hình tốt nhất trong bốn họ trên \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
 \end{document}

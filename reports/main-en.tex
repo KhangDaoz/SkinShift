@@ -533,10 +533,58 @@ We report balanced accuracy, class recall and macro-F1 on the same test set. The
 The workstation has an NVIDIA RTX 4090 with 24 GB of GPU memory, 20 CPU threads and 31 GB of RAM. The run used Python 3.12.3, PyTorch 2.14.1 (CUDA 12.6), timm 1.0.32, Transformers 5.27.1, scikit-learn 1.9.1, XGBoost 3.3.0 and TabPFN 10.3.0 with v2.5 weights. Extracting features for 12,056 images took 38.9 seconds for EfficientNet-B3, 34.4 for DINOv3 ConvNeXt-T, 27.9 for DINOv3 ViT and 21.7 for SigLIP~2.
 
 \section{Code organization and experimental workflow}
-Shared modules live in \texttt{src/skinshift/}. Entry points in \texttt{scripts/} read matching files in \texttt{configs/}. The first two steps produce split assignments and feature matrices. E1 trains each backbone's classifiers separately and aggregates selection scores to choose the E2 backbone and E3 source model. E2 runs six combinations of domain and input. After aggregation, we analyse errors and use \texttt{report\_results.py} to generate tables and figures from saved outputs.
+The code separates shared modules from entry-point scripts, and every script reads its hyperparameters from a configuration file rather than from the code. Table~\ref{tab:workflow} lists the scripts in the order in which they run. E1 trains the classifiers of each backbone separately and aggregates the selection scores, which fix the backbone of E2 and the source model of E3. The last step generates every table and figure of Chapter~5 from saved outputs, so no number is copied by hand.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Scripts of the experimental workflow}
+  \label{tab:workflow}
+  \small
+  \begin{tabularx}{\linewidth}{@{}rlL@{}}
+    \toprule
+    Step & Script & Purpose \\
+    \midrule
+    1 & \texttt{prepare\_splits} & Split both datasets by lesion or patient \\
+    2 & \texttt{extract\_features} & Extract frozen features with the four backbones \\
+    3 & \texttt{train\_domain\_shift} & E1: select and evaluate source and target models for each backbone \\
+    4 & \texttt{collect\_domain\_shift} & Aggregate E1 and choose the backbone for E2 and E3 \\
+    5 & \texttt{train\_clinical} & E2: compare image, clinical and combined inputs \\
+    6 & \texttt{collect\_clinical} & Aggregate E2 by sharpness group \\
+    7 & \texttt{evaluate\_conformal} & E3: conformal prediction in four calibration scenarios \\
+    8 & \texttt{analyze\_errors} & Confusion matrices, confident errors, subgroups and domain separation \\
+    9 & \texttt{analyze\_shift} & Follow-up: fixed LR comparison, screening and label budget \\
+    10 & \texttt{analyze\_transfer} & Follow-up: independent calibration, calibration size, CORAL and repeated fits \\
+    11 & \texttt{report\_results} & Tables and figures from saved outputs \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+All runs use seed 2026 and the locked software environment. Each run writes to a new output directory that records the command, the library versions and hashes of the input files, together with the metrics, their confidence intervals and the predictions for every image. The test sets enter only after model selection. Steps 1--8 and 11 form the main run, 20261213T114711Z. Step~9 ran twice, as 20261213T144133Z and as 20261213T145429Z with the expanded LR grid and the source gap of Section~\ref{sec:h3-control}, and step~10 ran as 20261213T150838Z. HAM10000 and PAD-UFES-20 are obtained from their original repositories~\cite{tschandl2018ham10000,pacheco2020padufes20}, and the DINOv3 and TabPFN weights require access approval from their providers.
 
 \section{Hyperparameter settings}
-Table~\ref{tab:selected} reports the winning configurations. Selection scores are balanced accuracy on HAM10000 validation or the five-fold mean on PAD-UFES-20 training data. SigLIP~2 with TabPFN leads on source validation. Figures~\ref{fig:e1-learning} and~\ref{fig:e1-pca} in Chapter~5 show learning curves and sensitivity to PCA dimension. Appendix~A gives the search space.
+Logistic regression, KNN, SVM and XGBoost each draw 30 configurations from the search space in Table~\ref{tab:grid}, and TabPFN uses one configuration, where $\log[a,b]$ denotes uniform sampling on a logarithmic scale. XGBoost runs for up to 1,000 rounds and stops after 50 rounds without improvement on a 10\% group holdout from the fitting data.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Hyperparameter search space}
+  \label{tab:grid}
+  \small
+  \begin{tabularx}{\linewidth}{@{}lL@{}}
+    \toprule
+    Component & Values \\
+    \midrule
+    PCA & $d\in\{16,32,64,128,256,512\}$ \\
+    LR & $C\sim\log[10^{-4},10^2]$ \\
+    KNN & $k=1,\ldots,101$, Euclidean or cosine distance, uniform or distance weights \\
+    SVM (RBF) & $C\sim\log[10^{-2},10^3]$, $\gamma\sim\log[10^{-4},10]$ \\
+    XGBoost & Learning rate $\sim\log[0.01,0.3]$, maximum depth $3,\ldots,10$, minimum child weight $[1,10]$, row and column subsampling $[0.5,1]$, L2 penalty $\sim\log[10^{-3},10]$ \\
+    TabPFN & Default v2.5 weights, PCA dimension from the best configuration among the four families above \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Table~\ref{tab:selected} reports the selected configurations. Selection scores are balanced accuracy on HAM10000 validation or the five-fold mean on PAD-UFES-20 training data, and SigLIP~2 with TabPFN leads on source validation. Figures~\ref{fig:e1-learning} and~\ref{fig:e1-pca} in Chapter~5 show learning curves and sensitivity to the PCA dimension.
+
 \begin{table}[htbp]
   \centering
   \caption{E1 configurations and recorded time for the selected family}
@@ -1073,39 +1121,5 @@ Within the limits of frozen features, two datasets, few melanoma images, and a m
 \addcontentsline{toc}{chapter}{References}
 \printbibheading[title={References}]
 \printbibliography[heading=none]
-
-% ================= APPENDICES =================
-\appendix
-\chapter{Experimental settings and reproducibility}
-The main run has identifier \texttt{20261213T114711Z} and uses seed 2026. Obtain \href{https://doi.org/10.7910/DVN/DBW86T}{HAM10000} and \href{https://doi.org/10.17632/zr7vgbcyr2.1}{PAD-UFES-20} from their repositories. Access to DINOv3 and TabPFN weights is required.
-
-\begin{sloppypar}
-For the first additional analysis (run \texttt{20261213T144133Z}, seed 2026), run \texttt{scripts/analyze\_shift.py} with \texttt{configs/analyze\_shift.json} and \texttt{--evaluate-test}. Supply the seven original run directories via \texttt{--inputs} for split preparation, feature extraction, four E1 training runs and E1 aggregation. The file \texttt{budget.csv} records each split and model.
-\end{sloppypar}
-
-\begin{sloppypar}
-A second run of the same command (\texttt{20261213T145429Z}) uses the expanded LR grid and adds the fixed source gap. For the third analysis (run \texttt{20261213T150838Z}), use \texttt{scripts/analyze\_transfer.py} with \texttt{configs/transfer.json}, the same seven inputs and the directory of the second run as \texttt{--fixed-run}. Enable \texttt{--evaluate-test}, \texttt{--refit} and \texttt{--device cuda}. Both analyses use seed 2026. The third run writes \texttt{calibration.csv} for split summaries and \texttt{predictions.csv} for individual predictions.
-\end{sloppypar}
-
-Install the locked environment with \texttt{uv sync --locked}. Use \texttt{uv run python} for the steps in Chapter~4 following the plan in \texttt{docs/plans/}. Each step writes a fresh directory under \texttt{runs/}. Check commands, versions and input hashes in \texttt{run.json}, results in \texttt{metrics.json} and family selections in \texttt{best.json}. Enable \texttt{--evaluate-test} only for evaluation after selection.
-
-Table~\ref{tab:grid} gives the search space. The notation $\log[a,b]$ denotes uniform sampling on a logarithmic scale. XGBoost runs for up to 1,000 rounds and stops after 50 rounds without improvement on a 10\% group holdout from the fitting data.
-\begin{table}[htbp]
-  \centering
-  \caption{Hyperparameter search space}
-  \label{tab:grid}
-  \small
-  \begin{tabularx}{\linewidth}{@{}lL@{}}
-    \toprule
-    Component & Values \\
-    \midrule PCA & $d\in\{16,32,64,128,256,512\}$ \\
-    LR & $C\sim\log[10^{-4},10^2]$ \\
-    KNN & $k=1,\ldots,101$, Euclidean or cosine distance, uniform or distance weights \\
-    SVM (RBF) & $C\sim\log[10^{-2},10^3]$, $\gamma\sim\log[10^{-4},10]$ \\
-    XGBoost & \texttt{learning\_rate} $\sim\log[0.01,0.3]$, \texttt{max\_depth} $3,\ldots,10$, \texttt{min\_child\_weight} $[1,10]$, \texttt{subsample}, \texttt{colsample\_bytree} $[0.5,1]$, \texttt{reg\_lambda} $\sim\log[10^{-3},10]$ \\
-    TabPFN & Default v2.5 weights, PCA dimension from the best configuration among the four families above \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
 
 \end{document}
