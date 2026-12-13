@@ -1,0 +1,12 @@
+{
+  "seed": 2026,
+  "n_folds": 20,
+  "parts": {
+    "ham10000": {"train": 14, "val": 3, "test": 3},
+    "pad_ufes20": {"train": 12, "calib": 4, "test": 4}
+  },
+  "pad_cv_folds": 5,
+  "sharpness_width": 512,
+  "workers": 4,
+  "smoke": {"max_per_class": 40, "n_folds": 20}
+}
