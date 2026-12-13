@@ -13,7 +13,7 @@ uv sync --locked --extra cpu     # không có GPU NVIDIA
 uv sync --locked --extra cu126   # GPU NVIDIA, driver CUDA 12 (≥ 525)
 ```
 
-Luôn truyền `--extra` khi chạy `uv sync`. Nếu thiếu, uv gỡ PyTorch khỏi `.venv`.
+Luôn truyền `--extra` khi chạy `uv sync` và `uv run`, ví dụ `uv run --extra cpu pytest`. Nếu thiếu, uv gỡ PyTorch hoặc cài bản CUDA từ PyPI.
 
 ## Dữ liệu
 
@@ -27,6 +27,30 @@ Dữ liệu không commit vào Git. Ở máy cá nhân, đặt mỗi bộ trong 
 4. Chạy với `SMOKE = True` trước. Khi ổn, đặt `SMOKE = False` và dùng **Save & Run All**.
 
 `NUM_GPUS`: `0` chạy CPU, `1` chạy một GPU, `2` chạy DDP qua `torchrun`. Kết quả ghi vào `/kaggle/working/runs/<script>-<timestamp>/`, với `<script>` là tên file script bỏ đuôi `.py`.
+
+## Chạy toàn bộ pipeline bằng chuỗi kernel
+
+`kaggle/run_chain.py` sinh một kernel Kaggle cho mỗi bước trong `kaggle/build/<slug>/`, push theo thứ tự phụ thuộc và tải output của mỗi kernel về `runs/kaggle-<slug>-v<version>/`. Sơ đồ kernel nằm trong [plan chạy toàn bộ pipeline](docs/plans/2026-12-13-chay-toan-bo-pipeline.md).
+
+```bash
+# Chạy thử rất nhỏ trên Kaggle, từ đầu nhánh đã push
+uv run --extra cpu --with six python kaggle/run_chain.py --git-ref <nhánh> --smoke
+# Lần chạy cho báo cáo, từ một tag
+uv run --extra cpu --with six python kaggle/run_chain.py --git-ref <tag>
+# Chỉ chạy lại vài kernel; các kernel khác coi như đã xong
+uv run --extra cpu --with six python kaggle/run_chain.py --git-ref <tag> --only K1 P3
+```
+
+Mỗi lần chạy ghi `runs/kaggle-chain-<thời gian>.json` với slug, version và trạng thái từng kernel. Dữ liệu và trọng số gắn vào kernel: `kmader/skin-cancer-mnist-ham10000`, `mahdavi1202/skin-cancer` và `khangdaoz/skinshift-gated-weights` (DINOv3, Derm Foundation, TabPFN 2.5).
+
+Chạy một script trên máy cá nhân, ví dụ bước chia tập:
+
+```bash
+uv run --extra cpu python scripts/prepare_splits.py --data-dir data --output-dir runs/prepare_splits-local \
+  --config configs/prepare_splits.json --smoke
+```
+
+Script đọc output của bước trước qua `--inputs <thư mục run> ...`.
 
 ## Quy trình nhóm
 

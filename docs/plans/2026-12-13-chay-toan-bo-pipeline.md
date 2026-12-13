@@ -1,6 +1,6 @@
 # Chạy toàn bộ pipeline theo proposal
 
-- **Trạng thái:** Nháp
+- **Trạng thái:** Đang làm
 - **Người phụ trách:** KhangDaoz
 - **Ngày tạo:** 2026-12-13
 - **Hạn:** 2026-12-13, 23h
@@ -65,29 +65,29 @@ Mỗi kernel gắn output của kernel trước qua `kernel_sources` và chỉ �
 
 ### A. Code và kiểm tra trên máy cá nhân
 
-- [ ] A0. Viết `docs/datasets/ham10000.md`, `docs/datasets/pad-ufes-20.md` và notebook EDA cho hai bộ, kiểm chứng các số liệu dùng trong ADR 0001, 0003.
-- [ ] A1. Sửa lưới PCA trong proposal theo [ADR 0004](../decisions/0004-cau-hinh-bo-phan-loai.md).
-- [ ] A2. `src/skinshift/data/`: đọc HAM10000 và PAD-UFES-20, gộp về 5 lớp, gom vị trí, đo độ nét, chia tập.
-- [ ] A3. `src/skinshift/features/`: tải 5 backbone, tiền xử lý ảnh, trích vector. Làm ma trận đặc trưng lâm sàng: điền thiếu và one-hot, fit trên train.
-- [ ] A4. `src/skinshift/models/`: pipeline PCA cộng bộ phân loại, lưới cấu hình, chọn theo validation HAM10000 hoặc cross-validation theo bệnh nhân trên train PAD-UFES-20.
-- [ ] A5. `src/skinshift/evaluation/`: balanced accuracy, recall từng lớp, macro-F1, bootstrap theo nhóm và cho hiệu số, conformal (LAC, APS, Mondrian), prior shift adjustment.
-- [ ] A6. Ghi run theo `AGENTS.md`:
+- [x] A0. Viết `docs/datasets/ham10000.md`, `docs/datasets/pad-ufes-20.md` và notebook EDA cho hai bộ, kiểm chứng các số liệu dùng trong ADR 0001, 0003.
+- [x] A1. Sửa lưới PCA trong proposal theo [ADR 0004](../decisions/0004-cau-hinh-bo-phan-loai.md).
+- [x] A2. `src/skinshift/data/`: đọc HAM10000 và PAD-UFES-20, gộp về 5 lớp, gom vị trí, đo độ nét, chia tập.
+- [x] A3. `src/skinshift/features/`: tải 5 backbone, tiền xử lý ảnh, trích vector. Làm ma trận đặc trưng lâm sàng: điền thiếu và one-hot, fit trên train.
+- [x] A4. `src/skinshift/models/`: pipeline PCA cộng bộ phân loại, lưới cấu hình, chọn theo validation HAM10000 hoặc cross-validation theo bệnh nhân trên train PAD-UFES-20.
+- [x] A5. `src/skinshift/evaluation/`: balanced accuracy, recall từng lớp, macro-F1, bootstrap theo nhóm và cho hiệu số, conformal (LAC, APS, Mondrian), prior shift adjustment.
+- [x] A6. Ghi run theo `AGENTS.md`:
   - `run.json` ghi seed, lệnh chạy, commit và trạng thái dirty, phiên bản thư viện, GPU, hash dữ liệu và file chia tập.
   - Nếu chạy trên Kaggle, `run.json` ghi thêm slug, version của kernel và các input.
   - Mọi script ghi `log.txt`.
   - Dự đoán lưu kèm id mẫu.
-- [ ] A7. Viết các script trong `scripts/`, mỗi script có config riêng trong `configs/`:
+- [x] A7. Viết các script trong `scripts/`, mỗi script có config riêng trong `configs/`:
   - `prepare_splits.py`, `extract_features.py`, `extract_derm_foundation.py`;
   - `train_domain_shift.py --backbone <tên> --classifiers <danh sách>` cho E1, `collect_domain_shift.py` gộp E1 và so các cặp backbone;
   - `train_clinical.py --setting {shift,in_domain} --classifiers <danh sách>` cho E2, `collect_clinical.py` gộp E2;
   - `evaluate_conformal.py` cho E3;
   - `analyze_errors.py`: confusion matrix, nhóm con, recall AK/SCC riêng trên ảnh ACK và ảnh SCC, UMAP, bộ phân loại miền, ca sai.
-- [ ] A8. Viết unit test cho `src/`. Code phải chạy được trên Python 3.12 ở máy cá nhân và Python 3.13 trong image Kaggle. Chạy `uv run ruff format .`, `uv run ruff check .`, `uv run pytest`, và mọi script với `--smoke --device cpu` theo thứ tự kernel.
+- [x] A8. Viết unit test cho `src/`. Code phải chạy được trên Python 3.12 ở máy cá nhân và Python 3.13 trong image Kaggle. Chạy `uv run ruff format .`, `uv run ruff check .`, `uv run pytest`, và mọi script với `--smoke --device cpu` theo thứ tự kernel.
 
 ### B. Smoke test trên Kaggle
 
-- [ ] B1. Viết `kaggle/run_chain.py` để điều phối chuỗi kernel từ máy cá nhân: push theo thứ tự phụ thuộc, kiểm tra trạng thái 30 giây một lần, xử lý kernel GPU bị `QUEUED` như ở mục Rủi ro, và tải output của mỗi kernel ngay khi nó xong.
-- [ ] B2. Tạo `kaggle/<kernel>/` cho mỗi kernel, gồm `kernel-metadata.json` và script chạy. Tải `google/derm-foundation` từ Hugging Face (tài khoản đã có quyền truy cập) rồi thêm vào một version mới của dataset `khangdaoz/skinshift-gated-weights`. Kernel dùng XGBoost từ 2.0 trở lên, vì từ bản này XGBoost trên GPU cho kết quả tất định.
+- [x] B1. Viết `kaggle/run_chain.py` để điều phối chuỗi kernel từ máy cá nhân: push theo thứ tự phụ thuộc, kiểm tra trạng thái 30 giây một lần, xử lý kernel GPU bị `QUEUED` như ở mục Rủi ro, và tải output của mỗi kernel ngay khi nó xong.
+- [x] B2. Tạo `kaggle/<kernel>/` cho mỗi kernel, gồm `kernel-metadata.json` và script chạy. Tải `google/derm-foundation` từ Hugging Face (tài khoản đã có quyền truy cập) rồi thêm vào một version mới của dataset `khangdaoz/skinshift-gated-weights`. Kernel dùng XGBoost từ 2.0 trở lên, vì từ bản này XGBoost trên GPU cho kết quả tất định.
 - [ ] B3. Push chuỗi kernel ở chế độ smoke, với `GIT_REF` là commit đầu nhánh. Kiểm tra `kernel_sources`, GPU, `run.json` và `log.txt`. Sửa lỗi rồi lặp lại cho tới khi cả chuỗi chạy xong.
 
 ### C. Lần chạy chính thức
@@ -128,3 +128,7 @@ Chưa có.
 ## Nhật ký
 
 - 2026-12-13: tạo plan, chốt các quyết định thiết kế.
+- 2026-12-13: nhóm quyết định không merge vào `main` trước lần chạy chính thức. Toàn bộ làm trên nhánh `feat/pipeline-end-to-end`, tag `results-v2` gắn trên commit của nhánh này. Bước C1 bỏ phần merge PR; PR mở sau hạn nộp để review.
+- 2026-12-13: kernel thăm dò cho thấy image Kaggle có Python 3.13, torch 2.11, transformers 5.20, timm 1.0.30, XGBoost 3.4.1, scikit-learn 1.6.1, TensorFlow 2.21, umap-learn; thiếu `tabpfn`. Kernel G2, G3 cài `tabpfn==10.3.0` kèm `scikit-learn==1.6.1`. Máy cá nhân ghim cùng scikit-learn để file chia tập khớp. TabPFN 10.3 đòi chấp nhận license khi tải trọng số; dùng checkpoint trong `khangdaoz/skinshift-gated-weights` thì không cần.
+- 2026-12-13: xong A0–A8. 12 unit test pass. Mọi script chạy `--smoke --device cpu` tới hết, trừ `extract_derm_foundation.py` (máy cá nhân không cài TensorFlow) và đường chạy `torchrun` của `train_*` (cần GPU); hai phần này kiểm ở B3. Kernel được sinh bởi `kaggle/run_chain.py` vào `kaggle/build/` (Git bỏ qua) thay vì commit từng thư mục `kaggle/<kernel>/`.
+- 2026-12-13: các điểm triển khai chưa ghi trong ADR. TabPFN dùng số chiều PCA tốt nhất của XGBoost cùng kernel. Learning curve giữ PCA fit trên toàn bộ phần train của fold. Dự đoán không tính trên hàng train.
