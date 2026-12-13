@@ -105,6 +105,17 @@ Script chọn hoặc đánh giá mô hình:
 
 ## Kaggle
 
+Toàn bộ huấn luyện chạy trên Kaggle Notebook và được điều khiển bằng Kaggle CLI từ máy cá nhân. Pipeline được chia thành nhiều kernel chạy song song theo phụ thuộc dữ liệu: trích đặc trưng ảnh một lần, chạy E1 song song cho từng backbone, rồi chạy song song E2, E3 và phân tích lỗi. Trong mỗi kernel, các bộ phân loại của scikit-learn chạy song song trên CPU, còn XGBoost và TabPFN chạy trên GPU T4.
+
+Cách dùng Kaggle CLI:
+
+- Gọi CLI qua `uv run --extra cpu --with six kaggle ...`, vì gói `kaggle` trong lock thiếu `six`.
+- Mỗi kernel là một thư mục có `kernel-metadata.json`: `dataset_sources` gắn dữ liệu và trọng số, `kernel_sources` gắn output của kernel trước làm input, `enable_gpu` bật GPU.
+- `kaggle kernels push -p <thư mục>` chạy kernel, `kaggle kernels status <user>/<slug>` xem trạng thái, `kaggle kernels output <user>/<slug> -p <thư mục mới>` tải kết quả về.
+- Kernel tiếp theo chỉ push khi các kernel nó phụ thuộc đã xong.
+
+Môi trường trong kernel:
+
 - Kaggle dùng Python và PyTorch có sẵn trong image, không chạy `uv`. Notebook đặt `PYTHONPATH=<repo>/src`.
 - Dependency mới phải có trong image Kaggle, hoặc phải thêm `pip install` vào notebook.
 - `batch_size` tính theo mỗi tiến trình.
