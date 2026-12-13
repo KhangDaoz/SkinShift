@@ -186,7 +186,9 @@ def main() -> None:
     top.drop(columns=PROBA_COLUMNS).to_csv(out / "confident_errors.csv", index=False)
     cols = 4
     nrows = max(1, int(np.ceil(len(top) / cols)))
-    fig, axes = plt.subplots(nrows, cols, figsize=(3 * cols, 3.2 * nrows), squeeze=False)
+    fig, axes = plt.subplots(
+        nrows, cols, figsize=(3 * cols, 3.2 * nrows), squeeze=False, layout="constrained"
+    )
     for ax in axes.ravel():
         ax.axis("off")
     for ax, row in zip(axes.ravel(), top.itertuples(), strict=False):
@@ -198,7 +200,7 @@ def main() -> None:
             f"p={row.confidence:.2f}, sharp={row.sharpness:.0f}, biopsy={row.biopsed}",
             fontsize=7,
         )
-    fig.tight_layout()
+
     fig.savefig(figs / "errors_confident.png", dpi=120)
     plt.close(fig)
     all_wrong = None
