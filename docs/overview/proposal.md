@@ -58,7 +58,7 @@ Thông tin lâm sàng ──► Làm sạch, mã hóa, điền thiếu ───
 | DINOv3 ViT-B/16 | ViT học không nhãn, cùng dữ liệu với DINOv3 ConvNeXt. |
 | SigLIP 2 | Học từ cặp ảnh và chữ, thêm kiểu học thứ ba. |
 | Derm Foundation | Model chuyên ảnh da liễu của Google (BiT-M ResNet101x3, vector 6144 chiều, ảnh vào 448×448). Đã được huấn luyện trên ảnh da từ nhiều loại thiết bị, kể cả điện thoại và máy soi da, cùng "một số ảnh công khai" không nêu tên, nên không loại trừ được việc đã thấy HAM10000 hoặc PAD-UFES-20. Vì vậy chỉ dùng làm mốc tham chiếu, kèm ghi chú rủi ro rò rỉ. |
-| PCA | Giảm vector ảnh từ hàng trăm đến hàng nghìn chiều xuống 16–128 chiều, để phần ảnh không lấn át vài cột lâm sàng và để vừa giới hạn đầu vào của TabPFN. |
+| PCA | Giảm vector ảnh từ hàng trăm đến hàng nghìn chiều xuống 16–512 chiều (lưới 16, 32, 64, 128, 256, 512, theo ADR 0004), để phần ảnh không lấn át vài cột lâm sàng và để vừa giới hạn đầu vào của TabPFN. |
 | LR, KNN, SVM, XGBoost | Bộ phân loại đã học trong môn, được tinh chỉnh kỹ để làm mốc so sánh công bằng. KNN hợp với vector đặc trưng ảnh vì phân loại theo các ảnh gần nhất, và chạy trên vector PCA nên gần như không tốn thêm thời gian. XGBoost xử lý trực tiếp giá trị thiếu của các trường lâm sàng. |
 | TabPFN v2.5 | Foundation model cho dữ liệu bảng. Mô hình đọc dữ liệu train như một ngữ cảnh rồi dự đoán ngay, không cần huấn luyện lại. Bản v2.5 là bản mới nhất, được thiết kế cho tới khoảng 50.000 mẫu và 2.000 đặc trưng. |
 | Conformal Prediction | Trả về tập nhãn, ví dụ {BCC, AK/SCC}, kèm cam kết chứa bệnh thật với xác suất chọn trước như 90%. Tập từ hai nhãn trở lên là tín hiệu nên chuyển ca cho bác sĩ. Cam kết chỉ đúng khi dữ liệu hiệu chuẩn và dữ liệu thật cùng phân phối. |
