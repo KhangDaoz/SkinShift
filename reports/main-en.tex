@@ -147,7 +147,7 @@ How well do classifiers trained on dermoscopy transfer to smartphone photographs
 
 On the same 458 smartphone images from 275 patients, source models scored 0.167 to 0.396 lower in balanced accuracy than target models. All four paired 95\% patient bootstrap intervals excluded zero. For SigLIP~2 the drop was 0.314 [0.252, 0.367]. All four models showed a large recall gap in the merged actinic keratosis and squamous cell carcinoma class. Adding age and body site improved source performance by 0.044 [0.005, 0.083] over images alone. We found no clear evidence of a larger gain on blurry images. With a common logistic regression configuration, all six 95\% intervals for pairwise drop differences included zero after omitting melanoma from the score.
 
-At a nominal 90\% coverage level, prediction sets calibrated on dermoscopy using the LAC score included the recorded diagnosis in 59.2\% of smartphone images. With calibration lesions held out from model selection, mean smartphone coverage was 57.6\%. Class-specific recalibration on 459 smartphone images raised coverage to 90.6\%, with a mean of 3.13 out of five labels per set. This trade-off makes set size essential to interpreting coverage under domain shift. Code is available at \url{https://github.com/KhangDaoz/SkinShift}.
+At a nominal 90\% coverage level, prediction sets calibrated on dermoscopy using the LAC score included the recorded diagnosis in 59.2\% of smartphone images. With calibration lesions held out from model selection, mean smartphone coverage was 57.6\%. Class-specific recalibration on 459 smartphone images raised coverage to 90.6\%, with a mean of 3.13 out of five labels per set. This trade-off makes set size essential to interpreting coverage under domain shift.
 
 \noindent Keywords: domain shift, skin lesion classification, conformal prediction, foundation models
 
@@ -557,7 +557,7 @@ Table~\ref{tab:selected} reports the winning configurations. Selection scores ar
 \section{Performance degradation under domain shift}
 \label{sec:results-e1}
 
-The primary results use \texttt{results-v4}. We reuse the same splits and frozen features for the additional analyses in \texttt{results-v5}, \texttt{results-v6} and \texttt{results-v7}. Unless stated otherwise, each value is a point estimate on the PAD-UFES-20 test set (458 images, 275 patients) with a 95\% confidence interval from 2{,}000 bootstrap resamples by patient. Differences are paired on the same test images. Table~\ref{tab:e1-ba} and Figure~\ref{fig:e1-ba} compare, for each backbone, the model trained on HAM10000 (shift model), the same model after prior shift adjustment~\cite{saerens2002adjusting}, and the model trained on the PAD-UFES-20 training set (baseline). Each model is the classifier with the best selection score in its training domain.
+The primary results come from one main run. The additional analyses reuse its splits and frozen features. Unless stated otherwise, each value is a point estimate on the PAD-UFES-20 test set (458 images, 275 patients) with a 95\% confidence interval from 2{,}000 bootstrap resamples by patient. Differences are paired on the same test images. Table~\ref{tab:e1-ba} and Figure~\ref{fig:e1-ba} compare, for each backbone, the model trained on HAM10000 (shift model), the same model after prior shift adjustment~\cite{saerens2002adjusting}, and the model trained on the PAD-UFES-20 training set (baseline). Each model is the classifier with the best selection score in its training domain.
 
 \begin{table}[htbp]
   \centering
@@ -1078,14 +1078,14 @@ The main contributions are a reproducible pipeline with grouped splits and leaka
 % ================= APPENDICES =================
 \appendix
 \chapter{Experimental settings and reproducibility}
-Code is available at \url{https://github.com/KhangDaoz/SkinShift}. The run used tag \texttt{results-v4}, commit \texttt{4d8f15b}, run identifier \texttt{20261213T114711Z} and seed 2026. Obtain \href{https://doi.org/10.7910/DVN/DBW86T}{HAM10000} and \href{https://doi.org/10.17632/zr7vgbcyr2.1}{PAD-UFES-20} from their repositories. Access to DINOv3 and TabPFN weights is required.
+The main run has identifier \texttt{20261213T114711Z} and uses seed 2026. Obtain \href{https://doi.org/10.7910/DVN/DBW86T}{HAM10000} and \href{https://doi.org/10.17632/zr7vgbcyr2.1}{PAD-UFES-20} from their repositories. Access to DINOv3 and TabPFN weights is required.
 
 \begin{sloppypar}
-For the additional analyses, use \texttt{results-v5} (commit \texttt{3e9b4e7}, run \texttt{20261213T144133Z}, seed 2026). Run \texttt{scripts/analyze\_shift.py} with \texttt{configs/analyze\_shift.json} and \texttt{--evaluate-test}. Supply the seven original run directories via \texttt{--inputs} for split preparation, feature extraction, four E1 training runs and E1 aggregation. The file \texttt{budget.csv} records each split and model.
+For the first additional analysis (run \texttt{20261213T144133Z}, seed 2026), run \texttt{scripts/analyze\_shift.py} with \texttt{configs/analyze\_shift.json} and \texttt{--evaluate-test}. Supply the seven original run directories via \texttt{--inputs} for split preparation, feature extraction, four E1 training runs and E1 aggregation. The file \texttt{budget.csv} records each split and model.
 \end{sloppypar}
 
 \begin{sloppypar}
-Repeat the same command at \texttt{results-v6} (commit \texttt{5f806f4}, run \texttt{20261213T145429Z}) for the expanded LR grid and the fixed source gap. At \texttt{results-v7} (commit \texttt{c7e2aa1}, run \texttt{20261213T150838Z}), use \texttt{scripts/analyze\_transfer.py} with \texttt{configs/transfer.json}, the same seven inputs and the v6 directory as \texttt{--fixed-run}. Enable \texttt{--evaluate-test}, \texttt{--refit} and \texttt{--device cuda}. Both analyses use seed 2026. The v7 output includes \texttt{calibration.csv} for split summaries and \texttt{predictions.csv} for individual predictions. The v4 metadata retain the original tag name \texttt{results-v3} from before the rename. Verify the commit hash when matching these files.
+A second run of the same command (\texttt{20261213T145429Z}) uses the expanded LR grid and adds the fixed source gap. For the third analysis (run \texttt{20261213T150838Z}), use \texttt{scripts/analyze\_transfer.py} with \texttt{configs/transfer.json}, the same seven inputs and the directory of the second run as \texttt{--fixed-run}. Enable \texttt{--evaluate-test}, \texttt{--refit} and \texttt{--device cuda}. Both analyses use seed 2026. The third run writes \texttt{calibration.csv} for split summaries and \texttt{predictions.csv} for individual predictions.
 \end{sloppypar}
 
 Install the locked environment with \texttt{uv sync --locked}. Use \texttt{uv run python} for the steps in Chapter~4 following the plan in \texttt{docs/plans/}. Each step writes a fresh directory under \texttt{runs/}. Check commands, versions and input hashes in \texttt{run.json}, results in \texttt{metrics.json} and family selections in \texttt{best.json}. Enable \texttt{--evaluate-test} only for evaluation after selection.

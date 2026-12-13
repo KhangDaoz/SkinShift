@@ -144,7 +144,7 @@ Mô hình học từ ảnh soi da phân loại ảnh điện thoại tốt đế
 
 Trên cùng 458 ảnh điện thoại của 275 bệnh nhân, độ chính xác cân bằng của mô hình nguồn thấp hơn mô hình đích từ 0,167 đến 0,396. Cả bốn khoảng tin cậy 95\% ghép cặp theo bệnh nhân đều loại trừ 0. Với SigLIP~2, mức giảm là 0,314 [0,252; 0,367]. Recall giảm mạnh ở cả bốn mô hình trên lớp gộp dày sừng quang hóa và ung thư tế bào vảy. Thêm tuổi và vị trí tổn thương giúp mô hình nguồn tăng 0,044 [0,005; 0,083] so với chỉ dùng ảnh. Chưa có bằng chứng rằng mức tăng lớn hơn trên ảnh mờ. Khi cố định cấu hình hồi quy logistic và bỏ lớp u hắc tố khỏi chỉ số, cả sáu khoảng tin cậy 95\% cho chênh lệch mức giảm đều chứa 0.
 
-Khi hiệu chuẩn trên ảnh soi da, tập dự đoán theo điểm LAC chứa nhãn đúng trên 59,2\% ảnh điện thoại ở mức mục tiêu 90\%. Khi hiệu chuẩn trên các tổn thương tách biệt với tập chọn mô hình, độ bao phủ trung bình trên ảnh điện thoại là 57,6\%. Hiệu chuẩn riêng từng lớp trên 459 ảnh điện thoại nâng độ bao phủ lên 90,6\%, nhưng mỗi tập chứa trung bình 3,13 trong năm nhãn. Vì vậy cần xét cả độ bao phủ và số nhãn còn lại khi đánh giá khả năng chuyển miền. Mã nguồn tại \url{https://github.com/KhangDaoz/SkinShift}.
+Khi hiệu chuẩn trên ảnh soi da, tập dự đoán theo điểm LAC chứa nhãn đúng trên 59,2\% ảnh điện thoại ở mức mục tiêu 90\%. Khi hiệu chuẩn trên các tổn thương tách biệt với tập chọn mô hình, độ bao phủ trung bình trên ảnh điện thoại là 57,6\%. Hiệu chuẩn riêng từng lớp trên 459 ảnh điện thoại nâng độ bao phủ lên 90,6\%, nhưng mỗi tập chứa trung bình 3,13 trong năm nhãn. Vì vậy cần xét cả độ bao phủ và số nhãn còn lại khi đánh giá khả năng chuyển miền.
 
 \noindent Từ khóa: dịch chuyển miền, phân loại tổn thương da, conformal prediction, mô hình nền tảng
 
@@ -555,7 +555,7 @@ Bảng~\ref{tab:selected} ghi cấu hình thắng ở mỗi miền. Điểm ch�
 \section{Suy giảm hiệu năng dưới dịch chuyển miền}
 \label{sec:results-e1}
 
-Kết quả chính lấy từ \texttt{results-v4}. Nhóm dùng lại cách chia tập và đặc trưng đóng băng cho các phân tích bổ sung ở \texttt{results-v5}, \texttt{results-v6} và \texttt{results-v7}. Trừ khi có ghi chú khác, mỗi giá trị là ước lượng điểm trên tập test PAD-UFES-20 (458 ảnh, 275 bệnh nhân), kèm khoảng tin cậy 95\% từ 2.000 lần bootstrap theo bệnh nhân. Hiệu số được tính cặp trên cùng ảnh test. Bảng~\ref{tab:e1-ba} và Hình~\ref{fig:e1-ba} so sánh, với từng backbone, mô hình học trên HAM10000 (mô hình đổi miền), cùng mô hình đó sau khi điều chỉnh prior~\cite{saerens2002adjusting}, và mô hình học trên tập train PAD-UFES-20 (mô hình mốc). Mỗi mô hình là bộ phân loại có điểm chọn cao nhất trên miền huấn luyện của nó.
+Kết quả chính lấy từ một lần chạy chính. Các phân tích bổ sung dùng lại cách chia tập và đặc trưng đóng băng của lần chạy này. Trừ khi có ghi chú khác, mỗi giá trị là ước lượng điểm trên tập test PAD-UFES-20 (458 ảnh, 275 bệnh nhân), kèm khoảng tin cậy 95\% từ 2.000 lần bootstrap theo bệnh nhân. Hiệu số được tính cặp trên cùng ảnh test. Bảng~\ref{tab:e1-ba} và Hình~\ref{fig:e1-ba} so sánh, với từng backbone, mô hình học trên HAM10000 (mô hình đổi miền), cùng mô hình đó sau khi điều chỉnh prior~\cite{saerens2002adjusting}, và mô hình học trên tập train PAD-UFES-20 (mô hình mốc). Mỗi mô hình là bộ phân loại có điểm chọn cao nhất trên miền huấn luyện của nó.
 
 \begin{table}[htbp]
   \centering
@@ -1079,13 +1079,13 @@ Trên bốn backbone, BA của mô hình nguồn E1 thấp hơn mô hình đích
 % ================= PHỤ LỤC =================
 \appendix
 \chapter{Cấu hình và thông tin tái lập thí nghiệm}
-Mã nguồn tại \url{https://github.com/KhangDaoz/SkinShift}. Nhóm dùng tag \texttt{results-v4}, commit \texttt{4d8f15b}, mã lần chạy \texttt{20261213T114711Z} và seed 2026. Dữ liệu gốc gồm \href{https://doi.org/10.7910/DVN/DBW86T}{HAM10000} và \href{https://doi.org/10.17632/zr7vgbcyr2.1}{PAD-UFES-20}. Cần có quyền truy cập trọng số DINOv3 và TabPFN.
+Lần chạy chính có mã \texttt{20261213T114711Z} và dùng seed 2026. Dữ liệu gốc gồm \href{https://doi.org/10.7910/DVN/DBW86T}{HAM10000} và \href{https://doi.org/10.17632/zr7vgbcyr2.1}{PAD-UFES-20}. Cần có quyền truy cập trọng số DINOv3 và TabPFN.
 
 \begin{sloppypar}
-Phân tích bổ sung dùng \texttt{results-v5} (commit \texttt{3e9b4e7}, lần chạy \texttt{20261213T144133Z}, seed 2026). Chạy \texttt{scripts/analyze\_shift.py} với \texttt{configs/analyze\_shift.json} và \texttt{--evaluate-test}. Truyền qua \texttt{--inputs} bảy thư mục gốc gồm bước chia tập, trích đặc trưng, bốn lần huấn luyện E1 và bước tổng hợp E1. Tệp \texttt{budget.csv} ghi kết quả từng lần chia theo mô hình.
+Với phân tích bổ sung thứ nhất (lần chạy \texttt{20261213T144133Z}, seed 2026), chạy \texttt{scripts/analyze\_shift.py} với \texttt{configs/analyze\_shift.json} và \texttt{--evaluate-test}. Truyền qua \texttt{--inputs} bảy thư mục gốc gồm bước chia tập, trích đặc trưng, bốn lần huấn luyện E1 và bước tổng hợp E1. Tệp \texttt{budget.csv} ghi kết quả từng lần chia theo mô hình.
 \end{sloppypar}
 
-Lặp lại lệnh trên tại \texttt{results-v6} (commit \texttt{5f806f4}, lần chạy \texttt{20261213T145429Z}) để mở rộng lưới LR và tính chênh lệch nguồn với LR cố định. Tại \texttt{results-v7} (commit \texttt{c7e2aa1}, lần chạy \texttt{20261213T150838Z}), chạy \texttt{scripts/analyze\_transfer.py} với \texttt{configs/transfer.json}, cùng bảy đầu vào và thư mục v6 qua \texttt{--fixed-run}. Dùng \texttt{--evaluate-test}, \texttt{--refit} và \texttt{--device cuda}. Cả hai phân tích dùng seed 2026. Kết quả v7 gồm \texttt{calibration.csv} cho từng lần chia và \texttt{predictions.csv} cho từng mẫu. Metadata v4 còn ghi tên tag cũ \texttt{results-v3} trước khi đổi tên. Khi đối chiếu các tệp này, cần kiểm tra mã commit.
+Lần chạy thứ hai của cùng lệnh (\texttt{20261213T145429Z}) mở rộng lưới LR và tính thêm chênh lệch nguồn với LR cố định. Với phân tích thứ ba (lần chạy \texttt{20261213T150838Z}), chạy \texttt{scripts/analyze\_transfer.py} với \texttt{configs/transfer.json}, cùng bảy đầu vào và thư mục của lần chạy thứ hai qua \texttt{--fixed-run}. Dùng \texttt{--evaluate-test}, \texttt{--refit} và \texttt{--device cuda}. Cả hai phân tích dùng seed 2026. Lần chạy thứ ba ghi \texttt{calibration.csv} cho từng lần chia và \texttt{predictions.csv} cho từng mẫu.
 
 Cài môi trường bằng \texttt{uv sync --locked}. Dùng \texttt{uv run python} để chạy các bước ở Chương~4 theo kế hoạch trong \texttt{docs/plans/}. Mỗi bước ghi vào thư mục mới dưới \texttt{runs/}. Đối chiếu lệnh, phiên bản và mã băm đầu vào trong \texttt{run.json}, kết quả trong \texttt{metrics.json} và cấu hình từng họ trong \texttt{best.json}. Chỉ bật \texttt{--evaluate-test} khi đánh giá cấu hình đã chọn.
 
