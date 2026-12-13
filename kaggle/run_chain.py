@@ -4,7 +4,7 @@
         [--only K0 G1 ...] [--render-only]
 
 Kernels are pushed in dependency order. A kernel is pushed only when every kernel it reads is
-complete. Status is polled every 30 s. A GPU kernel still QUEUED after 3 minutes is deleted
+complete. Status is polled every 60 s. A GPU kernel still QUEUED after 15 minutes is deleted
 and pushed again, at most 3 times (outputs of earlier versions are downloaded first). The
 output of each kernel is downloaded to runs/kaggle-<slug>-v<version>/ as soon as it completes.
 """
@@ -130,12 +130,19 @@ def render(kid: str, spec: dict, all_specs: dict, git_ref: str, smoke: bool) -> 
     return out
 
 
-def kaggle(*args: str) -> str:
+def kaggle(*args: str, attempts: int = 6) -> str:
+    """Run the Kaggle CLI, backing off on rate limits (HTTP 429)."""
     cmd = ["kaggle", *args]
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    if res.returncode != 0:
-        raise RuntimeError(f"{' '.join(cmd)} failed: {res.stdout}{res.stderr}")
-    return res.stdout
+    for attempt in range(attempts):
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode == 0:
+            return res.stdout
+        if "429" not in res.stdout + res.stderr or attempt == attempts - 1:
+            break
+        wait = 60 * (attempt + 1)
+        print(f"rate limited; retry in {wait} s", flush=True)
+        time.sleep(wait)
+    raise RuntimeError(f"{' '.join(cmd)} failed: {res.stdout}{res.stderr}")
 
 
 def status(slug: str) -> str:
@@ -171,8 +178,8 @@ def main() -> None:
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--only", nargs="*", help="Kernel ids to run; others count as done.")
     parser.add_argument("--render-only", action="store_true")
-    parser.add_argument("--poll", type=int, default=30)
-    parser.add_argument("--queue-timeout", type=int, default=180)
+    parser.add_argument("--poll", type=int, default=60)
+    parser.add_argument("--queue-timeout", type=int, default=900)
     args = parser.parse_args()
     specs = kernels()
     paths = {k: render(k, s, specs, args.git_ref, args.smoke) for k, s in specs.items()}
