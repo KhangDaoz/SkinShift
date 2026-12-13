@@ -575,7 +575,7 @@ Kết quả chính lấy từ một lần chạy chính. Các phân tích bổ s
   \label{fig:e1-ba}
 \end{figure}
 
-Mô hình đổi miền mất từ 0,167 đến 0,396 balanced accuracy so với mô hình mốc, và mọi khoảng tin cậy của mức giảm đều không chứa 0. Trên ảnh test HAM10000, cùng các mô hình này đạt 0,632--0,754, nên bản thân các mô hình không yếu trên miền của chúng. Macro-F1 giảm 0,296--0,431 và accuracy giảm 0,277--0,410. Kết quả này ủng hộ H1.
+Mô hình đổi miền mất từ 0,167 đến 0,396 balanced accuracy so với mô hình mốc, và mọi khoảng tin cậy của mức giảm đều không chứa 0. Trên ảnh test HAM10000, cùng các mô hình này đạt 0,632--0,754, nên bản thân các mô hình không yếu trên miền của chúng. Macro-F1 giảm 0,296--0,431 và accuracy giảm 0,277--0,410, nên kết quả này ủng hộ H1.
 
 Recall AK/SCC giảm nhất quán trên cả bốn backbone (Bảng~\ref{tab:e1-recall}, Hình~\ref{fig:e1-recall-drop}). Recall AK/SCC giảm từ 0,65--0,71 ở mô hình mốc xuống 0,01--0,05 ở mô hình đổi miền, tức giảm 0,63--0,66 với mọi backbone. AK/SCC là lớp lớn nhất của PAD-UFES-20 (40\% tập train) nhưng chỉ chiếm 3,4\% HAM10000, và \texttt{akiec} của HAM10000 gồm dày sừng quang hóa và bệnh Bowen nhìn qua kính soi da. Ảnh điện thoại của một tổn thương ACK có vảy, không sắc tố, ít điểm chung với các ảnh đó. BCC và BKL/SEK giảm ít hơn, và với SigLIP~2 thì không giảm. Recall MEL chỉ dùng để mô tả, vì tập test chỉ có 10 ảnh MEL.
 
@@ -683,7 +683,7 @@ Mức giảm so sánh hai mô hình trên PAD-UFES-20 bằng cách lấy độ c
   \end{tabular}}
 \end{table}
 
-Để cố định hồi quy logistic (LR), nhóm chọn một cấu hình theo BA trung bình của bốn backbone trên tập validation HAM10000. Giá trị tốt nhất ban đầu $C=0{,}01$ nằm ở biên lưới. Nhóm mở rộng lưới thành $\{0{,}001,0{,}01,0{,}1,1,10\}$ và thử PCA với 32, 64 và 128 chiều. BA trung bình cao nhất tăng từ 0,660 lên 0,663 tại $C=0{,}001$ và 128 chiều. Cả hai tham số vẫn nằm ở biên lưới. Mỗi miền dùng tập train riêng để khớp PCA, chuẩn hóa và tính trọng số cân bằng lớp. Đầu vào có cả tuổi và vị trí tổn thương. Bảng~\ref{tab:controlled} và~\ref{tab:contrasts} dùng cùng mô hình LR nguồn cho cả hai chỉ số.
+Để cố định hồi quy logistic (LR), nhóm chọn một cấu hình theo BA trung bình của bốn backbone trên tập validation HAM10000. Giá trị tốt nhất ban đầu $C=0{,}01$ nằm ở biên lưới. Nhóm mở rộng lưới thành $\{0{,}001,0{,}01,0{,}1,1,10\}$ và thử PCA với 32, 64 và 128 chiều. BA trung bình cao nhất tăng từ 0,660 lên 0,663 tại $C=0{,}001$ và 128 chiều, dù cả hai tham số vẫn nằm ở biên lưới. Mỗi miền dùng tập train riêng để khớp PCA, chuẩn hóa và tính trọng số cân bằng lớp, và đầu vào có cả tuổi và vị trí tổn thương. Bảng~\ref{tab:controlled} và~\ref{tab:contrasts} dùng cùng mô hình LR nguồn cho cả hai chỉ số.
 
 \begin{table}[htbp]
   \centering
@@ -785,7 +785,7 @@ Hình~\ref{fig:umap} chiếu đặc trưng của hai bộ dữ liệu bằng UMA
 \subsection{Căn chỉnh hiệp phương sai và huấn luyện lặp lại}
 Nhóm thử căn chỉnh tương quan (\textit{correlation alignment}, CORAL) trên 128 thành phần ảnh đã chuẩn hóa của LR nguồn cố định~\cite{sun2015coral}. Trong cơ sở PCA học trên train HAM10000, nhóm làm trắng đặc trưng ảnh train nguồn rồi biến đổi chúng theo trung bình và hiệp phương sai của ảnh train PAD-UFES-20 không dùng nhãn. Nhóm cộng $10^{-6}I$ vào mỗi ma trận hiệp phương sai. Hai nhánh dùng cùng thông tin lâm sàng và cùng ma trận test PAD sau biến đổi. Chỉ đặc trưng ảnh train nguồn thay đổi.
 
-Bảng~\ref{tab:coral} chưa cho thấy cải thiện rõ ràng ở backbone nào. BA của ConvNeXt giảm 0,043. Khoảng tin cậy chỉ vừa loại trừ 0 nên cần thận trọng khi xét cả bốn phép so sánh.
+Bảng~\ref{tab:coral} chưa cho thấy cải thiện rõ ràng ở backbone nào. BA của ConvNeXt giảm 0,043, nhưng khoảng tin cậy chỉ vừa loại trừ 0 nên cần thận trọng khi xét cả bốn phép so sánh.
 
 \begin{table}[htbp]
   \centering
@@ -860,7 +860,7 @@ E3 áp dụng split conformal prediction với $\alpha = 0,1$ cho mô hình đ�
   \label{fig:e3}
 \end{figure}
 
-Trên HAM10000, tập dự đoán LAC chứa nhãn đúng ở 0,910 [0,893; 0,928] ảnh test với 1,30 nhãn mỗi tập. Với cùng tập hiệu chuẩn HAM10000, coverage trên PAD-UFES-20 giảm còn 0,592 [0,542; 0,643], thấp xa mục tiêu, trong khi tập dự đoán chỉ tăng lên 1,57 nhãn. Mô hình sai mà vẫn tự tin. Theo từng lớp (Bảng~\ref{tab:e3-class}), coverage là 0,19 với AK/SCC và 0 với 10 ảnh MEL. APS vẫn đạt coverage 0,921 trên PAD-UFES-20, nhưng chỉ vì tập dự đoán chứa trung bình 3,96 trong năm nhãn, gần như không còn thông tin. Kết quả này ủng hộ H4.
+Trên HAM10000, tập dự đoán LAC chứa nhãn đúng ở 0,910 [0,893; 0,928] ảnh test với 1,30 nhãn mỗi tập. Với cùng tập hiệu chuẩn HAM10000, coverage trên PAD-UFES-20 giảm còn 0,592 [0,542; 0,643], thấp xa mục tiêu, trong khi tập dự đoán chỉ tăng lên 1,57 nhãn, tức là mô hình sai mà vẫn tự tin. Theo từng lớp (Bảng~\ref{tab:e3-class}), coverage là 0,19 với AK/SCC và 0 với 10 ảnh MEL. APS vẫn đạt coverage 0,921 trên PAD-UFES-20, nhưng chỉ vì tập dự đoán chứa trung bình 3,96 trong năm nhãn, gần như không còn thông tin. Vì vậy kết quả này ủng hộ H4.
 
 \begin{table}[htbp]
   \centering
@@ -954,7 +954,7 @@ Bảng~\ref{tab:budget} trình bày BA của nhãn có xác suất cao nhất v�
 \section{Phân tích lỗi}
 \label{sec:results-errors}
 
-Bảng~\ref{tab:triage} tính một ảnh là dương tính nếu nhãn dự đoán có xác suất cao nhất thuộc AK/SCC, BCC hoặc MEL. Nhóm ung thư gồm các nhãn gốc BCC, SCC và MEL. Dày sừng quang hóa (AK) tương ứng với \texttt{ACK}. Độ đặc hiệu tính trên BKL/SEK và NEV. Vì vậy, dự đoán BCC trên ảnh SCC vẫn được tính là phát hiện dương tính dù sai lớp. Mô hình nguồn SigLIP~2 phát hiện 165/223 ảnh ung thư và 68/140 ảnh AK, đồng thời nhận đúng 85/95 ảnh âm tính. Độ nhạy gộp 233/363 che khuất khác biệt giữa hai nhóm. Các tỷ lệ này mô tả tập test và chưa chứng minh tính an toàn trong lâm sàng.
+Bảng~\ref{tab:triage} tính một ảnh là dương tính nếu nhãn dự đoán có xác suất cao nhất thuộc AK/SCC, BCC hoặc MEL. Nhóm ung thư gồm các nhãn gốc BCC, SCC và MEL. Dày sừng quang hóa (AK) tương ứng với \texttt{ACK}, và độ đặc hiệu tính trên BKL/SEK và NEV. Vì vậy, dự đoán BCC trên ảnh SCC vẫn được tính là phát hiện dương tính dù sai lớp. Mô hình nguồn SigLIP~2 phát hiện 165/223 ảnh ung thư và 68/140 ảnh AK, đồng thời nhận đúng 85/95 ảnh âm tính. Độ nhạy gộp 233/363 che khuất khác biệt giữa hai nhóm. Các tỷ lệ này mô tả tập test và chưa chứng minh tính an toàn trong lâm sàng.
 
 \begin{table}[htbp]
   \centering
@@ -981,7 +981,7 @@ Bảng~\ref{tab:triage} tính một ảnh là dương tính nếu nhãn dự đo
   \end{tabular}}
 \end{table}
 
-Hình~\ref{fig:confusion} cho thấy mô hình nguồn SigLIP~2 nhận đúng 9 trong 184 ảnh AK/SCC. Trong 44 ảnh SCC, mô hình dự đoán 24 ảnh là BCC và 17 ảnh là BKL/SEK. Chỉ một ảnh nhận đúng nhãn gộp. Mô hình đích gán AK/SCC cho 19 trong 44 ảnh SCC. Dự đoán BCC được tính là dương tính trong phân tích sàng lọc nhưng là lỗi ở đây. Bảng~\ref{tab:ack-scc} tách hai nhãn gốc cho từng mô hình. Biến thể điều chỉnh prior dùng tỷ lệ lớp của tập train đích trong E1.
+Hình~\ref{fig:confusion} cho thấy mô hình nguồn SigLIP~2 nhận đúng 9 trong 184 ảnh AK/SCC. Trong 44 ảnh SCC, mô hình dự đoán 24 ảnh là BCC và 17 ảnh là BKL/SEK, nên chỉ một ảnh nhận đúng nhãn gộp. Mô hình đích gán AK/SCC cho 19 trong 44 ảnh SCC. Dự đoán BCC được tính là dương tính trong phân tích sàng lọc nhưng là lỗi ở đây. Bảng~\ref{tab:ack-scc} tách hai nhãn gốc cho từng mô hình. Biến thể điều chỉnh prior dùng tỷ lệ lớp của tập train đích trong E1.
 
 \begin{table}[htbp]
   \centering
@@ -1036,7 +1036,7 @@ Mô hình đổi miền kém tự tin hơn khi sai (xác suất cao nhất trung
 \section{Thảo luận}
 \label{sec:discussion}
 
-Phát hiện trung tâm là bộ phân loại học trên ảnh soi da mất một phần lớn độ chính xác cân bằng trên ảnh điện thoại dù dùng backbone giữ nguyên trọng số nào, điều này ủng hộ H1. Mức giảm tập trung ở AK/SCC, với recall giảm 0,63--0,66 ở mọi backbone, và với SigLIP~2 còn ở MEL, với recall giảm 0,90. Vì MEL chiếm một phần năm độ chính xác cân bằng, 10 ảnh test của lớp này đóng góp 0,180 trong mức giảm 0,314 của SigLIP~2, nên độ lớn của mức giảm nhạy với một nhóm rất nhỏ. Điều chỉnh prior không thu hẹp chênh lệch mà còn làm nó rộng hơn ở cả bốn backbone, cho thấy thay đổi tần suất lớp không phải nguyên nhân chính. Phần chênh lệch còn lại có thể đến từ ánh xạ nhãn, quần thể hoặc cách thu ảnh, và thiết kế này không tách được các nguyên nhân đó~\cite{morenotorres2012unifying}. Kết quả này phù hợp với các báo cáo trước rằng mô hình da liễu giảm độ chính xác ngoài dữ liệu huấn luyện~\cite{daneshjou2022disparities}, và mở rộng chúng sang việc chuyển từ ảnh soi da sang ảnh điện thoại.
+Phát hiện trung tâm là bộ phân loại học trên ảnh soi da mất một phần lớn độ chính xác cân bằng trên ảnh điện thoại dù dùng backbone giữ nguyên trọng số nào, điều này ủng hộ H1. Mức giảm tập trung ở AK/SCC, với recall giảm 0,63--0,66 ở mọi backbone, và với SigLIP~2 còn ở MEL, với recall giảm 0,90. Vì MEL chiếm một phần năm độ chính xác cân bằng, 10 ảnh test của lớp này đóng góp 0,180 trong mức giảm 0,314 của SigLIP~2, nên độ lớn của mức giảm nhạy với một nhóm rất nhỏ. Điều chỉnh prior không thu hẹp chênh lệch, làm nó rộng hơn ở ba backbone và không đổi với SigLIP~2, cho thấy thay đổi tần suất lớp không phải nguyên nhân chính. Phần chênh lệch còn lại có thể đến từ ánh xạ nhãn, quần thể hoặc cách thu ảnh, và thiết kế này không tách được các nguyên nhân đó~\cite{morenotorres2012unifying}. Kết quả này phù hợp với các báo cáo trước rằng mô hình da liễu giảm độ chính xác ngoài dữ liệu huấn luyện~\cite{daneshjou2022disparities}, và mở rộng chúng sang việc chuyển từ ảnh soi da sang ảnh điện thoại.
 
 Bằng chứng cho H3 chưa vững. Khác biệt giữa các backbone phụ thuộc vào bộ phân loại, các trường đầu vào và mười ảnh MEL, và khi bỏ MEL thì không khoảng tin cậy nào của hiệu mức giảm loại trừ 0. Trên ảnh tự nhiên, độ chính xác ngoài phân phối thường đi theo độ chính xác trong phân phối, và tiền huấn luyện ảnh--văn bản là ngoại lệ chính đã được ghi nhận~\cite{taori2020measuring,miller2021accuracy,radford2021clip}. Dữ liệu hiện tại không cho thấy SigLIP~2 có lợi thế như vậy, dù bốn backbone và một tập test là quá ít để loại trừ khả năng này. Mức giảm còn phụ thuộc vào mô hình đích. Khi cố định LR, độ chính xác cân bằng của mô hình nguồn trên PAD ở DINOv3 ViT cao hơn EfficientNet-B3 (0,469 so với 0,460), nhưng mức giảm cũng lớn hơn (0,274 so với 0,145) vì mô hình đích đạt điểm cao hơn. Vì vậy, nên chọn backbone để chuyển miền dựa trên hiệu năng tuyệt đối trên ảnh đích và lỗi theo lớp, chứ không chỉ dựa trên mức giảm.
 
