@@ -182,3 +182,5 @@ S4, S6 và S7 chỉ phụ thuộc S3 nên chạy song song được. S2 có th�
   - Backbone chính chọn theo validation HAM10000 là `siglip2_base` (TabPFN, 0,771).
   - Thư mục `runs/`: `prepare_splits-20261213T114711Z`, `extract_features-20261213T114711Z`, `train_domain_shift-20261213T114711Z-<backbone>` (4 thư mục), `collect_domain_shift-20261213T114711Z`, `train_clinical-20261213T114711Z-<setting>` (6 thư mục), `collect_clinical-20261213T114711Z`, `evaluate_conformal-20261213T114711Z`, `analyze_errors-20261213T114711Z`, `report_results-20261213T114711Z`.
 - 2026-12-13: đưa hình, bảng (`reports/tables/` và bản dấu phẩy thập phân `reports/tables-vi/`) và nội dung Chương 5, Kết luận vào hai bản báo cáo. `xelatex` biên dịch được cả hai bản. Máy chưa có `biber`, nên trích dẫn chưa được giải và `latexmk` chưa chạy hết.
+- 2026-12-13: hai bản báo cáo còn 31 khung nháp mỗi bản (`\draft{}` ở bản tiếng Anh, `
+hap{}` ở bản tiếng Việt): bìa, tóm tắt, phân công, Chương 1–4 và Phụ lục A. Plan này chỉ đưa kết quả vào Chương 5, mục Hạn chế và Kết luận, nên các phần trên chưa được viết.
