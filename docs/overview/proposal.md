@@ -14,7 +14,7 @@ Phần lớn mô hình AI da liễu hiện nay được huấn luyện trên ả
 | --- | --- | --- |
 | H1 | Mô hình học trên ảnh soi da giảm hiệu năng khi kiểm thử trên ảnh điện thoại. | So kết quả trên ảnh điện thoại của mô hình học từ ảnh soi da với mô hình học từ chính ảnh điện thoại, tính chung và theo từng bệnh. |
 | H2 | Thông tin lâm sàng giúp mô hình phân loại tốt hơn, nhất là khi ảnh kém chất lượng. | So mô hình có và không có thông tin lâm sàng, xét riêng ảnh nét và ảnh mờ. |
-| H3 | Lựa chọn backbone ảnh hưởng đến mức giảm hiệu năng khi đổi thiết bị chụp. | So mức giảm hiệu năng giữa các backbone. Các backbone khác nhau ở nhiều yếu tố cùng lúc, nên kết luận về nguyên nhân phải nêu rõ giới hạn này. |
+| H3 | Độ bền vững của đặc trưng ảnh khi chuyển từ ảnh soi da sang ảnh điện thoại phụ thuộc vào kiến trúc mạng và phương thức tiền huấn luyện của backbone. | So mức giảm hiệu năng giữa các backbone. Các backbone khác nhau ở nhiều yếu tố cùng lúc, nên kết luận về nguyên nhân phải nêu rõ giới hạn này. |
 | H4 | Mức độ tin cậy mà mô hình cam kết trên ảnh soi da không còn đúng khi chuyển sang ảnh điện thoại. | Đo tỷ lệ tập dự đoán chứa đúng bệnh trên ảnh soi da, trên ảnh điện thoại, và sau khi hiệu chuẩn lại bằng một ít ảnh điện thoại. |
 
 ## 2. Dữ liệu

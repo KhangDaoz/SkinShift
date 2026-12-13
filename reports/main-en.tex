@@ -205,7 +205,7 @@ Table~\ref{tab:hypotheses} lists the four hypotheses and the procedure used to v
     \midrule
     H1 & A model trained on dermoscopic images loses performance when tested on smartphone images & Compare results on smartphone images of a model trained on dermoscopic images with a model trained on smartphone images, overall and per class (E1) \\
     H2 & Clinical metadata improves classification, especially on low-quality images & Compare models with and without clinical metadata, separately for sharp and blurry images (E2) \\
-    H3 & The choice of backbone affects the performance drop under a change of capture device & Compare the performance drop across backbones (E1) \\
+    H3 & The robustness of image features under the shift from dermoscopic to smartphone images depends on the backbone's architecture and pretraining method & Compare the performance drop across backbones (E1) \\
     H4 & The confidence level the model guarantees on dermoscopic images no longer holds on smartphone images & Measure prediction-set coverage in the four E3 scenarios \\
     \bottomrule
   \end{tabularx}
