@@ -57,6 +57,31 @@
 % Đánh số theo chương (Hình 1.1, Bảng 2.3, (3.1)). Tên bảng đặt trên bảng, tên hình đặt dưới hình.
 \usepackage{graphicx}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{pifont}
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+% Hình 3.1: bảng màu Okabe--Ito, an toàn cho người mù màu.
+\colorlet{frozenFill}{black!13}
+\definecolor{trainedFill}{RGB}{204,227,240}
+\definecolor{calibFill}{RGB}{250,226,179}
+\definecolor{skinFill}{RGB}{236,200,175}
+\definecolor{lesionFill}{RGB}{112,66,44}
+\tikzset{
+  group/.style={draw=black!45, line width=0.6pt},
+  grouplabel/.style={anchor=west, inner sep=1pt},
+  arr/.style={-{Latex[length=1.6mm,width=1.2mm]}, line width=0.6pt},
+  wire/.style={line width=0.6pt},
+  blk/.style={draw, line width=0.6pt, rounded corners=2pt, align=center, inner sep=2pt},
+  frozen/.style={blk, fill=frozenFill},
+  trained/.style={blk, fill=trainedFill},
+  calib/.style={blk, fill=calibFill},
+  imgicon/.pic={\fill[skinFill] (-0.3,-0.3) rectangle (0.3,0.3);
+    \fill[lesionFill, rotate=25] (0,0) ellipse (0.17 and 0.11);
+    \draw[line width=0.5pt] (-0.3,-0.3) rectangle (0.3,0.3);},
+  tabicon/.pic={\draw[line width=0.5pt, fill=white] (-0.3,-0.22) rectangle (0.3,0.22);
+    \fill[black!15] (-0.3,0.07) rectangle (0.3,0.22);
+    \draw[line width=0.4pt] (-0.3,0.07)--(0.3,0.07) (-0.3,-0.075)--(0.3,-0.075) (-0.1,-0.22)--(-0.1,0.22) (0.1,-0.22)--(0.1,0.22);},
+}
 \graphicspath{{figures/}}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -336,25 +361,49 @@ Giữ nguyên trọng số backbone cho phép các bộ phân loại dùng lại
 
 \begin{figure}[htbp]
   \centering
-  \begin{tikzpicture}[
-      box/.style={draw, rounded corners, align=center, font=\small, minimum height=0.9cm, inner sep=3pt},
-      arr/.style={-latex, thick}]
-    \node[box] (img) at (0, 0) {Ảnh};
-    \node[box] (bb) at (2.6, 0) {Backbone\\giữ nguyên};
-    \node[box] (pca) at (5.0, 0) {PCA};
-    \node[box] (meta) at (2.6, -1.6) {Trường lâm sàng:\\điền khuyết, mã hóa};
-    \node[box] (cat) at (7.0, -0.8) {Ghép};
-    \node[box] (clf) at (9.2, -0.8) {Bộ phân loại};
-    \node[box] (cp) at (11.6, -0.8) {Conformal\\prediction};
-    \draw[arr] (img) -- (bb);
-    \draw[arr] (bb) -- (pca);
-    \draw[arr] (pca) -- (cat);
-    \draw[arr] (meta) -- (cat);
-    \draw[arr] (cat) -- (clf);
-    \draw[arr] (clf) -- (cp);
-    \node[font=\footnotesize, gray] at (2.6, 0.8) {một lần mỗi backbone};
+  \begin{tikzpicture}[font=\sffamily\scriptsize]
+    \draw[group] (0,0.95) rectangle (15.7,5.6);
+    \pic at (0.82,3.97) {imgicon};
+    \pic at (0.7,3.85) {imgicon};
+    \pic at (0.58,3.73) {imgicon};
+    \node at (0.7,3.2) {Ảnh};
+    \draw[wire] (1.12,3.85)--(1.55,3.85);
+    \node[frozen, minimum width=3.2cm, minimum height=0.46cm, inner sep=1.5pt, anchor=west] at (1.75,4.9) {EfficientNet-B3};
+    \draw[arr] (1.55,3.85)|-(1.75,4.9);
+    \draw[wire] (4.95,4.9)-|(5.15,3.85);
+    \node[frozen, minimum width=3.2cm, minimum height=0.46cm, inner sep=1.5pt, anchor=west] at (1.75,4.2) {DINOv3 ConvNeXt-T};
+    \draw[arr] (1.55,3.85)|-(1.75,4.2);
+    \draw[wire] (4.95,4.2)-|(5.15,3.85);
+    \node[frozen, minimum width=3.2cm, minimum height=0.46cm, inner sep=1.5pt, anchor=west] at (1.75,3.5) {DINOv3 ViT-B/16};
+    \draw[arr] (1.55,3.85)|-(1.75,3.5);
+    \draw[wire] (4.95,3.5)-|(5.15,3.85);
+    \node[frozen, minimum width=3.2cm, minimum height=0.46cm, inner sep=1.5pt, anchor=west] at (1.75,2.8) {SigLIP~2 B/16};
+    \draw[arr] (1.55,3.85)|-(1.75,2.8);
+    \draw[wire] (4.95,2.8)-|(5.15,3.85);
+    \pic at (0.7,1.6) {tabicon};
+    \node[anchor=west] at (1.1,1.35) {Trường lâm sàng};
+    \node[trained, minimum width=1.2cm, minimum height=0.8cm] (pca) at (6.6,3.85) {PCA};
+    \draw[arr] (5.15,3.85)--(pca.west);
+    \node[circle, draw, line width=0.6pt, fill=white, inner sep=0pt, minimum size=0.55cm, font=\normalsize] (cat) at (8.2,3.05) {$+$};
+    \draw[arr] (pca.east)-|(cat.north);
+    \draw[arr] (1.02,1.6)-|(cat.south);
+    \node[trained, minimum width=2.0cm, minimum height=0.95cm] (clf) at (10.0,3.05) {Bộ phân loại};
+    \node[calib, minimum width=2.0cm, minimum height=0.95cm] (cp) at (12.45,3.05) {Conformal\\prediction};
+    \draw[arr] (cat.east)--(clf.west);
+    \draw[arr] (clf.east)--(cp.west);
+    \draw[wire, fill=white] (13.9,2.6) rectangle (15.3,3.5);
+    \draw[line width=0.4pt] (13.9,3.05)--(15.3,3.05);
+    \node at (14.6,3.275) {AK/SCC};
+    \node at (14.6,2.825) {BCC};
+    \node at (14.6,3.85) {Tập chẩn đoán};
+    \draw[arr] (cp.east)--(13.9,3.05);
+    \matrix[anchor=center, column sep=1.5mm, ampersand replacement=\&] at (7.85,0.45) {
+      \node[frozen, minimum width=0.45cm, minimum height=0.3cm] {}; \& \node{\ding{100}\,Giữ nguyên trọng số}; \& \node[minimum width=0.6cm]{}; \&
+      \node[trained, minimum width=0.45cm, minimum height=0.3cm] {}; \& \node{Fit trên tập train}; \& \node[minimum width=0.6cm]{}; \&
+      \node[calib, minimum width=0.45cm, minimum height=0.3cm] {}; \& \node{Tính trên tập hiệu chuẩn}; \\
+    };
   \end{tikzpicture}
-  \par\smallskip{\footnotesize Bước điền giá trị thiếu, mã hóa, PCA và bộ phân loại chỉ được fit trên tập train. Ngưỡng của conformal prediction được tính trên một tập hiệu chuẩn tách khỏi tập train.}
+  \par\smallskip{\footnotesize Trường lâm sàng gồm tuổi và vị trí tổn thương, thêm sáu triệu chứng với mô hình huấn luyện trên PAD-UFES-20. Giá trị thiếu được điền và trường phân loại được mã hóa one-hot. Các bước này, PCA và bộ phân loại chỉ được fit trên tập train. Ngưỡng của conformal prediction được tính trên một tập hiệu chuẩn tách khỏi tập train.}
   \caption{Sơ đồ quy trình tổng thể của SkinShift}
   \label{fig:pipeline}
 \end{figure}
