@@ -365,7 +365,7 @@ Coverage in Equation~\eqref{eq:coverage} is marginal. Mondrian thresholds requir
 \section{Method overview}
 Figure~\ref{fig:pipeline} shows the pipeline. Each image passes once through a frozen pretrained backbone, which outputs one feature vector. PCA reduces the vector to 16--512 dimensions. The reduced vector is concatenated with encoded clinical fields into one table row. A classifier maps the row to class probabilities, and split conformal prediction turns the probabilities into a set of diagnoses.
 
-We extract features once on the GPU and reuse them across configurations. XGBoost and TabPFN run on the GPU. Logistic regression, KNN and SVM run on the CPU.
+We extract features once on the GPU and reuse them across configurations. XGBoost and TabPFN run on the GPU, while logistic regression, KNN and SVM run on the CPU.
 
 \begin{figure}[htbp]
   \centering
@@ -423,7 +423,7 @@ PAD-UFES-20 contains 2{,}298 smartphone images of 1{,}641 lesions from 1{,}373 p
 
 From HAM10000 the 115 \texttt{df} and 142 \texttt{vasc} images are removed, which leaves 9{,}758 images. All 2{,}298 PAD-UFES-20 images are kept. Table~\ref{tab:label-mapping} gives the mapping to the five shared classes.
 
-Among the five shared classes, NEV accounts for 68.7\% of HAM10000 images and 10.6\% of PAD-UFES-20 images. Conversely, AK/SCC and BCC together account for 8.6\% and 76.9\%, respectively. Overall accuracy can therefore conceal errors in rare classes. We also report recall for each class.
+Among the five shared classes, NEV accounts for 68.7\% of HAM10000 images and 10.6\% of PAD-UFES-20 images. Conversely, AK/SCC and BCC together account for 8.6\% and 76.9\%, respectively. Overall accuracy can therefore conceal errors in rare classes, so we also report recall for each class.
 
 In PAD-UFES-20, fields such as sex and lesion diameter are missing mainly for ACK, NEV and SEK. A classifier could partly infer the diagnosis from whether a form was completed. We exclude these fields and use Fitzpatrick skin type only for subgroup analysis.
 
@@ -506,7 +506,7 @@ Table~\ref{tab:backbones} lists the four feature extractors. The DINOv3 networks
   \end{tabularx}
 \end{table}
 
-Bicubic interpolation brings the shorter side to the size in Table~\ref{tab:backbones}. We centre-crop a square and apply the normalization specified for each network. PCA reduces the pooled image vector. We concatenate its components with the clinical features and then standardize each column. Each validation fold fits these transformations on its training portion alone.
+Bicubic interpolation brings the shorter side to the size in Table~\ref{tab:backbones}. We centre-crop a square and apply the normalization specified for each network. After PCA reduces the pooled image vector, we concatenate its components with the clinical features and then standardize each column. Each validation fold fits these transformations on its training portion alone.
 
 Both datasets supply age and body site. We impute age with the median and add a missingness indicator. One-hot encoding distinguishes five body regions and a missing category. The target-domain arm of E2 adds six symptoms covering itch, growth, pain, change, bleeding and elevation. We treat \texttt{UNK} as missing and impute each symptom with its mode. This can retain indirect information about the label if missingness varies by class.
 

@@ -363,7 +363,7 @@ Phương trình~\eqref{eq:coverage} xét độ bao phủ biên. Ngưỡng Mondri
 \section{Tổng quan phương pháp}
 Hình~\ref{fig:pipeline} trình bày quy trình. Mỗi ảnh đi qua một backbone tiền huấn luyện giữ nguyên trọng số một lần và cho một vector đặc trưng. PCA giảm vector xuống 16--512 chiều. Vector đã giảm chiều được ghép với các trường lâm sàng đã mã hóa thành một dòng dữ liệu bảng. Bộ phân loại ánh xạ dòng này thành xác suất các lớp, và split conformal prediction biến xác suất thành một tập chẩn đoán.
 
-Nhóm trích đặc trưng một lần trên GPU và dùng lại cho mọi cấu hình. XGBoost và TabPFN chạy trên GPU. Hồi quy logistic, KNN và SVM chạy trên CPU.
+Nhóm trích đặc trưng một lần trên GPU và dùng lại cho mọi cấu hình. XGBoost và TabPFN chạy trên GPU, còn hồi quy logistic, KNN và SVM chạy trên CPU.
 
 \begin{figure}[htbp]
   \centering
@@ -421,7 +421,7 @@ PAD-UFES-20 gồm 2.298 ảnh điện thoại của 1.641 tổn thương từ 1.
 
 Từ HAM10000, 115 ảnh \texttt{df} và 142 ảnh \texttt{vasc} bị loại, còn 9.758 ảnh. Giữ toàn bộ 2.298 ảnh PAD-UFES-20. Bảng~\ref{tab:gop-nhan} ánh xạ nhãn về năm lớp chung.
 
-Trong năm lớp chung, NEV chiếm 68,7\% ảnh HAM10000 và 10,6\% ảnh PAD-UFES-20. Ngược lại, AK/SCC và BCC cộng lại chiếm 8,6\% và 76,9\%. Do đó, chỉ đo tỷ lệ dự đoán đúng trên toàn bộ ảnh có thể che khuất lỗi ở lớp hiếm. Nhóm báo cáo thêm recall từng lớp.
+Trong năm lớp chung, NEV chiếm 68,7\% ảnh HAM10000 và 10,6\% ảnh PAD-UFES-20. Ngược lại, AK/SCC và BCC cộng lại chiếm 8,6\% và 76,9\%. Do đó, chỉ đo tỷ lệ dự đoán đúng trên toàn bộ ảnh có thể che khuất lỗi ở lớp hiếm, nên nhóm báo cáo thêm recall từng lớp.
 
 Ở PAD-UFES-20, nhiều trường như giới và đường kính tổn thương thiếu chủ yếu ở ACK, NEV và SEK. Mô hình có thể suy ra một phần nhãn từ việc biểu mẫu đã được điền hay chưa. Nhóm loại các trường này khỏi đầu vào và chỉ dùng loại da Fitzpatrick để phân tích nhóm con.
 
@@ -504,7 +504,7 @@ Bảng~\ref{tab:backbone} trình bày bốn mạng trích đặc trưng. Hai m�
   \end{tabularx}
 \end{table}
 
-Nhóm nội suy song lập phương để cạnh ngắn đạt kích thước ở Bảng~\ref{tab:backbone}, cắt vuông ở giữa và chuẩn hóa theo từng mạng. PCA giảm chiều vector ảnh đã gộp. Nhóm ghép các thành phần chính với đặc trưng lâm sàng rồi chuẩn hóa từng cột. Trong mỗi lượt kiểm định, nhóm chỉ ước lượng các phép biến đổi trên phần học.
+Nhóm nội suy song lập phương để cạnh ngắn đạt kích thước ở Bảng~\ref{tab:backbone}, cắt vuông ở giữa và chuẩn hóa theo từng mạng. Sau khi PCA giảm chiều vector ảnh đã gộp, nhóm ghép các thành phần chính với đặc trưng lâm sàng rồi chuẩn hóa từng cột. Trong mỗi lượt kiểm định, nhóm chỉ ước lượng các phép biến đổi trên phần học.
 
 Hai bộ dữ liệu cùng có tuổi và vị trí tổn thương. Nhóm điền tuổi thiếu bằng trung vị và thêm cờ báo thiếu. Vị trí được mã hóa one-hot theo năm vùng và một nhóm thiếu. Riêng E2 trong miền đích dùng thêm sáu triệu chứng gồm ngứa, lớn lên, đau, thay đổi, chảy máu và gồ lên. Nhóm coi \texttt{UNK} là thiếu và điền giá trị phổ biến nhất của từng triệu chứng. Cách này vẫn có thể để lại tín hiệu gián tiếp nếu tỷ lệ thiếu phụ thuộc vào nhãn.
 
