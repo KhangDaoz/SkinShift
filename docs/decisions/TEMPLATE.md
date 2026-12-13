@@ -7,7 +7,7 @@
 
 ## Bối cảnh
 
-<Vấn đề cần quyết định là gì? Ràng buộc nào đang có: thời gian, quota Kaggle, dữ liệu, yêu cầu chạy on-device, …>
+<Vấn đề cần quyết định là gì? Ràng buộc nào đang có: thời gian, tài nguyên máy (GPU, RAM), dữ liệu, yêu cầu chạy on-device, …>
 
 ## Các lựa chọn
 
@@ -23,7 +23,7 @@
 
 ## Quyết định
 
-<Chọn lựa chọn nào và vì sao. Nếu có số liệu thì dẫn link thí nghiệm hoặc phiên bản Kaggle Notebook.>
+<Chọn lựa chọn nào và vì sao. Nếu có số liệu thì dẫn thư mục `runs/` của lần chạy và tag Git.>
 
 ## Hệ quả
 

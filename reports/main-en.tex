@@ -184,7 +184,7 @@
 \chapter{Problem formulation and related work}
 
 \section{Background and problem statement}
-\draft{State the burden of skin cancer, the difference between dermoscopic and smartphone images, and the performance gap at deployment~\cite{esteva2017dermatologist}. Define the input (image and clinical information), the output (five diagnostic classes), the source domain HAM10000, and the target domain PAD-UFES-20. State the solution requirements: high sensitivity for MEL, prediction sets with a coverage guarantee, and a compute cost that fits the Kaggle GPU quota.}
+\draft{State the burden of skin cancer, the difference between dermoscopic and smartphone images, and the performance gap at deployment~\cite{esteva2017dermatologist}. Define the input (image and clinical information), the output (five diagnostic classes), the source domain HAM10000, and the target domain PAD-UFES-20. State the solution requirements: high sensitivity for MEL, prediction sets with a coverage guarantee, and a compute cost that fits a single RTX 4090 GPU.}
 
 \section{Related work}
 \draft{Summarize five lines of work: deep learning for skin lesion classification~\cite{esteva2017dermatologist,tschandl2018ham10000}; domain shift and fairness~\cite{daneshjou2022disparities,groh2021fitzpatrick,yan2023epvt}; combining images and clinical data~\cite{pacheco2020impact,pacheco2020padufes20}; foundation models for images and tabular data~\cite{simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation,hollmann2025tabpfn}; uncertainty quantification~\cite{lu2022fair,angelopoulos2021gentle}. End with the gap this project addresses.}
@@ -292,7 +292,7 @@ Table~\ref{tab:label-mapping} maps the original labels of both datasets to five 
 \chapter{Implementation}
 
 \section{Environment and tools}
-\draft{Tabulate the hardware (Kaggle Notebook, 2 × T4 GPUs), language, libraries, and versions: PyTorch, scikit-learn, XGBoost, TabPFN, and the backbone loading library. Report feature-extraction and classifier run times.}
+\draft{Tabulate the hardware (local workstation, one RTX 4090 24 GB GPU), language, libraries, and versions: PyTorch, scikit-learn, XGBoost, TabPFN, and the backbone loading library. Report feature-extraction and classifier run times.}
 
 \section{Code organization and experimental workflow}
 \draft{Describe the code organization and the steps: data preparation, GPU feature extraction, classifier training and tuning, and prediction-set generation with conformal prediction. State configuration through \texttt{configs/}, random seeds, the Git tag, and the \texttt{run.json} file for reproducibility.}
@@ -343,7 +343,7 @@ Table~\ref{tab:label-mapping} maps the original labels of both datasets to five 
 % ================= APPENDICES =================
 \appendix
 \chapter{Experimental settings and reproducibility}
-\draft{Full hyperparameter table, Git tag, Kaggle Notebook version link, data and code availability.}
+\draft{Full hyperparameter table, Git tag, data and code availability.}
 
 
 \end{document}

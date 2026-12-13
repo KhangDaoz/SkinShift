@@ -2,7 +2,7 @@
 
 ## Đề tài: Phân loại tổn thương da khi đổi từ ảnh soi da sang ảnh điện thoại
 
-> **Môn học:** Machine Learning · **Nhóm:** 2 người · **Hạn nộp:** 23h ngày 13/12/2026 · **Môi trường:** Kaggle Notebook, GPU T4 ×2
+> **Môn học:** Machine Learning · **Nhóm:** 2 người · **Hạn nộp:** 23h ngày 13/12/2026 · **Môi trường:** máy cá nhân, GPU RTX 4090 24 GB
 >
 > **Lưu ý:** Đây là bản đề xuất đầu tiên, dùng để thống nhất và kiểm chứng hướng đi. Mọi phần vẫn có thể thay đổi khi có lý do cụ thể. Mỗi quyết định thay đổi phải ghi thành ADR trong `docs/decisions/`, nêu lý do và bằng chứng, và chỉ có hiệu lực khi một thành viên nhóm duyệt ADR. Chi tiết triển khai ghi trong `docs/plans/` và `docs/decisions/`.
 

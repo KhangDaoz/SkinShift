@@ -182,7 +182,7 @@
 \chapter{Phát biểu bài toán và các nghiên cứu liên quan}
 
 \section{Bối cảnh và phát biểu bài toán}
-\nhap{Nêu gánh nặng của ung thư da, khác biệt giữa ảnh soi da và ảnh điện thoại, và khoảng cách hiệu năng khi triển khai~\cite{esteva2017dermatologist}. Định nghĩa đầu vào (ảnh và thông tin lâm sàng), đầu ra (năm lớp chẩn đoán), miền nguồn HAM10000 và miền đích PAD-UFES-20. Nêu yêu cầu đối với lời giải: độ nhạy cao với MEL, tập dự đoán có cam kết độ bao phủ và chi phí tính toán vừa với hạn mức GPU của Kaggle.}
+\nhap{Nêu gánh nặng của ung thư da, khác biệt giữa ảnh soi da và ảnh điện thoại, và khoảng cách hiệu năng khi triển khai~\cite{esteva2017dermatologist}. Định nghĩa đầu vào (ảnh và thông tin lâm sàng), đầu ra (năm lớp chẩn đoán), miền nguồn HAM10000 và miền đích PAD-UFES-20. Nêu yêu cầu đối với lời giải: độ nhạy cao với MEL, tập dự đoán có cam kết độ bao phủ và chi phí tính toán vừa với một GPU RTX 4090.}
 
 \section{Các nghiên cứu liên quan}
 \nhap{Tóm lược năm hướng: phân loại tổn thương da bằng học sâu~\cite{esteva2017dermatologist,tschandl2018ham10000}; dịch chuyển miền và tính công bằng~\cite{daneshjou2022disparities,groh2021fitzpatrick,yan2023epvt}; kết hợp ảnh và dữ liệu lâm sàng~\cite{pacheco2020impact,pacheco2020padufes20}; mô hình nền tảng cho ảnh và dữ liệu bảng~\cite{simeoni2025dinov3,tschannen2025siglip2,google2024dermfoundation,hollmann2025tabpfn}; định lượng độ bất định~\cite{lu2022fair,angelopoulos2021gentle}. Kết thúc bằng khoảng trống mà đề tài giải quyết.}
@@ -290,7 +290,7 @@ Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về 
 \chapter{Triển khai}
 
 \section{Môi trường và công cụ}
-\nhap{Lập bảng phần cứng (Kaggle Notebook, GPU T4 ×2), ngôn ngữ, thư viện và phiên bản: PyTorch, scikit-learn, XGBoost, TabPFN, thư viện tải backbone. Nêu thời gian trích đặc trưng và thời gian chạy bộ phân loại.}
+\nhap{Lập bảng phần cứng (máy cá nhân, GPU RTX 4090 24 GB), ngôn ngữ, thư viện và phiên bản: PyTorch, scikit-learn, XGBoost, TabPFN, thư viện tải backbone. Nêu thời gian trích đặc trưng và thời gian chạy bộ phân loại.}
 
 \section{Tổ chức mã nguồn và quy trình thực nghiệm}
 \nhap{Mô tả tổ chức mã nguồn và các bước: chuẩn bị dữ liệu, trích xuất đặc trưng trên GPU, huấn luyện và tinh chỉnh bộ phân loại, sinh tập dự đoán bằng conformal prediction. Nêu cách cấu hình qua \texttt{configs/}, hạt giống ngẫu nhiên, tag Git và tệp \texttt{run.json} để tái lập kết quả.}
@@ -344,7 +344,7 @@ Bảng~\ref{tab:gop-nhan} ánh xạ nhãn gốc của hai bộ dữ liệu về 
 % ================= PHỤ LỤC =================
 \appendix
 \chapter{Cấu hình và thông tin tái lập thí nghiệm}
-\nhap{Bảng siêu tham số đầy đủ, tag Git, đường dẫn phiên bản Kaggle Notebook, nơi tải dữ liệu và mã nguồn.}
+\nhap{Bảng siêu tham số đầy đủ, tag Git, nơi tải dữ liệu và mã nguồn.}
 
 
 \end{document}
