@@ -75,7 +75,7 @@ def run_job(
     train_mask = (frame["split"] == "train").to_numpy()
     eval_frame = pd.concat(list(frames.values()), ignore_index=True)
     eval_x = np.concatenate([features[d] for d in frames]) if features is not None else None
-    keep = ~((eval_frame["domain"] == task.domain) & (eval_frame["split"] == "train"))
+    keep = eval_frame["split"] != "train"  # train rows of either domain are not evaluated
     if not evaluate_test:
         keep &= eval_frame["split"] != "test"
     keep = keep.to_numpy()
