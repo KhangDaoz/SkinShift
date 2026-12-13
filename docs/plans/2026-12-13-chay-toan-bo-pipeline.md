@@ -118,7 +118,7 @@ Nếu trễ mốc 17h30, cắt theo thứ tự trong proposal: giảm số backb
 ## Rủi ro và câu hỏi mở
 
 - **Thời gian:** viết mới toàn bộ code trong ngày nộp rất sát. Mốc 16h là điểm quyết định cắt phạm vi.
-- **Chờ cấp GPU:** khi thử ngày 13/12, một kernel GPU chạy ngay, còn kernel thứ hai ở trạng thái `QUEUED` hơn 6 phút, kể cả sau khi kernel đầu đã xong. Nếu kernel GPU còn `QUEUED` sau 15 phút, xóa nó bằng `kaggle kernels delete -y` rồi push lại, tối đa 3 lần. (Ngưỡng ban đầu là 3 phút; xem Nhật ký.) Lệnh xóa xóa mọi version của kernel, nên output của các version trước phải được tải về `runs/` trước khi xóa. Không mở notebook GPU trên web trong lúc chạy chuỗi. Quota GPU mỗi tuần là 30 giờ; cả chuỗi dùng khoảng 3 giờ, cộng thêm smoke test.
+- **Chờ cấp GPU:** khi thử ngày 13/12, một kernel GPU chạy ngay, còn kernel thứ hai ở trạng thái `QUEUED` hơn 6 phút, kể cả sau khi kernel đầu đã xong. Nếu kernel GPU còn `QUEUED` sau 5 phút, push thêm một version mới, tối đa 3 lần. Không xóa kernel: xóa làm mất chỗ trong hàng chờ và gây lỗi 429 (xem Nhật ký). Không mở notebook GPU trên web trong lúc chạy chuỗi. Quota GPU mỗi tuần là 30 giờ; cả chuỗi dùng khoảng 3 giờ, cộng thêm smoke test.
 - **Thời gian fit:** ước tính dựa trên thời gian fit đo được với lưới nhỏ. XGBoost tới 1.000 cây và SVM với $C$ lớn có thể chậm hơn. Đo lại ở bước B3 trước khi chạy chính thức.
 
 ## Kết quả
@@ -133,4 +133,5 @@ Chưa có.
 - 2026-12-13: xong A0–A8. 12 unit test pass. Mọi script chạy `--smoke --device cpu` tới hết, trừ `extract_derm_foundation.py` (máy cá nhân không cài TensorFlow) và đường chạy `torchrun` của `train_*` (cần GPU); hai phần này kiểm ở B3. Kernel được sinh bởi `kaggle/run_chain.py` vào `kaggle/build/` (Git bỏ qua) thay vì commit từng thư mục `kaggle/<kernel>/`.
 - 2026-12-13: smoke G1 version 1: bốn backbone PyTorch chạy được trên GPU (467 ảnh trong khoảng 20 giây). Derm Foundation lỗi vì SavedModel chỉ chạy trên CPU, mất khoảng 6 giây mỗi ảnh. Bỏ Derm Foundation theo [ADR 0007](../decisions/0007-bo-derm-foundation.md). G1 chạy `torchrun` trên 2 card. G1 bị `QUEUED` quá 3 phút hai lần, lần push thứ ba thì chạy.
 - 2026-12-13: quy tắc xóa và push lại kernel GPU sau 3 phút `QUEUED` không hiệu quả. G1 và G2 lần lượt bị xóa 2 và 3 lần, và sau lần thứ ba Kaggle trả lỗi 429 (rate limit). Kernel GPU thường phải chờ hơn 3 phút mới được cấp máy, và xóa kernel làm mất chỗ trong hàng chờ. Đổi ngưỡng thành 15 phút, poll 60 giây một lần, và thêm thử lại với backoff khi gặp 429.
+- 2026-12-13: G2 và G3 đều kẹt `QUEUED` ở version đầu (G2 hơn 50 phút), dù Active Events không có phiên GPU nào khác. Push thêm một version mà không xóa kernel thì cả hai được cấp GPU ngay. Bộ điều phối đổi sang cách này, sau 5 phút `QUEUED`.
 - 2026-12-13: các điểm triển khai chưa ghi trong ADR. TabPFN dùng số chiều PCA tốt nhất của XGBoost cùng kernel. Learning curve giữ PCA fit trên toàn bộ phần train của fold. Dự đoán không tính trên hàng train.
