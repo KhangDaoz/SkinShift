@@ -218,6 +218,7 @@ def main() -> None:
             h3[family] = _contrast(scores["baseline"], scores["shift"], keys)
 
         fixed = {"baseline": {}, "shift": {}}
+        ham_fixed = {}
         triage = {}
         ham_ba, pad_ba = {}, {}
         predictions = []
@@ -226,13 +227,24 @@ def main() -> None:
             features = _features(args.inputs, frame, b)
             triage[b] = {}
             for setting, train in [("shift", ht), ("baseline", pad[pad.split == "train"])]:
-                x, z = _matrices(features, train, test, best["pca_dim"], run.seed)
+                evaluation = pd.concat([test, htest]) if setting == "shift" else test
+                x, z = _matrices(features, train, evaluation, best["pca_dim"], run.seed)
                 lr = _fit(cfg, best["C"], x, train)
                 pred = lr.predict(z)
-                fixed[setting][b] = _ba(wp, test, pred)
-                rows = pd.DataFrame(lr.predict_proba(z), columns=PROBA_COLUMNS, index=test.index)
+                fixed[setting][b] = _ba(wp, test, pred[: len(test)])
+                if setting == "shift":
+                    ham_fixed[b] = _ba(wh, htest, pred[len(test) :])
+                rows = pd.DataFrame(
+                    lr.predict_proba(z), columns=PROBA_COLUMNS, index=evaluation.index
+                )
                 predictions.append(
-                    rows.assign(backbone=b, setting=setting, y_true=test.label, y_pred=pred)
+                    rows.assign(
+                        backbone=b,
+                        setting=setting,
+                        domain=evaluation.domain,
+                        y_true=evaluation.label,
+                        y_pred=pred,
+                    )
                 )
             for variant in ("shift", "shift_prior", "baseline"):
                 path = f"chosen/{b}/{variant}.csv"
@@ -244,6 +256,7 @@ def main() -> None:
         pd.concat(predictions).to_csv(run.output_dir / "predictions.csv")
         h3["fixed_lr"] = _contrast(fixed["baseline"], fixed["shift"], keys)
         metrics.update(h3=h3, gap=_contrast(ham_ba, pad_ba, ("ham", "pad", "gap")), triage=triage)
+        metrics["gap_fixed_lr"] = _contrast(ham_fixed, fixed["shift"], ("ham", "pad", "gap"))
         metrics["budget"] = _budget(run, _features(args.inputs, frame, "siglip2_base"), cal, test)
     write_json(run.output_dir / "metrics.json", metrics)
     finish_run(run)
