@@ -92,8 +92,8 @@ Mỗi kernel gắn output của kernel trước qua `kernel_sources` và chỉ �
 
 ### C. Lần chạy chính thức
 
-- [ ] C1. Merge nhánh vào `main` qua PR, gắn tag `results-v2` trên commit đã merge.
-- [ ] C2. Push chuỗi kernel với `GIT_REF = results-v2` theo thứ tự ở trên.
+- [ ] C1. Gắn tag `results-v3` trên commit của nhánh `feat/pipeline-end-to-end` (không merge trước, xem Nhật ký).
+- [ ] C2. Push chuỗi kernel với `GIT_REF = results-v3` theo thứ tự ở trên.
 - [ ] C3. Tải output mỗi kernel bằng `kaggle kernels output` vào một thư mục mới `runs/kaggle-<kernel>-v<version>/`.
 - [ ] C4. Ghi bảng kết quả H1–H4, tag, slug và version của các kernel vào mục Kết quả.
 
@@ -111,7 +111,7 @@ Nếu trễ mốc 17h30, cắt theo thứ tự trong proposal: giảm số backb
 ## Tiêu chí hoàn thành
 
 - `ruff format`, `ruff check` và `pytest` không lỗi. Mọi script chạy `--smoke --device cpu` tới hết.
-- Mọi kernel chạy từ tag `results-v2` và ở trạng thái `complete`.
+- Mọi kernel chạy từ tag `results-v3` và ở trạng thái `complete`.
 - Mỗi output có `run.json`, `log.txt` và dự đoán từng mẫu. E1, E2 và E3 có `metrics.json` kèm khoảng tin cậy 95%.
 - ADR 0001–0006 đã được thành viên nhóm duyệt.
 
@@ -135,4 +135,5 @@ Chưa có.
 - 2026-12-13: quy tắc xóa và push lại kernel GPU sau 3 phút `QUEUED` không hiệu quả. G1 và G2 lần lượt bị xóa 2 và 3 lần, và sau lần thứ ba Kaggle trả lỗi 429 (rate limit). Kernel GPU thường phải chờ hơn 3 phút mới được cấp máy, và xóa kernel làm mất chỗ trong hàng chờ. Đổi ngưỡng thành 15 phút, poll 60 giây một lần, và thêm thử lại với backoff khi gặp 429.
 - 2026-12-13: G2 và G3 đều kẹt `QUEUED` ở version đầu (G2 hơn 50 phút), dù Active Events không có phiên GPU nào khác. Push thêm một version mà không xóa kernel thì cả hai được cấp GPU ngay. Bộ điều phối đổi sang cách này, sau 5 phút `QUEUED`.
 - 2026-12-13: xong B3. Chuỗi smoke chạy hết trên Kaggle từ nhánh `feat/pipeline-end-to-end` (commit `feab608` cho G2 trở đi), mọi kernel ở trạng thái `complete`, kể cả `torchrun` trên 2 card T4 ở G1, G2, G3. Log chuỗi: `runs/kaggle-chain-20261213T081831Z.json`. Smoke chỉ có khoảng 470 ảnh nên chưa đo được thời gian fit của lần chạy đầy đủ.
+- 2026-12-13: lần chạy chính thức từ `results-v2` (commit `5489747`): K0, G1 và 4 kernel P1 xong, nhanh hơn ước tính (G1 5 phút, mỗi P1 6–8 phút). G2 (version 3) lỗi sau 66 phút: cách chia job đưa cả 4 job học trên HAM10000 vào tiến trình 0, tiến trình 1 xong sớm rồi chờ quá timeout mặc định 30 phút của `torch.distributed`. Kết quả G2 mất vì chưa được gộp. Sửa: timeout 10 giờ, chia đều job HAM10000 và PAD-UFES-20 cho hai tiến trình (G2 và G3). Gắn tag mới `results-v3` và chạy lại cả chuỗi từ K0, để mọi kết quả đến từ một tag. `results-v2` không dùng cho báo cáo.
 - 2026-12-13: các điểm triển khai chưa ghi trong ADR. TabPFN dùng số chiều PCA tốt nhất của XGBoost cùng kernel. Learning curve giữ PCA fit trên toàn bộ phần train của fold. Dự đoán không tính trên hàng train.
