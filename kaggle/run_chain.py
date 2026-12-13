@@ -152,8 +152,10 @@ def status(slug: str) -> str:
     return match.group(1).upper() if match else out.strip()
 
 
-def push(path: Path) -> int:
-    out = kaggle("kernels", "push", "-p", str(path))
+def push(path: Path, gpu: bool) -> int:
+    """Push a kernel; GPU kernels ask for T4 x2 explicitly instead of the default accelerator."""
+    extra = ["--accelerator", "NvidiaTeslaT4"] if gpu else []
+    out = kaggle("kernels", "push", "-p", str(path), *extra)
     match = re.search(r"version (\d+)", out)
     if not match:
         raise RuntimeError(f"Push failed for {path}: {out}")
@@ -205,7 +207,7 @@ def main() -> None:
         log_path.write_text(json.dumps(chain, indent=2) + "\n")
 
     def start(k: str) -> None:
-        version = push(paths[k])
+        version = push(paths[k], specs[k]["gpu"])
         running[k] = {"version": version, "pushed": time.time(), "retries": 0}
         chain["kernels"][k] = {"slug": specs[k]["slug"], "version": version, "status": "PUSHED"}
         print(f"push {k} {specs[k]['slug']} v{version}", flush=True)
