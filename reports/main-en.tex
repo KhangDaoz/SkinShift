@@ -533,33 +533,7 @@ We report balanced accuracy, class recall and macro-F1 on the same test set. The
 The workstation has an NVIDIA RTX 4090 with 24 GB of GPU memory, 20 CPU threads and 31 GB of RAM. The run used Python 3.12.3, PyTorch 2.14.1 (CUDA 12.6), timm 1.0.32, Transformers 5.27.1, scikit-learn 1.9.1, XGBoost 3.3.0 and TabPFN 10.3.0 with v2.5 weights. Extracting features for 12,056 images took 38.9 seconds for EfficientNet-B3, 34.4 for DINOv3 ConvNeXt-T, 27.9 for DINOv3 ViT and 21.7 for SigLIP~2.
 
 \section{Code organization and experimental workflow}
-The code separates shared modules from entry-point scripts, and every script reads its hyperparameters from a configuration file rather than from the code. Table~\ref{tab:workflow} lists the scripts in the order in which they run. E1 trains the classifiers of each backbone separately and aggregates the selection scores, which fix the backbone of E2 and the source model of E3. The last step generates every table and figure of Chapter~5 from saved outputs, so no number is copied by hand.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Scripts of the experimental workflow}
-  \label{tab:workflow}
-  \small
-  \begin{tabularx}{\linewidth}{@{}rlL@{}}
-    \toprule
-    Step & Script & Purpose \\
-    \midrule
-    1 & \texttt{prepare\_splits} & Split both datasets by lesion or patient \\
-    2 & \texttt{extract\_features} & Extract frozen features with the four backbones \\
-    3 & \texttt{train\_domain\_shift} & E1: select and evaluate source and target models for each backbone \\
-    4 & \texttt{collect\_domain\_shift} & Aggregate E1 and choose the backbone for E2 and E3 \\
-    5 & \texttt{train\_clinical} & E2: compare image, clinical and combined inputs \\
-    6 & \texttt{collect\_clinical} & Aggregate E2 by sharpness group \\
-    7 & \texttt{evaluate\_conformal} & E3: conformal prediction in four calibration scenarios \\
-    8 & \texttt{analyze\_errors} & Confusion matrices, confident errors, subgroups and domain separation \\
-    9 & \texttt{analyze\_shift} & Follow-up: fixed LR comparison, screening and label budget \\
-    10 & \texttt{analyze\_transfer} & Follow-up: independent calibration, calibration size, CORAL and repeated fits \\
-    11 & \texttt{report\_results} & Tables and figures from saved outputs \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-All runs use seed 2026 and the locked software environment. Each run writes to a new output directory that records the command, the library versions and hashes of the input files, together with the metrics, their confidence intervals and the predictions for every image. The test sets enter only after model selection. Steps 1--8 and 11 form the main run, 20261213T114711Z. Step~9 ran twice, as 20261213T144133Z and as 20261213T145429Z with the expanded LR grid and the source gap of Section~\ref{sec:h3-control}, and step~10 ran as 20261213T150838Z. HAM10000 and PAD-UFES-20 are obtained from their original repositories~\cite{tschandl2018ham10000,pacheco2020padufes20}, and the DINOv3 and TabPFN weights require access approval from their providers.
+The code separates shared modules from scripts, and every script reads its hyperparameters from a configuration file. The scripts run in the order of Chapter~3, from data splitting and feature extraction through experiments E1--E3 to error analysis, and the tables and figures of Chapter~5 are generated from saved outputs. All runs use seed 2026 and record their command, library versions, input hashes, metrics and per-image predictions. The main results come from run 20261213T114711Z and the follow-up analyses from runs 20261213T144133Z, 20261213T145429Z and 20261213T150838Z.
 
 \section{Hyperparameter settings}
 Logistic regression, KNN, SVM and XGBoost each draw 30 configurations from the search space in Table~\ref{tab:grid}, and TabPFN uses one configuration, where $\log[a,b]$ denotes uniform sampling on a logarithmic scale. XGBoost runs for up to 1,000 rounds and stops after 50 rounds without improvement on a 10\% group holdout from the fitting data.
