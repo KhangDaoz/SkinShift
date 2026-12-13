@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from skinshift.data.common import CLASSES
-from skinshift.evaluation.metrics import bootstrap_metrics
+from skinshift.evaluation.metrics import bootstrap_metrics, confusion, from_confusion, group_index
 from skinshift.evaluation.results import align, load_results, pick_best, predictions
 from skinshift.models.search import INPUTS
 from skinshift.runtime import base_parser, load_config, start_run, write_json
@@ -59,16 +59,37 @@ def main() -> None:
         metrics["subsets"][subset]["class_counts"] = dict(
             zip(CLASSES, np.bincount(y[mask], minlength=len(CLASSES)).tolist(), strict=True)
         )
-    # Gain from clinical data on blurry minus gain on sharp images (H2), same resamples are
-    # not shared across subsets, so this is reported as a point difference only.
+    # H2: gain from clinical data on blurry images minus the gain on sharp images, with a CI
+    # from resampling patients of the whole test set (both subsets move together).
+    members = group_index(groups)
+    rng = np.random.default_rng(int(config["seed"]))
     for s in SETTINGS:
-        key = f"{s}: both - image"
-        if key in contrasts:
-            gains = {
-                sub: metrics["subsets"][sub]["contrasts"][key]["balanced_accuracy"]["value"]
-                for sub in ("sharp", "blurry")
-            }
-            metrics[f"{s}: gain blurry - gain sharp"] = gains["blurry"] - gains["sharp"]
+        if f"{s}-both" not in preds:
+            continue
+        both, image = preds[f"{s}-both"], preds[f"{s}-image"]
+
+        def gain_diff(idx: np.ndarray, both=both, image=image) -> float:
+            gains = {}
+            for sub in ("sharp", "blurry"):
+                m = idx[sharpness[idx] == sub]
+                gains[sub] = (
+                    from_confusion(confusion(y[m], both[m]))["balanced_accuracy"]
+                    - from_confusion(confusion(y[m], image[m]))["balanced_accuracy"]
+                )
+            return gains["blurry"] - gains["sharp"]
+
+        point = gain_diff(np.arange(len(y)))
+        draws = []
+        for _ in range(int(config["n_boot"])):
+            pick = rng.integers(0, len(members), len(members))
+            draws.append(gain_diff(np.concatenate([members[k] for k in pick])))
+        low, high = np.nanpercentile(draws, [2.5, 97.5])
+        metrics[f"{s}: gain blurry - gain sharp"] = {
+            "value": point,
+            "ci_low": float(low),
+            "ci_high": float(high),
+            "metric": "balanced_accuracy",
+        }
     write_json(out / "metrics.json", metrics)
     _plot(metrics, out)
     log.info("Done")
