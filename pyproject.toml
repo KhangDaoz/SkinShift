@@ -5,8 +5,10 @@ description = "Training code for SkinShift skin lesion classification under derm
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "joblib>=1.4",
     "matplotlib>=3.9",
     "numpy>=2.0",
+    "opencv-python-headless>=4.10",
     "pandas>=2.2",
     "pillow>=11.0",
     "scikit-learn>=1.6,<1.10",  # tabpfn 10.x breaks on 1.10
