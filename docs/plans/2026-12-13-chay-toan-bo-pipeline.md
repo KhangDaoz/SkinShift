@@ -1,6 +1,6 @@
 # Chạy toàn bộ pipeline từ dữ liệu tới báo cáo
 
-- **Trạng thái:** Nháp
+- **Trạng thái:** Đang làm
 - **Người phụ trách:** ptit
 - **Ngày tạo:** 2026-12-13
 - **Hạn:** 2026-12-13, 23h
@@ -47,7 +47,7 @@ S0 prepare_splits ──► S1 extract_features ──► S2 train_domain_shift 
 | S5 | `collect_clinical.py` | S4 | `chosen.json`, `metrics.json`, hình E2 | CPU |
 | S6 | `evaluate_conformal.py` | S3 | `metrics.json`, `alpha_curve.csv`, hình E3 | CPU |
 | S7 | `analyze_errors.py` | S0, S1, S3 | `metrics.json`, `confident_errors.csv`, `all_models_wrong.csv`, hình | CPU |
-| S8 | `report_results.py` | S3, S5, S6 | `results.md`, `figures/` | CPU |
+| S8 | `report_results.py` | S3, S5, S6, S7 | `results.md`, `figures/` | CPU |
 
 S4, S6 và S7 chỉ phụ thuộc S3 nên chạy song song được. S2 có thể chia theo backbone thành nhiều tiến trình chạy song song nếu đủ VRAM, rồi S3 gom lại qua `--inputs`.
 
@@ -163,3 +163,12 @@ S4, S6 và S7 chỉ phụ thuộc S3 nên chạy song song được. S2 có th�
   - `model.joblib` đo trên dữ liệu giả cùng kích thước: TabPFN 252 MB, SVM đã hiệu chuẩn 107 MB, KNN 14 MB, XGBoost 6 MB, LR dưới 1 MB.
   - Một lần chạy đầy đủ cần khoảng 3 GB: đặc trưng 185 MB, E1 khoảng 1,8 GB, E2 khoảng 0,9 GB, phần còn lại không đáng kể.
   - Hai lần chạy đầy đủ cộng các lần smoke cần dưới 8 GB, vừa với dung lượng còn trống. Nếu thiếu, `uv cache prune` giải phóng được một phần trong 12 GB cache của uv.
+- 2026-12-13: viết xong mục A và B. Thêm theo yêu cầu bổ sung:
+  - `predictions.csv` ghi `id`, `group`, `split`, `y_true`, `y_pred` và xác suất 5 lớp.
+  - `model.joblib` lưu cả Pipeline. XGBoost lưu thêm `model.json`.
+  - S2 và S4 nhận `--resume`, bỏ qua thư mục bộ phân loại đã có `best.json`.
+- 2026-12-13: smoke S0–S8 chạy hết trên CUDA. Đo trên dữ liệu thật (thư mục `runs/timing/`, không dùng cho báo cáo):
+  - S0: khoảng 6 phút, chủ yếu do đọc ảnh từ đĩa lần đầu.
+  - S1: 2,6 phút cho 4 backbone (EfficientNet-B3 70 giây, ba backbone còn lại 26–34 giây).
+  - S2 với 4 lần thử, một backbone (DINOv3 ViT-B/16), không learning curve: 7,3 phút. Phần lớn thời gian là PCA dạng full SVD và refit. Một lần fit SVM trên train HAM10000 mất tối đa 50 giây, XGBoost tối đa 11 giây, TabPFN 19 giây.
+  - Ước lượng chạy đầy đủ: S2 khoảng 25 phút khi chạy 4 tiến trình song song, S4 khoảng 30–40 phút, cả chuỗi khoảng 1,5 giờ. Kịp hạn nên giữ nguyên phạm vi, không cắt theo mục C.
