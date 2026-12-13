@@ -118,7 +118,7 @@
 
 \chapter*{Tóm tắt}
 \addcontentsline{toc}{chapter}{Tóm tắt}
-Mô hình phân loại tổn thương da học trên ảnh soi da hoạt động ra sao trên ảnh điện thoại? Nhóm so sánh các mô hình học trên 6.957 ảnh HAM10000 với các mô hình học trên PAD-UFES-20, cùng đánh giá trên 470 ảnh điện thoại của 277 bệnh nhân. Thí nghiệm dùng bốn bộ mã hóa ảnh giữ nguyên trọng số, bảy bộ phân loại và năm nhóm chẩn đoán chung. Mô hình học trên ảnh soi da có độ chính xác cân bằng (trung bình độ nhạy của các lớp) thấp hơn 0,24--0,31. Cả bốn khoảng tin cậy 95\% từ bootstrap ghép cặp theo bệnh nhân đều loại trừ 0. Độ nhạy của nhóm dày sừng quang hóa và ung thư biểu mô tế bào vảy đạt tối đa 0,10. Với TabPFN và số chiều đặc trưng chọn riêng cho từng đầu vào, khi đổi miền, việc thêm tuổi và vị trí tổn thương đi kèm mức tăng 0,069 [0,015 đến 0,125]. Mức tăng tương ứng với hồi quy logistic là 0,009 [$-0{,}024$ đến 0,044]. Cả hai phép so sánh đều chưa cho thấy lợi ích lớn hơn trên ảnh mờ. Với mục tiêu bao phủ 90\%, hiệu chuẩn lại trên 464 ảnh điện thoại nâng độ bao phủ của tập dự đoán từ 63,0\% lên 88,5\%, đồng thời tăng số nhãn trung bình từ 1,63 lên 2,94. Tập sau hiệu chuẩn chứa đúng nhãn ung thư hắc tố ở 9 trong 16 ảnh thuộc lớp này. Quy tắc cảnh báo rộng hơn đánh dấu 15 trong 16 ảnh nhưng cũng cảnh báo trên 92 trong 108 ảnh lành tính. Phép so sánh giữa hai bộ dữ liệu bao gồm cả khác biệt về cách chụp, quần thể và cách gán nhãn.
+Mô hình phân loại tổn thương da học trên ảnh soi da hoạt động ra sao trên ảnh điện thoại? Nhóm so sánh các mô hình học trên 6.957 ảnh HAM10000 với các mô hình học trên PAD-UFES-20, cùng đánh giá trên 470 ảnh điện thoại của 277 bệnh nhân. Thí nghiệm dùng bốn bộ mã hóa ảnh giữ nguyên trọng số, bảy bộ phân loại và năm nhóm chẩn đoán chung. Mô hình học trên ảnh soi da có độ chính xác cân bằng (trung bình độ nhạy của các lớp) thấp hơn 0,24--0,31. Cả bốn khoảng tin cậy 95\% từ bootstrap ghép cặp theo bệnh nhân đều loại trừ 0. Khi chỉ dùng ảnh với hồi quy logistic và 128 thành phần chính, mức suy giảm là 0,264--0,288. Cả sáu khoảng tin cậy cho hiệu hai mức suy giảm đều chứa 0. Trong thí nghiệm chính, mô hình nguồn đạt độ nhạy tối đa 0,10 ở lớp gộp dày sừng quang hóa và ung thư biểu mô tế bào vảy (AK/SCC). Với TabPFN và số chiều đặc trưng chọn riêng cho từng đầu vào, khi đổi miền, việc thêm tuổi và vị trí tổn thương đi kèm mức tăng 0,069 [0,015 đến 0,125]. Tuy nhiên, số ảnh AK/SCC nhận đúng giảm từ 22 xuống 2 trong 176 ảnh. Mức tăng độ chính xác cân bằng tương ứng với hồi quy logistic là 0,009 [$-0{,}024$ đến 0,044]. Cả hai phép so sánh đều chưa cho thấy lợi ích lớn hơn trên ảnh mờ. Với mục tiêu bao phủ 90\%, hiệu chuẩn lại trên 464 ảnh điện thoại nâng độ bao phủ của tập dự đoán từ 63,0\% lên 88,5\%, đồng thời tăng số nhãn trung bình từ 1,63 lên 2,94. Tập sau hiệu chuẩn chứa đúng nhãn ung thư hắc tố ở 9 trong 16 ảnh thuộc lớp này. Quy tắc cảnh báo rộng hơn đánh dấu 15 trong 16 ảnh nhưng cũng cảnh báo trên 92 trong 108 ảnh lành tính. Phép so sánh giữa hai bộ dữ liệu bao gồm cả khác biệt về cách chụp, quần thể và cách gán nhãn.
 
 \noindent Từ khóa: dịch chuyển miền, phân loại tổn thương da, conformal prediction, mô hình nền tảng
 
@@ -184,7 +184,7 @@ Mô hình phân loại tổn thương da học trên ảnh soi da hoạt động
 
 Ảnh điện thoại và ảnh soi da có thể ghi lại cùng một tổn thương ở độ phóng đại và điều kiện chiếu sáng khác nhau. Đề tài đánh giá mô hình học trên ảnh soi da khi phân loại ảnh điện thoại, xác định các nhóm chẩn đoán có nhiều lỗi nhất và đo tỷ lệ tập dự đoán chứa nhãn tham chiếu.
 
-Đề tài kết hợp hai bộ dữ liệu công khai, HAM10000 và PAD-UFES-20, với một pipeline gồm backbone tiền huấn luyện giữ nguyên trọng số, bộ phân loại kinh điển và conformal prediction. Giữ nguyên trọng số backbone giúp mọi phép so sánh đủ nhẹ để lặp lại kèm khoảng tin cậy theo bệnh nhân. Báo cáo có bốn đóng góp. Thứ nhất, một quy trình phòng rò rỉ dữ liệu chia cả hai bộ theo tổn thương hoặc bệnh nhân và chọn mọi mô hình chỉ trên miền huấn luyện của nó. Thứ hai, mức suy giảm được đo cho bốn backbone kèm khoảng tin cậy ghép cặp. Mức suy giảm cũng được so giữa các backbone khác nhau chủ yếu ở kiến trúc hoặc phương thức tiền huấn luyện. Thứ ba, đề tài kiểm chứng thông tin lâm sàng có giúp nhiều hơn trên ảnh mờ không. Thứ tư, đề tài kiểm chứng độ bao phủ của conformal prediction có còn đúng khi chuyển từ ảnh soi da sang ảnh điện thoại không. Phạm vi chi tiết đặt ở Mục~\ref{sec:pham-vi}.
+Đề tài kết hợp hai bộ dữ liệu công khai, HAM10000 và PAD-UFES-20, với một pipeline gồm backbone tiền huấn luyện giữ nguyên trọng số, bộ phân loại kinh điển và conformal prediction. Nhóm lấy mẫu bootstrap theo tổn thương trên HAM10000 và theo bệnh nhân trên PAD-UFES-20. Báo cáo có bốn đóng góp. Thứ nhất, một quy trình phòng rò rỉ dữ liệu chia cả hai bộ theo tổn thương hoặc bệnh nhân và chọn mọi mô hình chỉ trên miền huấn luyện của nó. Thứ hai, mức suy giảm được đo cho bốn backbone kèm khoảng tin cậy ghép cặp. Mức suy giảm cũng được so giữa các backbone khác nhau chủ yếu ở kiến trúc hoặc phương thức tiền huấn luyện. Thứ ba, đề tài kiểm chứng thông tin lâm sàng có giúp nhiều hơn trên ảnh mờ không. Thứ tư, đề tài kiểm chứng độ bao phủ của conformal prediction có còn đúng khi chuyển từ ảnh soi da sang ảnh điện thoại không. Phạm vi chi tiết đặt ở Mục~\ref{sec:pham-vi}.
 
 Chương~1 phát biểu bài toán, nghiên cứu liên quan và giả thuyết. Chương~2 trình bày cơ sở lý thuyết. Chương~3 mô tả dữ liệu và phương pháp, Chương~4 mô tả triển khai, Chương~5 trình bày kết quả, phân tích lỗi và hạn chế.
 
@@ -322,9 +322,9 @@ Conformal prediction (CP) biến điểm số của một bộ phân loại bấ
   \label{eq:coverage}
 \end{equation}
 
-Hai hàm điểm thường dùng. Điểm LAC (least ambiguous set-valued classifier) là $s(\mathbf{x}, y) = 1 - \hat p_y(\mathbf{x})$, tương ứng với việc đặt ngưỡng dưới cho xác suất của từng nhãn. Điểm APS (adaptive prediction sets) cộng xác suất của mọi nhãn có xác suất không nhỏ hơn nhãn $y$, $s(\mathbf{x}, y) = \sum_{k : \hat p_k \ge \hat p_y} \hat p_k(\mathbf{x})$. Điểm này cho tập lớn hơn với đầu vào bất định và độ bao phủ đều hơn giữa các lớp~\cite{angelopoulos2021gentle}.
+LAC (\textit{least ambiguous set-valued classifier}) dùng điểm $s(\mathbf{x},y)=1-\hat p_y(\mathbf{x})$. APS (\textit{adaptive prediction sets}) cộng xác suất của các nhãn có xác suất từ $\hat p_y$ trở lên, tức $s(\mathbf{x},y)=\sum_{k:\hat p_k\geq\hat p_y}\hat p_k(\mathbf{x})$~\cite{angelopoulos2021gentle}.
 
-Phương trình~\eqref{eq:coverage} xét độ bao phủ biên trên ảnh. Lớp hiếm có thể có độ bao phủ thấp hơn. Mondrian dùng ngưỡng riêng và giả định tính hoán đổi trong từng lớp~\cite{angelopoulos2021gentle}. Nhiều ảnh của cùng tổn thương hoặc bệnh nhân và dịch chuyển miền có thể vi phạm giả định này. Khi đó, cận của độ bao phủ phụ thuộc vào khác biệt phân phối~\cite{barber2023conformal}.
+Phương trình~\eqref{eq:coverage} xét độ bao phủ biên. Ngưỡng Mondrian riêng cho từng lớp đòi hỏi tính hoán đổi trong lớp đó~\cite{angelopoulos2021gentle}. Nhiều ảnh của cùng bệnh nhân và dịch chuyển miền có thể vi phạm giả định này và làm suy yếu bảo đảm về độ bao phủ~\cite{barber2023conformal}.
 
 % ================= CHƯƠNG 3 =================
 \chapter{Dữ liệu và phương pháp}
@@ -511,7 +511,7 @@ Với mỗi backbone, bước chọn cấu hình chọn số chiều PCA, bộ p
 
 E1 (H1, H3) chấm hai mô hình trên test PAD-UFES-20 cho mỗi backbone: mô hình nguồn học trên HAM10000 và mô hình đích học trên PAD-UFES-20, cả hai dùng đặc trưng ảnh và tập trường lâm sàng chung. Mức suy giảm là hiệu ghép cặp đích trừ nguồn. Biến thể thứ ba áp dụng prior shift adjustment ở phương trình~\eqref{eq:prior-shift} lên mô hình nguồn, với $\pi_T$ lấy từ train PAD-UFES-20, tức prior lý tưởng dựa trên nhãn miền đích, và $\pi_S$ là prior mô hình thực sự dùng: prior đều với bộ phân loại có cân bằng lớp, tỷ lệ lớp train HAM10000 với bộ còn lại. Phép so sánh này kiểm tra một quy tắc hiệu chỉnh và chưa tách được đóng góp riêng của từng nguyên nhân.
 
-H3 được kiểm định trên ba cặp backbone, mỗi cặp giữ cố định phần lớn các yếu tố khác (Bảng~\ref{tab:backbone}). Cặp kiến trúc gồm DINOv3 ConvNeXt-T và DINOv3 ViT-B/16, cùng phương thức và dữ liệu tiền huấn luyện. Cặp phương thức tiền huấn luyện gồm DINOv3 ViT-B/16 và SigLIP~2 B/16, cùng kiến trúc ViT-B/16 và kích thước ảnh vào. Cặp thứ ba, EfficientNet-B3 và DINOv3 ConvNeXt-T, so tiền huấn luyện có nhãn với tự giám sát trong cùng họ CNN. Với mỗi cặp, đại lượng kiểm định là hiệu mức suy giảm giữa hai backbone, tính ghép cặp trên cùng ảnh test và cùng các mẫu bootstrap. H3 được ủng hộ cho một yếu tố khi khoảng tin cậy 95\% của hiệu này không chứa 0. Ba cặp được xác định theo yếu tố mà chúng thay đổi, không theo kết quả, và cả sáu hiệu ghép cặp đều được báo cáo. Các cặp không cô lập hoàn toàn một yếu tố: ConvNeXt-T có khoảng 29 triệu tham số so với 86 triệu của ViT-B/16, DINOv3 và SigLIP~2 học trên hai bộ dữ liệu khác nhau (LVD-1689M và WebLI), còn EfficientNet-B3 học trên ImageNet-1k với ảnh vào 288. Cặp phương thức tiền huấn luyện vì vậy đo tác động chung của phương thức và dữ liệu. Mỗi backbone cũng giữ bộ phân loại và số chiều PCA được chọn riêng cho nó, nên mỗi hiệu còn chứa ảnh hưởng của phần phân loại được chọn.
+H3 được kiểm định trên ba cặp backbone, mỗi cặp giữ cố định phần lớn các yếu tố khác (Bảng~\ref{tab:backbone}). Cặp kiến trúc gồm DINOv3 ConvNeXt-T và DINOv3 ViT-B/16, cùng phương thức và dữ liệu tiền huấn luyện. Cặp phương thức tiền huấn luyện gồm DINOv3 ViT-B/16 và SigLIP~2 B/16, cùng kiến trúc ViT-B/16 và kích thước ảnh vào. Cặp thứ ba, EfficientNet-B3 và DINOv3 ConvNeXt-T, so tiền huấn luyện có nhãn với tự giám sát trong cùng họ CNN. Với mỗi cặp, đại lượng kiểm định là hiệu mức suy giảm giữa hai backbone, tính ghép cặp trên cùng ảnh test và cùng các mẫu bootstrap. Khoảng tin cậy 95\% loại trừ 0 cho thấy chênh lệch trong cặp đang xét. Muốn quy chênh lệch cho một yếu tố, cần giữ cố định các yếu tố khác. Ba cặp được xác định theo yếu tố mà chúng thay đổi, không theo kết quả, và cả sáu hiệu ghép cặp đều được báo cáo. Các cặp không cô lập hoàn toàn một yếu tố: ConvNeXt-T có khoảng 29 triệu tham số so với 86 triệu của ViT-B/16, DINOv3 và SigLIP~2 học trên hai bộ dữ liệu khác nhau (LVD-1689M và WebLI), còn EfficientNet-B3 học trên ImageNet-1k với ảnh vào 288. Cặp phương thức tiền huấn luyện vì vậy đo tác động chung của phương thức và dữ liệu. Mỗi backbone cũng giữ bộ phân loại và số chiều PCA được chọn riêng cho nó, nên mỗi hiệu còn chứa ảnh hưởng của phần phân loại được chọn.
 
 E2 (H2) so sánh đặc trưng ảnh, thông tin lâm sàng và đầu vào kết hợp trên backbone chính. Mô hình nguồn dùng tuổi và vị trí tổn thương. Mô hình đích dùng thêm sáu triệu chứng. Nhóm chọn cấu hình riêng cho từng đầu vào. Phân tích bổ sung cố định họ bộ phân loại và chọn lại số chiều PCA cho từng đầu vào có ảnh. Trung vị độ nét trên tập huấn luyện PAD-UFES-20 chia ảnh kiểm thử thành hai nhóm. Để xét H2, nhóm lấy mức tăng trên ảnh mờ trừ mức tăng trên ảnh nét.
 
@@ -527,7 +527,7 @@ Phân tích lỗi dùng năm công cụ: ma trận nhầm lẫn của hai mô h�
 \chapter{Triển khai}
 
 \section{Môi trường và công cụ}
-Bảng~\ref{tab:moi-truong} mô tả sáu bước chính trên Kaggle (một NVIDIA T4 và bốn nhân CPU). Hai lần chạy riêng trên Kaggle dùng T4 cho đối chứng TabPFN và CPU cho phân tích MEL. Các phân tích bổ sung còn lại chạy trên CPU ở máy cá nhân.
+Bảng~\ref{tab:moi-truong} mô tả sáu bước chính trên Kaggle (một NVIDIA T4 và bốn nhân CPU). Các lần chạy riêng trên Kaggle dùng T4 cho đối chứng TabPFN và CPU cho phân tích cảnh báo MEL và đối chứng H3 chỉ dùng ảnh. Các phân tích bổ sung còn lại chạy trên CPU ở máy cá nhân.
 
 \begin{table}[htbp]
   \centering
@@ -550,10 +550,10 @@ Bảng~\ref{tab:moi-truong} mô tả sáu bước chính trên Kaggle (một NVI
   \par\smallskip{\footnotesize $^{*}$Đọc từ image CPU của Kaggle trong cùng ngày. \texttt{run.json} của lần chạy chưa ghi phiên bản các thư viện này.}
 \end{table}
 
-Toàn bộ pipeline chạy 2~giờ~6~phút trên Kaggle: 2~phút chia tập, 8~phút trích đặc trưng bốn backbone trên GPU, 79~phút chọn cấu hình và chạy E1, dưới 1~phút cho E3, 2~phút phân tích lỗi và 35~phút cho E2. Bước chọn cấu hình chiếm phần lớn thời gian vì 78 cấu hình cho mỗi backbone và mỗi miền chạy trên bốn nhân CPU.
+Toàn bộ pipeline chạy 2~giờ~6~phút trên Kaggle: 2~phút chia tập, 8~phút trích đặc trưng bốn backbone trên GPU, 79~phút chọn cấu hình và chạy E1, dưới 1~phút cho E3, 2~phút phân tích lỗi và 35~phút cho E2. Bước chọn cấu hình chiếm phần lớn thời gian với 78 cấu hình trong lưới và một cấu hình TabPFN bổ sung cho mỗi backbone và mỗi miền.
 
 \section{Tổ chức mã nguồn và quy trình thực nghiệm}
-Mã dùng chung nằm trong gói \texttt{src/skinshift/}: đọc dữ liệu và chia tập (\texttt{data/}), backbone và tiền xử lý dữ liệu bảng (\texttt{features/}), bộ phân loại và chọn cấu hình (\texttt{models/}), chỉ số, bootstrap, conformal prediction và prior shift adjustment (\texttt{evaluation/}). Mỗi bước ở Bảng~\ref{tab:script} là một script trong \texttt{scripts/}, siêu tham số đặt trong \texttt{configs/<script>.json}. Mọi script nhận cùng các tham số (\texttt{--data-dir}, \texttt{--output-dir}, \texttt{--config}, \texttt{--device}, \texttt{--smoke}) và ghi vào một thư mục mới \texttt{runs/<script>-<thời gian>/} kèm tệp \texttt{run.json} chứa commit Git, cấu hình, phiên bản các thư viện chính và mã băm SHA-256 của dữ liệu đầu vào. Script chọn hoặc đánh giá mô hình chỉ dùng tập test khi có \texttt{--evaluate-test}. Hạt giống ngẫu nhiên là 2026 ở mọi nơi. Script kernel \texttt{notebooks/kaggle\_pipeline.py} dùng \texttt{GIT\_REF} (đặt thành \texttt{e16d7ee} khi tái lập) và chạy sáu bước theo thứ tự. Unit test trong \texttt{tests/} kiểm tra chỉ số, bootstrap, conformal prediction và phép chia theo nhóm.
+Mã dùng chung nằm trong gói \texttt{src/skinshift/}: đọc dữ liệu và chia tập (\texttt{data/}), backbone và tiền xử lý dữ liệu bảng (\texttt{features/}), bộ phân loại và chọn cấu hình (\texttt{models/}), chỉ số, bootstrap, conformal prediction và prior shift adjustment (\texttt{evaluation/}). Mỗi bước ở Bảng~\ref{tab:script} là một script trong \texttt{scripts/}, siêu tham số đặt trong \texttt{configs/<script>.json}. Mọi script nhận cùng các tham số (\texttt{--data-dir}, \texttt{--output-dir}, \texttt{--config}, \texttt{--device}, \texttt{--smoke}) và ghi vào một thư mục mới \texttt{runs/<script>-<thời gian>/} kèm tệp \texttt{run.json} chứa commit Git, cấu hình, phiên bản các thư viện chính và mã băm SHA-256 của các tệp do script liệt kê. Script chọn hoặc đánh giá mô hình chỉ dùng tập test khi có \texttt{--evaluate-test}. Hạt giống ngẫu nhiên là 2026 ở mọi nơi. Script kernel \texttt{notebooks/kaggle\_pipeline.py} dùng \texttt{GIT\_REF} (đặt thành \texttt{e16d7ee} khi tái lập) và chạy sáu bước theo thứ tự. Unit test trong \texttt{tests/} kiểm tra chỉ số, bootstrap, conformal prediction và phép chia theo nhóm.
 
 \begin{table}[htbp]
   \centering
@@ -574,7 +574,7 @@ Mã dùng chung nằm trong gói \texttt{src/skinshift/}: đọc dữ liệu và
 \end{table}
 
 \section{Cấu hình siêu tham số}
-Bảng~\ref{tab:cau-hinh} liệt kê cấu hình được chọn cho từng backbone và miền huấn luyện. Bảng~\ref{tab:luoi} cho miền tìm kiếm đầy đủ. Hồi quy logistic hoặc TabPFN thắng ở mọi trường hợp. Trên HAM10000, hồi quy logistic chính quy hóa mạnh ($C = 0{,}01$) được chọn với 512 thành phần PCA, còn các mô hình học trên PAD-UFES-20 ưa 16--128 thành phần, phù hợp với tập huấn luyện nhỏ hơn. Cấu hình nguồn của ba backbone nằm ở số chiều PCA lớn nhất. Từ 256 lên 512 thành phần, độ chính xác cân bằng trên validation HAM10000 chỉ tăng 0,006--0,014, nên đường cong gần như đã phẳng. KNN, naive Bayes và rừng ngẫu nhiên thấp hơn cấu hình tốt nhất 0,1--0,3 ở cả hai miền.
+Bảng~\ref{tab:cau-hinh} liệt kê cấu hình được chọn cho từng backbone và miền huấn luyện. Bảng~\ref{tab:luoi} cho miền tìm kiếm đầy đủ. Hồi quy logistic hoặc TabPFN thắng ở mọi trường hợp. Trên HAM10000, hồi quy logistic chính quy hóa mạnh ($C = 0{,}01$) được chọn với 512 thành phần PCA, còn các mô hình học trên PAD-UFES-20 ưa 16--128 thành phần, phù hợp với tập huấn luyện nhỏ hơn. Cấu hình nguồn của ba backbone nằm ở số chiều PCA lớn nhất. Từ 256 lên 512 thành phần, độ chính xác cân bằng trên validation HAM10000 chỉ tăng 0,006--0,014, nên đường cong gần như đã phẳng.
 
 \begin{table}[htbp]
   \centering
@@ -597,6 +597,36 @@ Bảng~\ref{tab:cau-hinh} liệt kê cấu hình được chọn cho từng back
   \end{tabularx}
   \par\smallskip{\footnotesize BA: độ chính xác cân bằng trên validation HAM10000 (HAM10000) hoặc trung bình năm fold theo bệnh nhân trên train PAD-UFES-20 (PAD-UFES-20).}
 \end{table}
+
+Bảng~\ref{tab:classifiers} so sánh bảy họ bộ phân loại trước khi kiểm thử. Trên tập validation HAM10000 với SigLIP~2, điểm của TabPFN (0,742), hồi quy logistic (0,740) và SVM nhân RBF (0,736) cách nhau dưới 0,007. Trên các fold huấn luyện PAD-UFES-20, hồi quy logistic đứng đầu với cả hai backbone Transformer. Quy tắc quyết định tuyến tính cho kết quả cạnh tranh trên các đặc trưng tiền huấn luyện này. SVM phi tuyến và hai mô hình tổ hợp cây chưa cho thấy ưu thế nhất quán so với hồi quy logistic.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Độ chính xác cân bằng khi chọn cấu hình theo từng bộ phân loại}
+  \label{tab:classifiers}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\linewidth}{@{}Lrrrrrrr@{}}
+    \toprule
+    Backbone & LR & KNN & GNB & SVM & RF & XGB & TabPFN \\
+    \midrule
+    \multicolumn{8}{@{}l}{HAM10000, tập validation} \\
+    EfficientNet-B3 & 0,644 & 0,448 & 0,366 & 0,607 & 0,469 & 0,574 & 0,644 \\
+    DINOv3 ConvNeXt-T & 0,623 & 0,430 & 0,397 & 0,602 & 0,468 & 0,575 & 0,632 \\
+    DINOv3 ViT-B/16 & 0,740 & 0,561 & 0,458 & 0,711 & 0,588 & 0,677 & 0,708 \\
+    SigLIP~2 & 0,740 & 0,528 & 0,429 & 0,736 & 0,573 & 0,678 & 0,742 \\
+    \midrule
+    \multicolumn{8}{@{}l}{PAD-UFES-20, kiểm định chéo theo bệnh nhân trên tập huấn luyện} \\
+    EfficientNet-B3 & 0,616 & 0,392 & 0,495 & 0,529 & 0,494 & 0,535 & 0,649 \\
+    DINOv3 ConvNeXt-T & 0,630 & 0,389 & 0,562 & 0,553 & 0,501 & 0,555 & 0,666 \\
+    DINOv3 ViT-B/16 & 0,750 & 0,561 & 0,644 & 0,691 & 0,625 & 0,688 & 0,720 \\
+    SigLIP~2 & 0,767 & 0,569 & 0,662 & 0,669 & 0,649 & 0,675 & 0,745 \\
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip{\footnotesize LR là hồi quy logistic, GNB là Gaussian naive Bayes, RF là rừng ngẫu nhiên và XGB là XGBoost. Điểm PAD là trung bình năm fold. Mỗi ô là điểm chọn cấu hình, làm tròn đến ba chữ số thập phân.}
+\end{table}
+
+KNN và Gaussian naive Bayes không dùng trọng số lớp. Điểm thấp hơn có thể liên quan đến mất cân bằng lớp cũng như mức độ phù hợp của cách gán trọng số theo khoảng cách hoặc giả định độc lập có điều kiện. Lưới tìm kiếm cũng chỉ thử TabPFN ở một số chiều PCA. Vì vậy, thứ hạng chỉ áp dụng cho các cấu hình đã thử.
 
 Hình~\ref{fig:learning-curve} là learning curve của cấu hình nguồn được chọn với SigLIP~2. Cấu hình này dùng TabPFN, vốn dự đoán trên chính các dòng train nằm trong ngữ cảnh, nên điểm trên train luôn cao (quanh 0,96) và không dùng để đánh giá phương sai. Độ chính xác cân bằng trên validation tăng từ 0,59 với 10\% dữ liệu lên 0,74 với toàn bộ dữ liệu và chưa chững lại, nên thêm ảnh soi da có thể còn cải thiện mô hình trên miền nguồn.
 
@@ -630,7 +660,7 @@ Bảng~\ref{tab:e1} cho kết quả E1. Trên test HAM10000, mô hình nguồn �
     SigLIP~2 B/16 & 0{,}742 & 0{,}681 [0{,}633; 0{,}727] & 0{,}482 [0{,}439; 0{,}523] & 0{,}723 [0{,}664; 0{,}790] & 0{,}241 [0{,}174; 0{,}319] \\
     \bottomrule
   \end{tabularx}
-  \par\smallskip{\footnotesize Nguồn: học trên HAM10000. Đích: học trên PAD-UFES-20. Khoảng tin cậy từ 1.000 lần bootstrap theo bệnh nhân (PAD-UFES-20) hoặc theo tổn thương (HAM10000). Khoảng của mức suy giảm là ghép cặp.}
+  \par\smallskip{\footnotesize Nguồn: học trên HAM10000. Đích: học trên PAD-UFES-20. Khoảng tin cậy từ 1.000 lần bootstrap theo bệnh nhân (PAD-UFES-20) hoặc theo tổn thương (HAM10000). Mức suy giảm bằng BA đích trừ BA nguồn trên PAD, với khoảng ghép cặp.}
 \end{table}
 
 Suy giảm tập trung ở một số lớp (Bảng~\ref{tab:e1-recall}). Mô hình nguồn gần như không nhận ra AK/SCC trên ảnh điện thoại: recall 0,00--0,10, so với 0,64--0,72 của mô hình đích. Recall MEL của mô hình nguồn dao động từ 0,06 đến 0,50, nhưng với 16 ảnh MEL từ 11 bệnh nhân các giá trị này chỉ để mô tả. BCC và NEV giữ được phần lớn recall. Hai mô hình nguồn dùng ViT thậm chí nhận ra BCC nhiều hơn mô hình đích, đổi lại đoán BCC cho nhiều tổn thương AK/SCC (Mục~\ref{sec:phan-tich-loi}).
@@ -702,7 +732,7 @@ E2 dùng SigLIP~2, backbone có mô hình nguồn đạt độ chính xác cân 
 
 Thông tin lâm sàng giúp ích ở cả hai bối cảnh. Khi đổi miền, thêm tuổi và vị trí vào ảnh nâng độ chính xác cân bằng từ 0,375 lên 0,482, mức tăng ghép cặp 0{,}107 [0{,}055; 0{,}165]. Trong PAD-UFES-20, thêm các trường chung và sáu triệu chứng nâng từ 0,703 lên 0,824, mức tăng 0{,}121 [0{,}041; 0{,}188]. Đầu vào kết hợp cũng tốt hơn chỉ dùng lâm sàng ở cả hai bối cảnh, hơn 0,174 [0,126; 0,219] khi đổi miền và 0,108 [0,054; 0,169] khi cùng miền (hiệu ghép cặp). Các mức tăng này so sánh các cấu hình được chọn, vốn khác bộ phân loại. Ở cả hai bối cảnh, cấu hình chỉ ảnh dùng hồi quy logistic còn cấu hình kết hợp dùng TabPFN. Kết quả ủng hộ vế đầu H2 đối với các cấu hình đã chọn. Mục~\ref{sec:bo-sung} kiểm tra mức tăng trong từng họ bộ phân loại.
 
-Vế sau, mức tăng lớn hơn trên ảnh mờ, không được ủng hộ. Khi đổi miền, mức tăng là 0{,}128 trên ảnh nét và 0{,}096 trên ảnh mờ. Trong PAD-UFES-20, mức tăng là 0{,}108 và 0{,}119. Hiệu ghép cặp giữa hai mức tăng, ảnh mờ trừ ảnh nét, là $-0{,}032$ [$-0{,}160$; 0{,}081] khi đổi miền và 0{,}011 [$-0{,}151$; 0{,}149] khi cùng miền (tag \texttt{results-v1.2}). Cả hai khoảng đều chứa 0 nhưng quá rộng để kết luận hai mức tăng bằng nhau. Mô hình chỉ dùng ảnh cũng không kém rõ trên ảnh mờ. Hai nửa còn khác nhau về thành phần lớp: nửa mờ chứa 41 trong 58 ảnh NEV và 11 trong 16 ảnh MEL, nên độ nét và lớp bị gây nhiễu lẫn nhau.
+Vế sau, mức tăng lớn hơn trên ảnh mờ, không được ủng hộ. Khi đổi miền, mức tăng là 0{,}128 trên ảnh nét và 0{,}096 trên ảnh mờ. Trong PAD-UFES-20, mức tăng là 0{,}108 và 0{,}119. Hiệu ghép cặp giữa hai mức tăng, ảnh mờ trừ ảnh nét, là $-0{,}032$ [$-0{,}160$; 0{,}081] khi đổi miền và 0{,}011 [$-0{,}151$; 0{,}149] khi cùng miền (tag \texttt{results-v1.2}). Cả hai khoảng đều chứa 0 nhưng quá rộng để kết luận hai mức tăng bằng nhau. Mô hình chỉ dùng ảnh cũng không kém rõ trên ảnh mờ. Hai nửa còn khác nhau về thành phần lớp: nửa mờ chứa 41 trong 58 ảnh NEV và 11 trong 16 ảnh MEL, nên chỉ còn năm ảnh MEL nét. Một mẫu bootstrap theo bệnh nhân có thể thiếu cả năm ảnh này. Khi đó, nhóm ảnh nét chỉ tính trung bình recall trên bốn lớp, làm hạn chế khả năng diễn giải chênh lệch.
 
 \section{Ảnh hưởng của mô hình trích xuất đặc trưng}
 Mức suy giảm ở Bảng~\ref{tab:e1} từ 0,24 với DINOv3 ConvNeXt-T và SigLIP~2 đến 0,31 với EfficientNet-B3, và các khoảng tin cậy chồng lấn. Bảng~\ref{tab:h3} cho hiệu ghép cặp trên ba cặp kiểm định H3. Hiệu suy giảm dương nghĩa là A giảm nhiều hơn B. Kiến trúc không cho khác biệt phát hiện được: mức suy giảm của DINOv3 ViT-B/16 lớn hơn của DINOv3 ConvNeXt-T 0{,}035 [$-$0{,}055; 0{,}131]. Phương thức tiền huấn luyện cũng vậy: mức suy giảm của DINOv3 ViT-B/16 lớn hơn của SigLIP~2 0{,}035 [$-$0{,}055; 0{,}130], và của EfficientNet-B3 lớn hơn của DINOv3 ConvNeXt-T 0{,}067 [$-$0{,}025; 0{,}158]. Ba cặp còn lại khác nhau ở nhiều yếu tố cùng lúc và cũng có khoảng tin cậy chứa 0. Mức suy giảm của EfficientNet-B3 lớn hơn của DINOv3 ViT-B/16 0{,}032 [$-$0{,}054; 0{,}116] và lớn hơn của SigLIP~2 0{,}067 [$-$0{,}039; 0{,}185]. Mức suy giảm của DINOv3 ConvNeXt-T và SigLIP~2 chênh 0{,}000 [$-$0{,}099; 0{,}109]. Các backbone khác nhau về mức hiệu năng tuyệt đối của mô hình nguồn: EfficientNet-B3 thấp hơn DINOv3 ConvNeXt-T $-$0{,}097 [$-$0{,}183; $-$0{,}019] và thấp hơn SigLIP~2 $-$0{,}102 [$-$0{,}169; $-$0{,}040]. SigLIP~2 và DINOv3 ViT-B/16 đạt độ chính xác cân bằng gần nhau trên test HAM10000 (0,681 và 0,686), nhưng trên test PAD-UFES-20 mô hình nguồn của SigLIP~2 cao hơn 0{,}050 [$-$0{,}001; 0{,}104]. Chiều của hiệu này khớp với độ bền vững hiệu dụng của mô hình ảnh--văn bản~\cite{radford2021clip}, nhưng khoảng tin cậy chứa 0, và hiệu này đảo chiều khi cả hai cùng dùng hồi quy logistic (Mục~\ref{sec:bo-sung}).
@@ -810,7 +840,7 @@ Ngưỡng Mondrian cần đủ điểm hiệu chuẩn cho mỗi lớp. Calib PAD
 S2 ủng hộ H4 với LAC (bao phủ 63,0\%). APS vượt mức danh định (95,3\%) với trung bình 3,95 nhãn. Ở S3, LAC bao phủ 88,5\% toàn tập và 9 trong 16 ảnh MEL. Mục~\ref{sec:bo-sung} xét ảnh hưởng của cỡ tập hiệu chuẩn và phân biệt độ bao phủ nhãn với cảnh báo.
 
 \section{Phân tích bổ sung}
-\label{sec:bo-sung}Bảy phân tích bổ sung mang tính thăm dò. Chỉ đối chứng cố định họ bộ phân loại và CORAL huấn luyện lại mô hình. Các phân tích còn lại dùng dự đoán đã lưu, kể cả phân tích riêng về cảnh báo trên ảnh MEL. Bảng~\ref{tab:tai-lap} ghi từng lần chạy.
+\label{sec:bo-sung}Bảy phân tích bổ sung mang tính thăm dò. Các đối chứng bộ phân loại, gồm cả đối chứng H3 chỉ dùng ảnh, và CORAL huấn luyện lại mô hình. Các phân tích còn lại dùng dự đoán đã lưu. Bảng~\ref{tab:tai-lap} ghi từng lần chạy.
 
 \subsection{Recall riêng ACK và SCC}
 Bảng~\ref{tab:bo-sung-ack} tách các ảnh AK/SCC của tập test theo nhãn gốc của PAD-UFES-20. Mô hình nguồn nhận đúng nhiều nhất 15 trong 139 ảnh ACK và 3 trong 37 ảnh SCC. Ảnh ACK tương ứng với dày sừng quang hóa trong \texttt{akiec}, nên thất bại không chỉ nằm ở ung thư tế bào vảy xâm lấn mà HAM10000 không có. Với SigLIP~2, recall trên ACK là 0,014 [0,000; 0,040]. Mô hình đích nhận đúng 99--110 ảnh ACK nhưng chỉ 14--19 ảnh SCC, nên SCC cũng là nhóm khó hơn ngay trong PAD-UFES-20.
@@ -858,7 +888,7 @@ Bảng~\ref{tab:bo-sung-hieu-chuan} lặp lại S3 trên tập con ngẫu nhiên
   \par\smallskip{\footnotesize Trung bình qua 500 tập con ngẫu nhiên của bệnh nhân hiệu chuẩn, phân vị 2,5 và 97,5 trong ngoặc. Cột ảnh là số ảnh trung bình. Hàng cuối dùng mọi bệnh nhân và trùng với S3 ở Bảng~\ref{tab:e3}.}
 \end{table}
 
-\subsection{Bộ phân loại cố định}
+\subsection{Đối chứng bộ phân loại và đặc trưng ảnh}
 Các cấu hình được chọn ở E1 và E2 trộn hồi quy logistic và TabPFN (Bảng~\ref{tab:cau-hinh}). Phép kiểm soát này học lại mọi mô hình E1 và E2 hai lần, một lần chỉ với hồi quy logistic và một lần chỉ với TabPFN. Hệ số $C$ của hồi quy logistic và số chiều PCA vẫn được chọn như pipeline chính, trên validation HAM10000 với mô hình nguồn và bằng cùng phép kiểm định chéo năm fold theo nhóm trên PAD-UFES-20 train với mô hình đích. TabPFN không có tham số cần chỉnh, và số chiều PCA của nó được chọn trong 32, 128 và 512 để giới hạn thời gian GPU. Bảng~\ref{tab:bo-sung-co-dinh} so sánh cả hai với lần chạy chính.
 
 \begin{table}[htbp]
@@ -886,9 +916,57 @@ Các cấu hình được chọn ở E1 và E2 trộn hồi quy logistic và Tab
 
 Khi đổi miền, độ chính xác cân bằng với TabPFN tăng từ 0,413 lên 0,482 khi thêm tuổi và vị trí tổn thương. Số chiều PCA được chọn cũng tăng từ 128 lên 512. Mức tăng 0,069 [0,015 đến 0,125] do đó so sánh hai cấu hình đã tinh chỉnh. Với hồi quy logistic, cả hai đầu vào đều dùng 512 thành phần và mức tăng là 0,009 [$-0{,}024$ đến 0,044]. Trong PAD-UFES-20, khi thêm thông tin lâm sàng gồm cả triệu chứng, TabPFN tăng 0,149 (từ 128 xuống 32 thành phần) và hồi quy logistic tăng 0,098. Cả bốn khoảng tin cậy cho chênh lệch mức tăng giữa ảnh mờ và ảnh nét đều chứa 0.
 
-Khi đổi miền, recall với TabPFN tăng nhiều nhất ở BKL/SEK (từ 14/50 lên 33/50 ảnh đúng). BCC tăng từ 129/170 lên 147/170 và NEV từ 45/58 lên 47/58. AK/SCC giảm từ 22/176 xuống 2/176 và MEL từ 2/16 xuống 1/16. Chênh lệch recall ghép cặp của BKL/SEK và AK/SCC lần lượt là $+0{,}380$ [0,185 đến 0,591] và $-0{,}114$ [$-0{,}170$ đến $-0{,}065$].
+Bảng~\ref{tab:recall-tradeoff} cho thấy vì sao cần xét mức tăng trung bình theo từng lớp. Recall BKL/SEK tăng 0,380. Do năm lớp có trọng số bằng nhau, riêng lớp này đóng góp $0{,}380/5=0{,}076$ vào độ chính xác cân bằng, lớn hơn mức tăng chung 0,069. Cấu hình kết hợp nhận đúng ít hơn 20 ảnh AK/SCC và nhiều hơn 18 ảnh BCC. Như vậy, điểm trung bình tăng trong khi khả năng nhận diện lớp có chênh lệch lớn nhất ở E1 lại giảm.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Recall theo lớp của TabPFN khi đổi miền trên 470 ảnh PAD-UFES-20}
+  \label{tab:recall-tradeoff}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\linewidth}{@{}Lccr@{}}
+    \toprule
+    Lớp & Chỉ ảnh & Ảnh, tuổi và vị trí & Chênh lệch recall \\
+    \midrule
+    AK/SCC & 22/176 & 2/176 & $-$0,114 [$-$0,170; $-$0,065] \\
+    BCC & 129/170 & 147/170 & 0,106 [0,037; 0,173] \\
+    BKL/SEK & 14/50 & 33/50 & 0,380 [0,185; 0,591] \\
+    MEL & 2/16 & 1/16 & $-$0,062 [$-$0,231; 0,000] \\
+    NEV & 45/58 & 47/58 & 0,034 [$-$0,065; 0,151] \\
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip{\footnotesize Hai cột giữa ghi số ảnh đúng trên tổng số ảnh từng lớp. Hiệu lấy đầu vào kết hợp trừ đầu vào chỉ ảnh, kèm khoảng tin cậy 95\% từ bootstrap ghép cặp theo bệnh nhân.}
+\end{table}
 
 Khi mọi backbone dùng hồi quy logistic, mức suy giảm là 0,254 với EfficientNet-B3, 0,165 với DINOv3 ConvNeXt-T, 0,276 với DINOv3 ViT-B/16 và 0,340 với SigLIP~2. Với TabPFN, các mức này là 0,220, 0,206, 0,226 và 0,272. Ba cặp kiểm định H3 chứa 0 với cả hai bộ phân loại, và khoảng tin cậy rộng khoảng $\pm 0{,}09$ đến $\pm 0{,}13$. Với hồi quy logistic, DINOv3 ConvNeXt-T so với SigLIP~2 còn loại trừ 0 ($-0{,}174$ [$-0{,}297$; $-0{,}030$]), một kết quả chưa hiệu chỉnh và chỉ mang tính thăm dò mà TabPFN không lặp lại ($-0{,}066$ [$-0{,}137$; 0{,}008]). Khi mọi backbone dùng TabPFN, mô hình nguồn đạt 0,468 với EfficientNet-B3, 0,512 với DINOv3 ConvNeXt-T, 0,523 với DINOv3 ViT-B/16 và 0,482 với SigLIP~2. Vì vậy, vị trí dẫn đầu của SigLIP~2 trong các mô hình nguồn ở lần chạy chính không còn khi mọi backbone dùng cùng bộ phân loại, dù các chênh lệch giữa mô hình nguồn chưa được kiểm định. DINOv3 ConvNeXt-T vẫn cao hơn EfficientNet-B3 ở lần chạy chính và với từng bộ phân loại cố định (0,477, 0,475 và 0,512 so với 0,379, 0,379 và 0,468). TabPFN cho điểm cao hơn hồi quy logistic ở mọi backbone, hơn 0,04--0,10 với mô hình nguồn và 0,03--0,08 với mô hình đích.
+
+Đối chứng trong Bảng~\ref{tab:h3-image} chỉ dùng đặc trưng ảnh và cố định cấu hình bộ phân loại cho cả bốn backbone. Nhóm dùng hồi quy logistic với trọng số cân bằng lớp, $C=1$ và 128 thành phần chính. Điểm kiểm thử không tham gia chọn hai tham số này. Nhóm học phép chuẩn hóa và PCA riêng trên tập huấn luyện của từng miền. Mỗi mức suy giảm so sánh hai mô hình trên cùng 470 ảnh PAD-UFES-20. Ba cặp so sánh theo thứ tự trong Bảng~\ref{tab:h3}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Đối chứng H3 chỉ dùng đặc trưng ảnh trên tập kiểm thử PAD-UFES-20}
+  \label{tab:h3-image}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\linewidth}{@{}Lccr@{}}
+    \toprule
+    Backbone & BA nguồn & BA đích & Đích $-$ nguồn \\
+    \midrule
+    EfficientNet-B3 & 0,332 & 0,607 & 0,275 [0,175; 0,376] \\
+    DINOv3 ConvNeXt-T & 0,328 & 0,616 & 0,288 [0,208; 0,376] \\
+    DINOv3 ViT-B/16 & 0,400 & 0,665 & 0,265 [0,176; 0,361] \\
+    SigLIP~2 & 0,393 & 0,657 & 0,264 [0,168; 0,368] \\
+    \midrule
+    \multicolumn{3}{@{}l}{Cặp backbone} & Hiệu hai mức suy giảm \\
+    \multicolumn{3}{@{}l}{DINOv3 ViT-B/16 $-$ DINOv3 ConvNeXt-T} & $-$0,023 [$-$0,116; 0,077] \\
+    \multicolumn{3}{@{}l}{DINOv3 ViT-B/16 $-$ SigLIP~2} & 0,001 [$-$0,092; 0,088] \\
+    \multicolumn{3}{@{}l}{EfficientNet-B3 $-$ DINOv3 ConvNeXt-T} & $-$0,013 [$-$0,116; 0,098] \\
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip{\footnotesize BA là độ chính xác cân bằng. Các hiệu dùng số liệu trước khi làm tròn. Khoảng tin cậy 95\% từ 1.000 lần bootstrap ghép cặp theo bệnh nhân.}
+\end{table}
+
+Khi chỉ dùng ảnh, mức suy giảm dao động từ 0,264 đến 0,288. Cả sáu khoảng tin cậy ghép cặp đều chứa 0. Với cặp DINOv3, chênh lệch ước tính đổi từ $+0{,}035$ trong E1 sang $-0{,}023$ ở đối chứng này. Chiều chênh lệch vì thế thay đổi theo cấu hình. Với cặp thăm dò ConvNeXt-T trừ SigLIP~2, chênh lệch là $-0{,}174$ khi dùng hồi quy logistic tinh chỉnh kèm thông tin lâm sàng và $+0{,}024$ [$-0{,}070$ đến 0,110] ở đối chứng này. Nhiều thành phần cùng thay đổi nên chưa thể quy sự khác biệt cho riêng thành phần nào.
 
 \subsection{Sàng lọc tổn thương ác tính}
 Khi chỉ xét nhãn có xác suất cao nhất, độ nhạy trên 362 ảnh dương tính đạt 0,46--0,70 với mô hình nguồn và 0,91--0,94 với mô hình đích. Độ đặc hiệu trên 108 ảnh lành tính lần lượt là 0,79--0,83 và 0,76--0,88 (Bảng~\ref{tab:bo-sung-sang-loc}). Sau hiệu chỉnh prior, mô hình nguồn đạt độ nhạy 0,59--0,94 và độ đặc hiệu 0,44--0,75.
@@ -1008,7 +1086,7 @@ Bảng~\ref{tab:nhom-con} báo độ chính xác cân bằng theo nhóm con. B�
   \par\smallskip{\footnotesize Độ chính xác cân bằng tính trên các lớp có mặt trong nhóm. Nhóm Fitzpatrick không ghi và nhóm nhãn lâm sàng chỉ có AK/SCC (toàn ACK), BKL/SEK và NEV. Nhóm từ 70 tuổi không có NEV. Một bệnh nhân có thể thuộc nhiều nhóm con, nên tổng số bệnh nhân trong một nhóm có thể vượt 277.}
 \end{table}
 
-Các ca sai tự tin nhất của mô hình nguồn (Hình~\ref{fig:ca-sai}) phần lớn là tổn thương AK/SCC, bảy ca là SCC có sinh thiết, bị đoán là BCC với xác suất 0,79--0,86. Các tổn thương này đỏ, đóng vảy hoặc loét, trong khi lớp \texttt{akiec} của HAM10000 gồm dày sừng quang hóa và ung thư biểu mô tại chỗ nhìn qua máy soi da. Hai ảnh có nét bút đánh dấu phẫu thuật quanh tổn thương, một nhiễu không có trong HAM10000.
+Các ca sai tự tin nhất của mô hình nguồn (Hình~\ref{fig:ca-sai}) phần lớn là tổn thương AK/SCC, bảy ca là SCC có sinh thiết, bị đoán là BCC với xác suất 0,79--0,86. Các tổn thương này đỏ, đóng vảy hoặc loét, trong khi lớp \texttt{akiec} của HAM10000 gồm dày sừng quang hóa và ung thư biểu mô tại chỗ nhìn qua máy soi da. Hai ảnh có nét bút đánh dấu phẫu thuật quanh tổn thương.
 
 \begin{figure}[htbp]
   \centering
@@ -1031,7 +1109,7 @@ Mười tám ảnh test (3,8\%) bị cả tám mô hình E1 đoán sai: 12 SCC, 
 \section{Thảo luận}
 Trên ảnh điện thoại, mô hình học trên ảnh soi da mất từ khoảng một phần ba độ chính xác cân bằng của mô hình học trên ảnh điện thoại trở lên. Suy giảm rơi chủ yếu vào AK/SCC. Độ lớn này khớp với các báo cáo rằng mô hình da liễu giảm độ chính xác trên dữ liệu từ nguồn khác~\cite{daneshjou2022disparities}. Thiết kế của đề tài cũng kiểm tra vai trò của tỷ lệ lớp. Độ chính xác cân bằng không phụ thuộc tỷ lệ lớp, và prior shift adjustment không thu hẹp khoảng cách. Chênh lệch có thể liên quan đến khác biệt trong từng nhóm chẩn đoán do thiết bị, quần thể và cách gán nhãn. Với AK/SCC, còn hai cách giải thích. Ảnh điện thoại có thể không thể hiện các cấu trúc soi da mà mô hình nguồn dựa vào. Bản thân lớp chung cũng có thể khác nhau giữa hai bộ, vì \texttt{akiec} của HAM10000 gồm dày sừng quang hóa và ung thư biểu mô trong thượng bì, còn test PAD-UFES-20 có SCC xâm lấn (Mục~\ref{sec:phan-tich-loi}). Cách giải thích thứ hai không giải thích được toàn bộ thất bại. Các mô hình nguồn nhận đúng nhiều nhất 15 trong 139 ảnh ACK, nhóm tương ứng với dày sừng quang hóa trong \texttt{akiec}, và mô hình nguồn dùng SigLIP~2 chỉ nhận đúng 2 (Bảng~\ref{tab:bo-sung-ack}).
 
-Phép so sánh backbone đặt giới hạn cho kỳ vọng rằng mô hình nền tảng mới hơn thì bền vững hơn. DINOv3 ConvNeXt-T nâng hiệu năng của mô hình nguồn so với EfficientNet-B3 với từng bộ phân loại. SigLIP~2 chỉ cho mô hình nguồn tốt nhất ở lần chạy chính, nơi các backbone khác đi cùng bộ phân loại hoặc số chiều PCA khác. Khi mọi backbone dùng TabPFN, cả hai mô hình DINOv3 đều cao hơn nó. Không phát hiện được mức suy giảm phụ thuộc vào kiến trúc hay phương thức tiền huấn luyện. Cả bốn backbone cũng đặt hai miền thành hai cụm tách rời. Trên ảnh tự nhiên, hiệu năng ngoài miền thường đi theo hiệu năng trong miền~\cite{miller2021accuracy}. Ở đây, thứ hạng trên test HAM10000 không dự đoán được thứ hạng trên ảnh điện thoại: DINOv3 ViT-B/16 đứng đầu trong miền nhưng đứng thứ ba khi đổi miền. Khi mọi backbone dùng TabPFN, nó cũng đứng đầu khi đổi miền, nên sự đảo thứ hạng này phụ thuộc vào bộ phân loại được chọn. Với bốn backbone và khoảng tin cậy rộng khoảng $\pm 0{,}1$, quan sát này chỉ mang tính mô tả và chưa đủ để kết luận dữ liệu lệch khỏi xu hướng đó.
+Trên ảnh tự nhiên, hiệu năng trong miền thường có liên hệ với hiệu năng khi đổi miền~\cite{miller2021accuracy}. Trong nghiên cứu này, thứ hạng thay đổi theo bộ phân loại và đầu vào. SigLIP~2 đứng đầu các mô hình nguồn trong E1, còn DINOv3 ViT-B/16 đứng đầu khi cố định TabPFN và trong đối chứng chỉ dùng ảnh. Ở đối chứng sau, độ chính xác cân bằng của DINOv3 ViT-B/16 cao hơn ConvNeXt-T 0,072 với mô hình nguồn và 0,049 với mô hình đích. Vì vậy, hiệu hai mức suy giảm chỉ là $-0{,}023$ (Bảng~\ref{tab:h3-image}). Khoảng tin cậy từ $-0{,}116$ đến 0,077 vẫn cho phép chênh lệch theo cả hai chiều. H3 chưa có kết luận chắc chắn. Việc cố định số chiều PCA và hệ số điều chuẩn loại bỏ hai nguồn biến thiên, song các bộ mã hóa vẫn khác nhau về kích thước hoặc dữ liệu tiền huấn luyện.
 
 Thông tin lâm sàng cải thiện các cấu hình đã chọn, phù hợp với nghiên cứu trước trên ảnh điện thoại~\cite{pacheco2020impact}. Đối chứng TabPFN củng cố bằng chứng về mức tăng trung bình khi đổi miền, dù recall AK/SCC giảm. Hai họ bộ phân loại dùng lưới PCA khác nhau. Để đánh giá lợi ích có khác nhau giữa hai họ hay không, cần so sánh ghép cặp trực tiếp các mức tăng ở cùng số chiều. Chưa có bằng chứng ủng hộ vế ảnh mờ của H2. Phương sai Laplacian còn phụ thuộc vào kết cấu và độ phân giải, đồng thời hai nhóm độ nét có thành phần lớp khác nhau.
 
@@ -1042,17 +1120,17 @@ TabPFN được chọn ở bốn trong tám cấu hình. Khi cố định bộ p
 \section{Hạn chế và hướng phát triển}
 \label{sec:han-che}Đề tài dùng một cách chia trên hai bộ dữ liệu và năm lớp chung. Cách chụp, quần thể, vị trí tổn thương và cách gán nhãn cùng thay đổi. Lớp AK/SCC gộp các chẩn đoán khác nhau. Chẩn đoán lâm sàng không sinh thiết chiếm 42\% nhãn PAD-UFES-20. Hai nhóm có và không sinh thiết khác nhau về thành phần lớp. Chỉ 11 bệnh nhân trong tập kiểm thử có ảnh MEL.
 
-Các khoảng tin cậy ứng với mô hình đã học và ngưỡng cố định. Tập validation HAM10000 dùng cả để chọn cấu hình và hiệu chuẩn trong S1 và S2. Phép chia lặp thay đổi đồng thời cỡ và thành phần tập hiệu chuẩn. Nhóm chọn cấu hình trên một tập validation ở miền nguồn và bằng kiểm định chéo theo nhóm ở miền đích. TabPFN dùng một cỡ PCA ở lần chạy chính và ba cỡ ở đối chứng. Các lựa chọn này và khoảng tin cậy rộng của H3 hạn chế việc so sánh backbone. Việc dùng lại tập kiểm thử cho phân tích bổ sung đòi hỏi kiểm chứng trên dữ liệu độc lập.
+Khoảng tin cậy ứng với mô hình đã học và ngưỡng cố định. Tập validation HAM10000 dùng để chọn cấu hình và hiệu chuẩn trong S1 và S2. Chia lặp thay đổi cả cỡ và thành phần tập hiệu chuẩn. Nhóm chọn cấu hình trên một tập validation ở miền nguồn và bằng kiểm định chéo theo nhóm ở miền đích. TabPFN dùng một cỡ PCA trong E1 và ba cỡ ở đối chứng. Phân tích bổ sung dùng lại ảnh kiểm thử nên cần kiểm chứng độc lập.
 
-Mô hình chỉ nhằm hỗ trợ, không thay thế chẩn đoán lâm sàng, và HAM10000 chỉ được phép dùng phi thương mại.
+Đề tài đánh giá mô hình phục vụ nghiên cứu. HAM10000 chỉ cho phép sử dụng phi thương mại.
 
-Nghiên cứu tiếp theo cần tách AK khỏi SCC, bổ sung bệnh nhân ung thư hắc tố và đánh giá cả độ nhạy lẫn độ đặc hiệu của cảnh báo trên một quần thể độc lập. Có thể dùng điểm Brier để đánh giá xác suất dự đoán~\cite{guo2017calibration}. Do kết quả giảm khi dùng CORAL~\cite{sun2016coral}, nhóm đề xuất so sánh thích ứng có xét thành phần lớp với tinh chỉnh có giám sát trên cùng số ảnh đích có nhãn.
+Nghiên cứu tiếp theo cần tách AK và SCC, đánh giá cảnh báo trên một quần thể độc lập có nhiều ca ung thư hắc tố hơn và dùng điểm Brier để đánh giá chất lượng xác suất dự đoán~\cite{guo2017calibration}. Kết quả giảm khi dùng CORAL~\cite{sun2016coral} gợi ý so sánh thích ứng có xét thành phần lớp với tinh chỉnh trên cùng số ảnh đích có nhãn.
 
 % ================= KẾT LUẬN =================
 \chapter*{Kết luận}
 \addcontentsline{toc}{chapter}{Kết luận}
 
-Trên cùng tập ảnh điện thoại, mô hình học từ HAM10000 có độ chính xác cân bằng thấp hơn mô hình học từ PAD-UFES-20 từ 0,24 đến 0,31 trên cả bốn backbone cố định. Chênh lệch lớn nhất thuộc về AK/SCC (H1). Các so sánh ghép cặp chưa cho thấy mức suy giảm khác nhau theo kiến trúc hay cách tiền huấn luyện (H3). Khi đổi miền, thêm tuổi và vị trí tổn thương đi kèm mức tăng 0,069 [0,015 đến 0,125] với các cấu hình TabPFN tinh chỉnh riêng và 0,009 [$-0{,}024$ đến 0,044] với hồi quy logistic. Cả hai đều chưa cho thấy lợi ích lớn hơn rõ rệt trên ảnh mờ (H2).
+Trên cùng tập ảnh điện thoại, mô hình học từ HAM10000 có độ chính xác cân bằng thấp hơn mô hình học từ PAD-UFES-20 từ 0,24 đến 0,31 trên cả bốn backbone cố định. Chênh lệch lớn nhất thuộc về AK/SCC (H1). Khi chỉ dùng ảnh với 128 thành phần PCA và cùng cấu hình hồi quy logistic, mức suy giảm nằm trong khoảng 0,264 đến 0,288. Cả sáu khoảng tin cậy cho hiệu hai mức suy giảm đều chứa 0. Kết quả chưa đủ để xác nhận ảnh hưởng của backbone (H3) hay kết luận các backbone tương đương. Khi đổi miền, thêm tuổi và vị trí tổn thương đi kèm mức tăng 0,069 [0,015 đến 0,125] với các cấu hình TabPFN tinh chỉnh riêng và 0,009 [$-0{,}024$ đến 0,044] với hồi quy logistic. Với TabPFN, số ảnh BKL/SEK nhận đúng tăng từ 14 lên 33 trong 50 ảnh, trong khi số ảnh AK/SCC nhận đúng giảm từ 22 xuống 2 trong 176 ảnh. Cả hai bộ phân loại đều chưa cho thấy lợi ích lớn hơn rõ rệt trên ảnh mờ (H2).
 
 Độ bao phủ của LAC giảm dưới mức danh định 90\% khi đổi miền (H4). Hiệu chuẩn lại trên 464 ảnh điện thoại nâng độ bao phủ từ 63,0\% lên 88,5\% và kích thước tập trung bình từ 1,63 lên 2,94. Tập sau hiệu chuẩn chứa MEL ở 9 trong 16 ảnh ung thư hắc tố và phát cảnh báo ở 15 ảnh. Chỉ 16 trong 108 ảnh lành tính không bị cảnh báo. Mô hình đích dùng thêm 1.364 ảnh huấn luyện và đạt độ bao phủ 94,0\% với trung bình 1,57 nhãn mỗi tập.
 
@@ -1073,9 +1151,9 @@ Trên cùng tập ảnh điện thoại, mô hình học từ HAM10000 có độ
 \chapter{Cấu hình và thông tin tái lập thí nghiệm}
 Bảng~\ref{tab:luoi} liệt kê miền tìm kiếm đầy đủ và Bảng~\ref{tab:cau-hinh} liệt kê cấu hình được chọn. Mọi thiết lập khác nằm trong \texttt{configs/} của repo.
 
-Đề tài không thu thập dữ liệu mới. Hai bộ dữ liệu đều công khai, đã được ẩn danh và được thu thập theo phê duyệt đạo đức nêu trong các công bố gốc~\cite{tschandl2018ham10000,pacheco2020padufes20}. HAM10000 có tại Harvard Dataverse (doi:10.7910/DVN/DBW86T) theo giấy phép CC BY-NC 4.0, còn PAD-UFES-20 có tại Mendeley Data (doi:10.17632/zr7vgbcyr2.1) theo giấy phép CC BY 4.0. Thí nghiệm đọc hai bộ dữ liệu từ các bản sao trên Kaggle ghi ở Bảng~\ref{tab:tai-lap}, và mỗi lần chạy ghi lại mã băm SHA-256 của tệp đầu vào. Kho mã \url{https://github.com/KhangDaoz/SkinShift} có các tag từ \texttt{results-v1} đến \texttt{results-v1.5}. Phân tích MEL dùng tag cục bộ \texttt{results-v1.6} và một lần chạy riêng tư trên Kaggle. Nhóm dùng lại nhãn, mã nhóm và xác suất đã lưu, không huấn luyện lại. Dữ liệu dẫn xuất và kết quả chạy nằm ngoài Git. Việc tái lập cần quyền truy cập trọng số DINOv3 và TabPFN.
+Nhóm dùng lại hai bộ dữ liệu công khai đã ẩn danh với phê duyệt đạo đức nêu trong công bố gốc~\cite{tschandl2018ham10000,pacheco2020padufes20}. Bảng~\ref{tab:tai-lap} ghi nguồn dữ liệu và mã lần chạy. Bước trích đặc trưng băm bảng mẫu, không bao gồm nội dung ảnh gốc. Đối chứng H3 băm thêm các ma trận đặc trưng. Mã đến \texttt{results-v1.5} có tại \url{https://github.com/KhangDaoz/SkinShift}. Hai tag \texttt{results-v1.6} (MEL) và \texttt{results-v1.7} (H3) ở máy cục bộ. Dữ liệu dẫn xuất và kết quả chạy nằm ngoài Git. Việc tái lập cần quyền truy cập trọng số DINOv3 và TabPFN.
 
-Lần chạy chính dùng \nolinkurl{khangdaoz/skinshift-pipeline} v2. Đối chứng TabPFN và phân tích MEL dùng \nolinkurl{trnhieu/skinshift-fixed-tabpfn} v5 và \nolinkurl{trnhieu/skinshift-mel-flags} v1. Các lần còn lại chạy trên CPU cục bộ. Đối chứng cố định họ bộ phân loại và CORAL dùng scikit-learn 1.6.1.
+Lần chạy chính dùng \nolinkurl{khangdaoz/skinshift-pipeline} v2. Các lần chạy riêng tư trên Kaggle dùng \nolinkurl{trnhieu/skinshift-fixed-tabpfn} v5, \nolinkurl{trnhieu/skinshift-mel-flags} v1 và \nolinkurl{trnhieu/skinshift-h3-image-only} v1. Các lần còn lại chạy trên CPU cục bộ.
 
 \begin{table}[htbp]
   \centering
@@ -1092,6 +1170,7 @@ Lần chạy chính dùng \nolinkurl{khangdaoz/skinshift-pipeline} v2. Đối ch
     v1.4 / c3662ce & \texttt{train\_coral-20261213T112055} \\
     v1.5 / 2e03dda & \texttt{train\_fixed\_head-20261213T115436} (TabPFN) \\
     v1.6 / 8e919d0 & \texttt{analyze\_deployment-20261213T123604} (MEL) \\
+    v1.7 / ae8805d & \texttt{train\_fixed\_head-20261213T130329} (H3) \\
     \midrule
     HAM10000 & Kaggle dataset \texttt{kmader/skin-cancer-mnist-ham10000}; bản gốc tại Harvard Dataverse, doi:10.7910/DVN/DBW86T, CC BY-NC 4.0 \\
     PAD-UFES-20 & Kaggle dataset \texttt{pssingh1434131/pad-ufes-20}; bản gốc tại Mendeley Data, doi:10.17632/zr7vgbcyr2.1, CC BY 4.0 \\
