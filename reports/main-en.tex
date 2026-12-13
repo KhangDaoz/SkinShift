@@ -687,7 +687,7 @@ The gain is not larger on blurry images. Under shift it is 0.080 on sharp and 0.
 \section{Effect of the pretrained feature extractor}
 \label{sec:results-h3}
 
-The balanced-accuracy drop differs between backbones (Table~\ref{tab:e1-ba}). It is smallest for the two convolutional backbones, DINOv3 ConvNeXt-Tiny (0.167 [0.041, 0.297]) and EfficientNet-B3 (0.168 [0.036, 0.305]), larger for SigLIP~2 (0.314 [0.252, 0.367]), and largest for DINOv3 ViT-B/16 (0.396 [0.289, 0.486]). Table~\ref{tab:h3-diff} gives the paired differences of the drop. The drop of DINOv3 ViT-B/16 exceeds that of DINOv3 ConvNeXt-Tiny by 0.230 [0.109, 0.361] and that of EfficientNet-B3 by 0.228 [0.073, 0.343], and the drop of SigLIP~2 exceeds those of the two CNNs by about 0.15, with intervals that exclude zero. The difference between the CNNs remains uncertain ($-0.001$ [$-0.142$, 0.135]). Each backbone keeps its own selected classifier, so these contrasts also reflect the classifier. Section~\ref{sec:h3-control} holds the classifier fixed.
+The balanced-accuracy drop differs between backbones (Table~\ref{tab:e1-drop}). It is smallest for the two convolutional backbones, DINOv3 ConvNeXt-Tiny (0.167 [0.041, 0.297]) and EfficientNet-B3 (0.168 [0.036, 0.305]), larger for SigLIP~2 (0.314 [0.252, 0.367]), and largest for DINOv3 ViT-B/16 (0.396 [0.289, 0.486]). Table~\ref{tab:h3-diff} gives the paired differences of the drop. The drop of DINOv3 ViT-B/16 exceeds that of DINOv3 ConvNeXt-Tiny by 0.230 [0.109, 0.361] and that of EfficientNet-B3 by 0.228 [0.073, 0.343], and the drop of SigLIP~2 exceeds those of the two CNNs by about 0.15, with intervals that exclude zero. The difference between the CNNs remains uncertain ($-0.001$ [$-0.142$, 0.135]). Each backbone keeps its own selected classifier, so these contrasts also reflect the classifier. Section~\ref{sec:h3-control} holds the classifier fixed.
 
 \begin{table}[htbp]
   \centering
@@ -798,7 +798,7 @@ With images alone, the same validation procedure selects $C=0.01$ and 128 compon
   \end{tabular}}
 \end{table}
 
-Without MEL, SigLIP~2 has the smallest E1 drop (0.168). With fixed LR, all six four-class intervals include zero. The apparent CNN advantage depends in part on the weight given to the ten MEL images.
+Without MEL, SigLIP~2 has the smallest E1 drop (0.168). With fixed LR, all six four-class intervals include zero. The apparent CNN advantage depends in part on the weight given to the ten MEL images, and this exploratory comparison is not adjusted for multiple comparisons.
 
 \subsection{Domain separation in the feature space}
 
@@ -1096,7 +1096,7 @@ Two next steps would address the largest open questions. First, smartphone image
 \chapter*{Conclusion}
 \addcontentsline{toc}{chapter}{Conclusion}
 
-This report measured how skin lesion classifiers built on frozen features change when they move from the dermoscopic images of HAM10000 to the smartphone images of PAD-UFES-20. Across four backbones, E1 source models score 0.167--0.396 below target models in balanced accuracy on smartphone images, and neither prior adjustment nor CORAL consistently closes this gap (H1). With fixed LR, three of six pairwise drop intervals exclude zero for five classes and none do after omitting MEL, so the data do not show a robust effect of the backbone (H3). Clinical metadata improve balanced accuracy by 0.04--0.08, without clear evidence of a larger gain on blurry images (H2). When calibration is independent of model selection, mean LAC coverage falls from 0.903 on HAM10000 to 0.576 on PAD-UFES-20 (H4). Class-specific recalibration on 459 smartphone images reaches 0.906 coverage with 3.13 labels per set.
+This report measured how skin lesion classifiers built on frozen features change when they move from the dermoscopic images of HAM10000 to the smartphone images of PAD-UFES-20. Across four backbones, E1 source models score 0.167--0.396 below target models in balanced accuracy on smartphone images, and neither prior adjustment nor CORAL consistently closes this gap (H1). With fixed LR, three of six pairwise drop intervals exclude zero for five classes and none do after omitting MEL, so the data do not show a robust effect of the backbone (H3). Clinical metadata modestly improve balanced accuracy, by 0.04--0.08, without clear evidence of a larger gain on blurry images (H2). When calibration is independent of model selection, mean LAC coverage falls from 0.903 on HAM10000 to 0.576 on PAD-UFES-20 (H4). Class-specific recalibration on 459 smartphone images reaches 0.906 coverage with 3.13 labels per set.
 
 The report makes the four contributions stated in the introduction. It provides a protocol that splits both datasets by lesion or patient, selects every model on its training domain only, and reports patient-grouped bootstrap intervals. It measures the drop for four frozen backbones and compares it between backbones. It tests whether clinical metadata help more on blurry images. It evaluates whether the coverage of conformal prediction survives a real move from dermoscopic to smartphone images, and how many labelled smartphone images recalibration needs. Along the way, it compares classical classifiers with the tabular foundation model TabPFN on frozen features.
 

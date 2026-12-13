@@ -685,7 +685,7 @@ Mức tăng không lớn hơn trên ảnh mờ. Khi đổi miền, mức tăng l
 \section{Ảnh hưởng của mô hình trích xuất đặc trưng}
 \label{sec:results-h3}
 
-Mức giảm balanced accuracy khác nhau giữa các backbone (Bảng~\ref{tab:e1-ba}). Mức giảm nhỏ nhất ở hai backbone tích chập, DINOv3 ConvNeXt-Tiny (0,167 [0,041; 0,297]) và EfficientNet-B3 (0,168 [0,036; 0,305]), lớn hơn ở SigLIP~2 (0,314 [0,252; 0,367]) và lớn nhất ở DINOv3 ViT-B/16 (0,396 [0,289; 0,486]). Bảng~\ref{tab:h3-diff} cho hiệu số cặp của mức giảm. Mức giảm của DINOv3 ViT-B/16 lớn hơn của DINOv3 ConvNeXt-Tiny 0,230 [0,109; 0,361] và của EfficientNet-B3 0,228 [0,073; 0,343]. Mức giảm của SigLIP~2 lớn hơn của hai CNN khoảng 0,15, với khoảng tin cậy không chứa 0. Chưa đủ bằng chứng về khác biệt giữa hai CNN ($-0,001$ [$-0,142$; 0,135]). Mỗi backbone giữ bộ phân loại đã chọn riêng, nên các hiệu số này còn phản ánh cả bộ phân loại. Mục~\ref{sec:h3-control} cố định bộ phân loại.
+Mức giảm balanced accuracy khác nhau giữa các backbone (Bảng~\ref{tab:e1-drop}). Mức giảm nhỏ nhất ở hai backbone tích chập, DINOv3 ConvNeXt-Tiny (0,167 [0,041; 0,297]) và EfficientNet-B3 (0,168 [0,036; 0,305]), lớn hơn ở SigLIP~2 (0,314 [0,252; 0,367]) và lớn nhất ở DINOv3 ViT-B/16 (0,396 [0,289; 0,486]). Bảng~\ref{tab:h3-diff} cho hiệu số cặp của mức giảm. Mức giảm của DINOv3 ViT-B/16 lớn hơn của DINOv3 ConvNeXt-Tiny 0,230 [0,109; 0,361] và của EfficientNet-B3 0,228 [0,073; 0,343]. Mức giảm của SigLIP~2 lớn hơn của hai CNN khoảng 0,15, với khoảng tin cậy không chứa 0. Chưa đủ bằng chứng về khác biệt giữa hai CNN ($-0,001$ [$-0,142$; 0,135]). Mỗi backbone giữ bộ phân loại đã chọn riêng, nên các hiệu số này còn phản ánh cả bộ phân loại. Mục~\ref{sec:h3-control} cố định bộ phân loại.
 
 \begin{table}[htbp]
   \centering
@@ -796,7 +796,7 @@ Khi chỉ dùng ảnh, cùng quy trình chọn cấu hình trên validation cho 
   \end{tabular}}
 \end{table}
 
-Khi bỏ MEL, SigLIP~2 có mức giảm E1 nhỏ nhất (0,168). Với LR cố định, cả sáu khoảng so sánh mức giảm bốn lớp đều chứa 0. Lợi thế quan sát được của CNN vì thế phụ thuộc một phần vào trọng số dành cho mười ảnh MEL.
+Khi bỏ MEL, SigLIP~2 có mức giảm E1 nhỏ nhất (0,168). Với LR cố định, cả sáu khoảng so sánh mức giảm bốn lớp đều chứa 0. Lợi thế quan sát được của CNN vì thế phụ thuộc một phần vào trọng số dành cho mười ảnh MEL, và phép so sánh mang tính khám phá này chưa hiệu chỉnh cho nhiều phép so sánh.
 
 \subsection{Độ tách miền trong không gian đặc trưng}
 
@@ -1094,7 +1094,7 @@ Hai bước tiếp theo sẽ trả lời các câu hỏi lớn nhất còn mở.
 \chapter*{Kết luận}
 \addcontentsline{toc}{chapter}{Kết luận}
 
-Báo cáo này đo sự thay đổi của bộ phân loại tổn thương da dựa trên đặc trưng giữ nguyên trọng số khi chuyển từ ảnh soi da của HAM10000 sang ảnh điện thoại của PAD-UFES-20. Trên bốn backbone, độ chính xác cân bằng của mô hình nguồn E1 thấp hơn mô hình đích 0,167--0,396 trên ảnh điện thoại, và cả điều chỉnh prior lẫn CORAL đều không thu hẹp chênh lệch một cách nhất quán (H1). Khi cố định LR, ba trong sáu khoảng tin cậy so sánh mức giảm loại trừ 0 với năm lớp, còn khi bỏ MEL thì không khoảng nào loại trừ 0, nên dữ liệu không cho thấy ảnh hưởng vững của backbone (H3). Thông tin lâm sàng tăng độ chính xác cân bằng thêm 0,04--0,08, và chưa có bằng chứng rõ về mức tăng lớn hơn trên ảnh mờ (H2). Khi hiệu chuẩn độc lập với chọn mô hình, độ bao phủ LAC trung bình giảm từ 0,903 trên HAM10000 xuống 0,576 trên PAD-UFES-20 (H4). Hiệu chuẩn lại theo lớp trên 459 ảnh điện thoại đạt độ bao phủ 0,906 với 3,13 nhãn mỗi tập.
+Báo cáo này đo sự thay đổi của bộ phân loại tổn thương da dựa trên đặc trưng giữ nguyên trọng số khi chuyển từ ảnh soi da của HAM10000 sang ảnh điện thoại của PAD-UFES-20. Trên bốn backbone, độ chính xác cân bằng của mô hình nguồn E1 thấp hơn mô hình đích 0,167--0,396 trên ảnh điện thoại, và cả điều chỉnh prior lẫn CORAL đều không thu hẹp chênh lệch một cách nhất quán (H1). Khi cố định LR, ba trong sáu khoảng tin cậy so sánh mức giảm loại trừ 0 với năm lớp, còn khi bỏ MEL thì không khoảng nào loại trừ 0, nên dữ liệu không cho thấy ảnh hưởng vững của backbone (H3). Thông tin lâm sàng tăng độ chính xác cân bằng thêm một chút, 0,04--0,08, và chưa có bằng chứng rõ về mức tăng lớn hơn trên ảnh mờ (H2). Khi hiệu chuẩn độc lập với chọn mô hình, độ bao phủ LAC trung bình giảm từ 0,903 trên HAM10000 xuống 0,576 trên PAD-UFES-20 (H4). Hiệu chuẩn lại theo lớp trên 459 ảnh điện thoại đạt độ bao phủ 0,906 với 3,13 nhãn mỗi tập.
 
 Báo cáo có bốn đóng góp đã nêu ở phần mở đầu. Báo cáo đưa ra một quy trình chia cả hai bộ dữ liệu theo tổn thương hoặc bệnh nhân, chọn mọi mô hình chỉ trên miền huấn luyện của nó, và báo cáo khoảng tin cậy bootstrap theo nhóm bệnh nhân. Báo cáo đo mức suy giảm của bốn backbone giữ nguyên trọng số và so sánh mức này giữa các backbone. Báo cáo kiểm định thông tin lâm sàng có giúp nhiều hơn trên ảnh mờ không. Báo cáo đánh giá độ bao phủ của conformal prediction có còn giữ được khi thật sự chuyển từ ảnh soi da sang ảnh điện thoại không, và hiệu chuẩn lại cần bao nhiêu ảnh điện thoại có nhãn. Bên cạnh đó, báo cáo so sánh các bộ phân loại cổ điển với mô hình nền tảng cho dữ liệu bảng TabPFN trên đặc trưng cố định.
 
