@@ -1042,21 +1042,14 @@ Kết quả ủng hộ H4 với LAC ngay cả khi hiệu chuẩn độc lập v�
 
 \section{Hạn chế và hướng phát triển}
 \label{sec:limitations}
-Kết quả có các hạn chế sau.
+Nhóm hạn chế thứ nhất liên quan đến nhãn. Lớp \texttt{akiec} của HAM10000 gồm dày sừng quang hóa và ung thư biểu mô tại chỗ (bệnh Bowen), nên không tương đương hoàn toàn với hợp của ACK và SCC trong PAD-UFES-20. Vì vậy, một phần mức giảm ở AK/SCC có thể đến từ ánh xạ nhãn chứ không phải từ thiết bị chụp, và dữ liệu hiện có không tách được hai nguyên nhân này. Khoảng 42\% ảnh PAD-UFES-20 không được xác nhận bằng sinh thiết, và phần lớn nhãn ACK, NEV và SEK đến từ chẩn đoán lâm sàng nên có thể sai. PAD-UFES-20 cũng chỉ có 52 ảnh MEL của 36 bệnh nhân, trong đó 10 ảnh thuộc tập test, nên recall MEL trên ảnh điện thoại chỉ mang tính mô tả.
 
-\begin{itemize}
-  \item HAM10000 không có mã bệnh nhân. Cách chia giữ mọi ảnh của một tổn thương trong cùng một phần, nhưng một bệnh nhân có nhiều tổn thương vẫn có thể có ảnh ở cả tập train và tập test.
-  \item Lớp \texttt{akiec} của HAM10000 gồm dày sừng quang hóa và ung thư biểu mô tại chỗ (bệnh Bowen). Lớp này không tương đương hoàn toàn với hợp của ACK và SCC trong PAD-UFES-20, nên một phần mức giảm ở AK/SCC có thể đến từ ánh xạ nhãn chứ không phải từ thiết bị chụp.
-  \item PAD-UFES-20 có 52 ảnh MEL của 36 bệnh nhân, tập test chỉ có 10 ảnh. Recall MEL trên PAD-UFES-20 chỉ dùng để mô tả.
-  \item Khoảng 42\% ảnh PAD-UFES-20 không được xác nhận bằng sinh thiết. Phần lớn nhãn ACK, NEV và SEK đến từ chẩn đoán lâm sàng và có thể sai.
-  \item Giá trị \texttt{UNK} của \texttt{grew} và \texttt{changed} xuất hiện ở BCC và SCC nhiều hơn hẳn ở ACK và SEK. Điền bằng giá trị phổ biến nhất không xóa được thông tin này, nên lợi ích của thông tin lâm sàng trong cùng miền có thể bị ước lượng cao.
-  \item Tập validation HAM10000 vừa dùng để chọn cấu hình vừa làm tập hiệu chuẩn ở hai kịch bản đầu của E3. Việc chọn dựa trên balanced accuracy, không dựa trên điểm conformal, nhưng hai việc này không độc lập. Phân tích chia đôi tập test tránh được sự chồng lặp này, nhưng các lần chia vẫn dùng lại tổn thương và cùng bệnh nhân test PAD.
-  \item Derm Foundation được dự kiến làm mốc tham chiếu chuyên ngành da liễu. SavedModel của nó chỉ chạy trên CPU, khoảng 6 giây mỗi ảnh, nên đã bị bỏ khỏi lần chạy báo cáo.
-  \item Bốn backbone khác nhau cùng lúc về kiến trúc, kích thước và dữ liệu tiền huấn luyện, nên phép so sánh cho H3 không quy được khác biệt về một yếu tố duy nhất.
-  \item Đề tài dùng hai bộ dữ liệu từ hai cơ sở. Kết quả chưa bao quát thiết bị khác, quần thể khác hay tông da tối, vốn hiếm trong PAD-UFES-20.
-\end{itemize}
+Nhóm hạn chế thứ hai liên quan đến thiết kế đánh giá. HAM10000 không có mã bệnh nhân, nên cách chia giữ ảnh của mỗi tổn thương trong cùng một phần nhưng không ngăn được một bệnh nhân có nhiều tổn thương xuất hiện ở cả tập train và tập test. Tập validation HAM10000 vừa dùng để chọn cấu hình vừa làm tập hiệu chuẩn ở hai kịch bản đầu của E3. Việc chọn dựa trên balanced accuracy chứ không dựa trên điểm conformal, nhưng hai việc này không độc lập. Phân tích chia đôi tránh được sự chồng lặp này, dù các lần chia vẫn dùng lại tổn thương và cùng bệnh nhân test PAD. Trong các trường lâm sàng, giá trị \texttt{UNK} của \texttt{grew} và \texttt{changed} xuất hiện ở BCC và SCC nhiều hơn hẳn ở ACK và SEK. Điền bằng giá trị phổ biến nhất không xóa được thông tin này, nên lợi ích của thông tin lâm sàng trong cùng miền có thể bị ước lượng cao. Cuối cùng, bốn backbone khác nhau cùng lúc về kiến trúc, kích thước và dữ liệu tiền huấn luyện, nên phép so sánh cho H3 không quy được khác biệt về một yếu tố duy nhất.
 
-Hệ thống là bản mẫu nghiên cứu, chỉ hỗ trợ và không thay thế chẩn đoán lâm sàng. Giấy phép của HAM10000 (CC BY-NC 4.0) chỉ cho phép dùng phi thương mại. Hướng phát triển gồm tinh chỉnh backbone trên ảnh soi da, thử thích ứng miền lúc suy luận, thêm ảnh điện thoại từ nguồn khác, và đánh giá các phương pháp conformal dành cho dịch chuyển phân phối~\cite{barber2023conformal}.
+Nhóm hạn chế thứ ba liên quan đến phạm vi kết luận. Đề tài dùng hai bộ dữ liệu từ hai cơ sở, nên kết quả chưa bao quát thiết bị khác, quần thể khác hay tông da tối, vốn hiếm trong PAD-UFES-20. Hệ thống là bản mẫu nghiên cứu, chỉ hỗ trợ và không thay thế chẩn đoán lâm sàng, và giấy phép của HAM10000 (CC BY-NC 4.0) chỉ cho phép dùng phi thương mại.
+
+Hướng phát triển xuất phát từ các hạn chế trên. Ảnh điện thoại từ nguồn khác, có nhãn AK và SCC riêng và nhiều ca ung thư hắc tố hơn, sẽ cho biết mức suy giảm có khái quát được không và tách được ảnh hưởng của thiết bị khỏi ảnh hưởng của ánh xạ nhãn. Các backbone cùng kiến trúc, chỉ khác dữ liệu tiền huấn luyện, sẽ cô lập được yếu tố đứng sau H3. Vì đề tài giữ nguyên trọng số backbone, bước tiếp theo tự nhiên để giảm mức suy giảm là tinh chỉnh trên ảnh soi da và thích nghi mô hình với miền đích. Về phía bất định, các phương pháp conformal dành cho dịch chuyển phân phối~\cite{barber2023conformal} có thể khôi phục độ bao phủ mà không cần ảnh điện thoại có nhãn để hiệu chuẩn lại.
+
 
 % ================= KẾT LUẬN =================
 \chapter*{Kết luận}

@@ -1044,21 +1044,14 @@ H4 is supported for LAC even when calibration is independent of selection. APS r
 
 \section{Limitations and future work}
 \label{sec:limitations}
-The results carry the following limitations.
+The first group of limitations concerns the labels. The class \texttt{akiec} of HAM10000 contains actinic keratosis and intraepithelial carcinoma (Bowen's disease), so it is not fully equivalent to the union of ACK and SCC in PAD-UFES-20. Part of the AK/SCC drop may therefore come from the label mapping rather than from the capture device, and the two causes cannot be separated with these data. About 42\% of PAD-UFES-20 images are not biopsy-confirmed, and most ACK, NEV, and SEK labels come from a clinical diagnosis that may be wrong. PAD-UFES-20 also has only 52 MEL images from 36 patients, of which 10 are in the test split, so MEL recall on smartphone images is descriptive only.
 
-\begin{itemize}
-  \item HAM10000 has no patient identifier. The split keeps all images of a lesion in one part, but one patient with several lesions can still have images in both the training and the test set.
-  \item The class \texttt{akiec} of HAM10000 contains actinic keratosis and intraepithelial carcinoma (Bowen's disease). It is not fully equivalent to the union of ACK and SCC in PAD-UFES-20, so part of the AK/SCC drop can come from the label mapping rather than from the capture device.
-  \item PAD-UFES-20 has 52 MEL images from 36 patients, and the test split holds only 10 of them. MEL recall on PAD-UFES-20 is descriptive only.
-  \item About 42\% of PAD-UFES-20 images are not biopsy-confirmed. Most ACK, NEV, and SEK labels come from a clinical diagnosis and may be wrong.
-  \item The value \texttt{UNK} of \texttt{grew} and \texttt{changed} is far more frequent in BCC and SCC than in ACK and SEK. Mode imputation does not remove this information, so the in-domain gain from clinical metadata may be overestimated.
-  \item The HAM10000 validation set serves both for configuration selection and as the calibration set of the first two E3 scenarios. Selection uses balanced accuracy, not conformal scores, but the two uses are not independent. The separate half-split analysis avoids this overlap, but repeated splits reuse lesions and the same PAD test patients.
-  \item Derm Foundation was planned as a dermatology-specific reference. Its SavedModel runs only on CPU, at about 6 seconds per image, so it was dropped from the reported run.
-  \item The four backbones differ at once in architecture, size, and pretraining data, so the comparison for H3 cannot attribute a difference to a single factor.
-  \item The study uses two datasets from two institutions. The results do not cover other devices, other populations, or darker skin types, which are rare in PAD-UFES-20.
-\end{itemize}
+The second group concerns the evaluation design. HAM10000 has no patient identifier, so the split keeps the images of each lesion together but cannot stop a patient with several lesions from appearing in both the training and the test set. The HAM10000 validation set serves both for configuration selection and as the calibration set of the first two E3 scenarios. Selection uses balanced accuracy rather than conformal scores, but the two uses are not independent. The half-split analysis avoids this overlap, although its repeated splits reuse lesions and the same PAD test patients. In the clinical fields, the value \texttt{UNK} of \texttt{grew} and \texttt{changed} is far more frequent in BCC and SCC than in ACK and SEK. Mode imputation does not remove this information, so the in-domain gain from clinical metadata may be overestimated. Finally, the four backbones differ at once in architecture, size, and pretraining data, so the comparison for H3 cannot attribute a difference to a single factor.
 
-The system is a research prototype that supports and does not replace clinical diagnosis. The HAM10000 license (CC BY-NC 4.0) permits non-commercial use only. Future work should fine-tune the backbones on dermoscopic images, test test-time domain adaptation, add smartphone images from other sources, and evaluate conformal methods designed for distribution shift~\cite{barber2023conformal}.
+The third group concerns the scope of the conclusions. The study uses two datasets from two institutions, and the results do not cover other devices, other populations, or darker skin types, which are rare in PAD-UFES-20. The system is a research prototype that supports and does not replace clinical diagnosis, and the HAM10000 license (CC BY-NC 4.0) permits non-commercial use only.
+
+Future work follows from these limitations. Smartphone images from other sources, with separate AK and SCC labels and more melanoma cases, would test whether the drop generalizes and would separate the effect of the device from that of the label mapping. Backbones that share an architecture and differ only in pretraining data would isolate the factor behind H3. Because the backbones are frozen in this study, fine-tuning on dermoscopic images and adapting the model to the target domain are the natural next steps for reducing the drop. On the uncertainty side, conformal methods designed for distribution shift~\cite{barber2023conformal} could restore coverage without relying on labelled smartphone images for recalibration.
+
 
 % ================= CONCLUSION =================
 \chapter*{Conclusion}
