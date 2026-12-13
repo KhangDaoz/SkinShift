@@ -1,0 +1,8 @@
+{
+  "seed": 2026,
+  "repo": "google/derm-foundation",
+  "size": 448,
+  "dim": 6144,
+  "batch_size": 32,
+  "smoke": {"batch_size": 4}
+}

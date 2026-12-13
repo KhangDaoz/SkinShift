@@ -1,0 +1,7 @@
+{
+  "seed": 2026,
+  "backbones": ["efficientnet_b3", "dinov3_convnext_tiny", "dinov3_vitb16", "siglip2_base"],
+  "batch_size": 64,
+  "workers": 4,
+  "smoke": {"batch_size": 8, "workers": 2}
+}
