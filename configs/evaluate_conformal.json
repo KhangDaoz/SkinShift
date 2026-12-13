@@ -1,0 +1,8 @@
+{
+  "seed": 2026,
+  "alpha": 0.1,
+  "alpha_curve": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3],
+  "scores": ["lac", "aps"],
+  "n_boot": 2000,
+  "smoke": {"n_boot": 50}
+}

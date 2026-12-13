@@ -1,0 +1,8 @@
+{
+  "seed": 2026,
+  "min_subgroup": 30,
+  "umap_ham_images": 3000,
+  "domain_folds": 5,
+  "n_error_images": 16,
+  "smoke": {"umap_ham_images": 100, "domain_folds": 3, "n_error_images": 4}
+}
