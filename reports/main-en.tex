@@ -128,7 +128,21 @@ At a nominal 90\% coverage level, prediction sets calibrated on dermoscopy using
 
 \chapter*{Task allocation}
 \addcontentsline{toc}{chapter}{Task allocation}
-The project team comprises Trần Trung Hiếu and Đào Văn Khang. The team prepared the datasets, implemented the experiments, evaluated the models, analysed errors and wrote the report.
+\noindent
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+  \toprule
+  Member & Tasks \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textit{Shared work}} \\
+  Both members & Topic selection, problem formulation and hypotheses H1--H4; choice of datasets and evaluation metrics; design of experiments E1--E3; review of results; reproducibility checks against \texttt{metrics.json}; Vietnamese version; review of the final report. \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textit{Individual work}} \\
+  Đào Văn Khang & Dataset collection and documentation; exploratory data analysis; preprocessing, grouped splits and sharpness measure; feature extraction for the four backbones; classifier search and selection; experiment E1 and the classifier controls for H3; Chapters 3 and 4 of the report. \\
+  Trần Trung Hiếu & Literature review and theoretical background; experiments E2 and E3; error analysis; follow-up analyses (label budget, triage, CORAL, calibration); Chapters 1, 2 and 5 of the report. \\
+  \bottomrule
+\end{tabularx}
+
+\medskip\noindent Each member contributed 50\% of the work.
 
 \tableofcontents
 \listoffigures
