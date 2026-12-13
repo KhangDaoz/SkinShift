@@ -355,8 +355,8 @@ The backbone stays frozen for two reasons. Fine-tuning on 7{,}000 dermoscopic im
     \draw[arr] (cat) -- (clf);
     \draw[arr] (clf) -- (cp);
     \node[font=\footnotesize, gray] at (2.6, 0.8) {once per backbone};
-    \node[font=\footnotesize, gray] at (9.2, 0.0) {fitted on train only};
   \end{tikzpicture}
+  \par\smallskip{\footnotesize Imputation, encoding, PCA, and the classifier are fitted on the training split only. Conformal thresholds are computed on a separate calibration set.}
   \caption{Overall SkinShift pipeline}
   \label{fig:pipeline}
 \end{figure}
@@ -368,20 +368,22 @@ PAD-UFES-20 contains 2{,}298 smartphone images of 1{,}641 lesions from 1{,}373 p
 
 The sample selection is short. From HAM10000 the 115 \texttt{df} and 142 \texttt{vasc} images are removed, which leaves 9{,}758 images. All 2{,}298 PAD-UFES-20 images are kept. Table~\ref{tab:label-mapping} gives the mapping to the five shared classes.
 
-Exploratory analysis found four differences between the domains (Figure~\ref{fig:eda-domains}). First, the class distributions are almost reversed: NEV makes up 68.7\% of HAM10000 but 10.6\% of PAD-UFES-20, whereas AK/SCC and BCC make up 8.6\% of HAM10000 but 76.9\% of PAD-UFES-20. Second, half of HAM10000 lesions are on the trunk, while PAD-UFES-20 lesions are mostly on the head and neck (40.7\%) and the arms (30.9\%), the sun-exposed sites. Third, NEV patients are the youngest in both datasets (median 45 and 35 years). Fourth, image sharpness, measured as the variance of the Laplacian, varies by class in PAD-UFES-20: the median is 18.7 for NEV and 24.6 for MEL but 46.2 for AK/SCC.
+Exploratory analysis found four differences between the domains, of which Figure~\ref{fig:eda-domains} shows the first two. First, the class distributions are almost reversed: NEV makes up 68.7\% of HAM10000 but 10.6\% of PAD-UFES-20, whereas AK/SCC and BCC make up 8.6\% of HAM10000 but 76.9\% of PAD-UFES-20. Second, half of HAM10000 lesions are on the trunk, while PAD-UFES-20 lesions are mostly on the head and neck (40.7\%) and the arms (30.9\%), the sun-exposed sites. Third, NEV patients are the youngest in both datasets (median 45 and 35 years). Fourth, image sharpness, measured as the variance of the Laplacian, varies by class in PAD-UFES-20: the median is 18.7 for NEV and 24.6 for MEL but 46.2 for AK/SCC.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{eda_domains_class_site}
+  \par\smallskip{\footnotesize Bars give the share of images within each dataset. Axis labels keep the field names of the data files.}
   \caption{Class and body-site distributions of HAM10000 and PAD-UFES-20}
   \label{fig:eda-domains}
 \end{figure}
 
-Missing data in PAD-UFES-20 depend on the class (Figure~\ref{fig:eda-missing}). Thirteen fields, including sex, Fitzpatrick skin type, and lesion diameter, are missing for 61--80\% of ACK, NEV, and SEK images and never for BCC, SCC, and MEL. A model could learn the label from the fact that a field is missing. The value \texttt{UNK} of the fields \texttt{grew} and \texttt{changed} shows the same pattern, at 31--39\% for BCC and SCC and under 1\% for ACK.
+Missing data in PAD-UFES-20 depend on the class (Figure~\ref{fig:eda-missing}). Eleven fields, including sex, Fitzpatrick skin type, and lesion diameter, are missing for 61--80\% of ACK, NEV, and SEK images and never for BCC, SCC, and MEL. The two fields on the parents' origin follow the same pattern, at 64--85\% against 5--10\%. A model could learn the label from the fact that a field is missing. The value \texttt{UNK} of the fields \texttt{grew} and \texttt{changed} shows the same pattern, at 31--39\% for BCC and SCC and under 1\% for ACK.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.75\linewidth]{eda_pad_missing}
+  \par\smallskip{\footnotesize Cells give the share of images with an empty or \texttt{UNK} value. Field names are those of the metadata file.}
   \caption{Share of missing or unknown values per PAD-UFES-20 field and diagnosis}
   \label{fig:eda-missing}
 \end{figure}
@@ -592,6 +594,7 @@ Figure~\ref{fig:learning-curve} shows the learning curve of the selected source 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.6\linewidth]{learning_curve}
+  \par\smallskip{\footnotesize Each point is a single fit on a random subset of HAM10000 train, scored on that subset (train) and on HAM10000 validation, without an interval. The title gives the internal backbone identifier.}
   \caption{Learning curve of the selected source configuration of SigLIP~2}
   \label{fig:learning-curve}
 \end{figure}
@@ -716,7 +719,8 @@ Figure~\ref{fig:umap} shows that the two domains form separate clusters for ever
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{umap_domains}
-  \caption{UMAP projections of HAM10000 train (1{,}500 images) and PAD-UFES-20 train, coloured by domain (top) and class (bottom)}
+  \par\smallskip{\footnotesize Panel titles give the internal backbone identifier and the mean AUC of the domain classifier with 8 principal components (Table~\ref{tab:domain-auc}). In the bottom row, circles mark HAM10000 and triangles PAD-UFES-20.}
+  \caption{UMAP projections of HAM10000 train (1{,}500 images) and PAD-UFES-20 train (1{,}364 images), coloured by domain (top) and class (bottom)}
   \label{fig:umap}
 \end{figure}
 
@@ -781,6 +785,7 @@ Mondrian thresholds need enough calibration points per class. The PAD-UFES-20 ca
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{coverage_vs_alpha}
+  \par\smallskip{\footnotesize Each point is the coverage on the test set of a scenario for one value of $\alpha$, without an interval. The dashed line marks coverage equal to the target.}
   \caption{Empirical against target coverage in the four E3 scenarios}
   \label{fig:coverage}
 \end{figure}
@@ -793,6 +798,7 @@ H4 is confirmed: the coverage guaranteed on dermoscopic images does not hold on 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{confusion_matrices}
+  \par\smallskip{\footnotesize Left, the source model trained on HAM10000. Right, the target model trained on PAD-UFES-20. Each cell gives the share of the true class and, in brackets, the number of images.}
   \caption{Row-normalized confusion matrices on the PAD-UFES-20 test set, SigLIP~2}
   \label{fig:confusion}
 \end{figure}
@@ -837,6 +843,7 @@ The most confident errors of the source model (Figure~\ref{fig:top-errors}) are 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.9\linewidth]{top_errors_source}
+  \par\smallskip{\footnotesize Each label gives the true class, the predicted class, and its probability under the SigLIP~2 source model. Images from PAD-UFES-20~\cite{pacheco2020padufes20}, CC BY 4.0.}
   \caption{The twelve most confident errors of the source model on the PAD-UFES-20 test set}
   \label{fig:top-errors}
 \end{figure}
@@ -846,7 +853,8 @@ Eighteen test images (3.8\%) are misclassified by all eight E1 models: 12 SCC, 4
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.9\linewidth]{all_models_wrong}
-  \caption{Test images misclassified by all eight E1 models (prediction of the SigLIP~2 target model shown)}
+  \par\smallskip{\footnotesize The first 12 of the 18 images in test-set order are shown. Each label gives the true class and the prediction and probability of the SigLIP~2 target model. Images from PAD-UFES-20~\cite{pacheco2020padufes20}, CC BY 4.0.}
+  \caption{Test images misclassified by all eight E1 models}
   \label{fig:all-wrong}
 \end{figure}
 

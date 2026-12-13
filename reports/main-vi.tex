@@ -353,8 +353,8 @@ Backbone giữ nguyên trọng số vì hai lý do. Tinh chỉnh trên 7.000 ả
     \draw[arr] (cat) -- (clf);
     \draw[arr] (clf) -- (cp);
     \node[font=\footnotesize, gray] at (2.6, 0.8) {một lần mỗi backbone};
-    \node[font=\footnotesize, gray] at (9.2, 0.0) {chỉ học trên train};
   \end{tikzpicture}
+  \par\smallskip{\footnotesize Bước điền giá trị thiếu, mã hóa, PCA và bộ phân loại chỉ được fit trên tập train. Ngưỡng của conformal prediction được tính trên một tập hiệu chuẩn riêng.}
   \caption{Sơ đồ quy trình tổng thể của SkinShift}
   \label{fig:pipeline}
 \end{figure}
@@ -366,20 +366,22 @@ PAD-UFES-20 gồm 2.298 ảnh điện thoại của 1.641 tổn thương từ 1.
 
 Luồng chọn mẫu ngắn. Từ HAM10000, 115 ảnh \texttt{df} và 142 ảnh \texttt{vasc} bị loại, còn 9.758 ảnh. Giữ toàn bộ 2.298 ảnh PAD-UFES-20. Bảng~\ref{tab:gop-nhan} ánh xạ nhãn về năm lớp chung.
 
-Phân tích khám phá cho thấy bốn khác biệt giữa hai miền (Hình~\ref{fig:eda-domains}). Thứ nhất, phân bố lớp gần như đảo ngược: NEV chiếm 68,7\% HAM10000 nhưng 10,6\% PAD-UFES-20, còn AK/SCC và BCC chiếm 8,6\% HAM10000 nhưng 76,9\% PAD-UFES-20. Thứ hai, một nửa số tổn thương HAM10000 nằm ở thân, còn tổn thương PAD-UFES-20 chủ yếu ở đầu cổ (40,7\%) và chi trên (30,9\%), những vùng phơi nắng. Thứ ba, bệnh nhân NEV trẻ nhất ở cả hai bộ (trung vị 45 và 35 tuổi). Thứ tư, độ nét ảnh, đo bằng phương sai Laplacian, khác nhau giữa các lớp của PAD-UFES-20: trung vị 18,7 với NEV, 24,6 với MEL nhưng 46,2 với AK/SCC.
+Phân tích khám phá cho thấy bốn khác biệt giữa hai miền, trong đó Hình~\ref{fig:eda-domains} thể hiện hai khác biệt đầu. Thứ nhất, phân bố lớp gần như đảo ngược: NEV chiếm 68,7\% HAM10000 nhưng 10,6\% PAD-UFES-20, còn AK/SCC và BCC chiếm 8,6\% HAM10000 nhưng 76,9\% PAD-UFES-20. Thứ hai, một nửa số tổn thương HAM10000 nằm ở thân, còn tổn thương PAD-UFES-20 chủ yếu ở đầu cổ (40,7\%) và chi trên (30,9\%), những vùng phơi nắng. Thứ ba, bệnh nhân NEV trẻ nhất ở cả hai bộ (trung vị 45 và 35 tuổi). Thứ tư, độ nét ảnh, đo bằng phương sai Laplacian, khác nhau giữa các lớp của PAD-UFES-20: trung vị 18,7 với NEV, 24,6 với MEL nhưng 46,2 với AK/SCC.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{eda_domains_class_site}
+  \par\smallskip{\footnotesize Cột cho biết tỷ lệ ảnh trong từng bộ dữ liệu. Nhãn trục giữ tên trường trong tệp dữ liệu.}
   \caption{Phân bố lớp và vị trí tổn thương của HAM10000 và PAD-UFES-20}
   \label{fig:eda-domains}
 \end{figure}
 
-Dữ liệu thiếu của PAD-UFES-20 phụ thuộc lớp (Hình~\ref{fig:eda-missing}). Mười ba trường, gồm giới, tông da Fitzpatrick và đường kính tổn thương, thiếu ở 61--80\% ảnh ACK, NEV, SEK và không bao giờ thiếu ở BCC, SCC, MEL. Mô hình có thể học nhãn từ việc một trường bị thiếu. Giá trị \texttt{UNK} của hai trường \texttt{grew} và \texttt{changed} có cùng hiện tượng: 31--39\% ở BCC và SCC, dưới 1\% ở ACK.
+Dữ liệu thiếu của PAD-UFES-20 phụ thuộc lớp (Hình~\ref{fig:eda-missing}). Mười một trường, gồm giới, tông da Fitzpatrick và đường kính tổn thương, thiếu ở 61--80\% ảnh ACK, NEV, SEK và không bao giờ thiếu ở BCC, SCC, MEL. Hai trường về nguồn gốc của cha mẹ có cùng xu hướng, với 64--85\% so với 5--10\%. Mô hình có thể học nhãn từ việc một trường bị thiếu. Giá trị \texttt{UNK} của hai trường \texttt{grew} và \texttt{changed} có cùng hiện tượng: 31--39\% ở BCC và SCC, dưới 1\% ở ACK.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.75\linewidth]{eda_pad_missing}
+  \par\smallskip{\footnotesize Mỗi ô cho biết tỷ lệ ảnh có giá trị trống hoặc \texttt{UNK}. Tên trường giữ như trong tệp metadata.}
   \caption{Tỷ lệ thiếu hoặc không rõ của từng trường PAD-UFES-20 theo chẩn đoán}
   \label{fig:eda-missing}
 \end{figure}
@@ -590,6 +592,7 @@ Hình~\ref{fig:learning-curve} là learning curve của cấu hình nguồn đư
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.6\linewidth]{learning_curve}
+  \par\smallskip{\footnotesize Mỗi điểm là một lần fit trên một tập con ngẫu nhiên của train HAM10000, được chấm trên chính tập con đó (train) và trên validation HAM10000, không có khoảng tin cậy. Tiêu đề dùng tên nội bộ của backbone.}
   \caption{Learning curve của cấu hình nguồn được chọn với SigLIP~2}
   \label{fig:learning-curve}
 \end{figure}
@@ -714,7 +717,8 @@ Hình~\ref{fig:umap} cho thấy hai miền tạo thành hai cụm tách rời v�
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{umap_domains}
-  \caption{Phép chiếu UMAP của train HAM10000 (1.500 ảnh) và train PAD-UFES-20, tô màu theo miền (trên) và theo lớp (dưới)}
+  \par\smallskip{\footnotesize Tiêu đề mỗi ô cho biết tên nội bộ của backbone và AUC trung bình của bộ phân loại miền với 8 thành phần chính (Bảng~\ref{tab:auc-mien}). Ở hàng dưới, hình tròn là HAM10000 và tam giác là PAD-UFES-20.}
+  \caption{Phép chiếu UMAP của train HAM10000 (1.500 ảnh) và train PAD-UFES-20 (1.364 ảnh), tô màu theo miền (trên) và theo lớp (dưới)}
   \label{fig:umap}
 \end{figure}
 
@@ -779,6 +783,7 @@ Ngưỡng Mondrian cần đủ điểm hiệu chuẩn cho mỗi lớp. Calib PAD
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{coverage_vs_alpha}
+  \par\smallskip{\footnotesize Mỗi điểm là độ bao phủ trên tập test của một kịch bản với một giá trị $\alpha$, không có khoảng tin cậy. Đường nét đứt ứng với độ bao phủ bằng mục tiêu.}
   \caption{Độ bao phủ thực nghiệm so với mục tiêu trong bốn kịch bản E3}
   \label{fig:do-bao-phu}
 \end{figure}
@@ -791,6 +796,7 @@ H4 được xác nhận: độ bao phủ cam kết trên ảnh soi da không cò
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{confusion_matrices}
+  \par\smallskip{\footnotesize Bên trái là mô hình nguồn học trên HAM10000. Bên phải là mô hình đích học trên PAD-UFES-20. Mỗi ô cho biết tỷ lệ trong lớp thật và, trong ngoặc, số ảnh.}
   \caption{Ma trận nhầm lẫn chuẩn hóa theo hàng trên test PAD-UFES-20, SigLIP~2}
   \label{fig:nham-lan}
 \end{figure}
@@ -835,6 +841,7 @@ Các ca sai tự tin nhất của mô hình nguồn (Hình~\ref{fig:ca-sai}) ph�
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.9\linewidth]{top_errors_source}
+  \par\smallskip{\footnotesize Mỗi nhãn ghi lớp thật, lớp dự đoán và xác suất của lớp đó theo mô hình nguồn dùng SigLIP~2. Ảnh lấy từ PAD-UFES-20~\cite{pacheco2020padufes20}, giấy phép CC BY 4.0.}
   \caption{Mười hai ca sai với độ tin cậy cao nhất của mô hình nguồn trên test PAD-UFES-20}
   \label{fig:ca-sai}
 \end{figure}
@@ -844,7 +851,8 @@ Mười tám ảnh test (3,8\%) bị cả tám mô hình E1 đoán sai: 12 SCC, 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.9\linewidth]{all_models_wrong}
-  \caption{Các ảnh test bị cả tám mô hình E1 đoán sai (hiển thị dự đoán của mô hình đích dùng SigLIP~2)}
+  \par\smallskip{\footnotesize Hình hiển thị 12 ảnh đầu tiên theo thứ tự trong tập test, trên tổng số 18 ảnh. Mỗi nhãn ghi lớp thật, dự đoán và xác suất của mô hình đích dùng SigLIP~2. Ảnh lấy từ PAD-UFES-20~\cite{pacheco2020padufes20}, giấy phép CC BY 4.0.}
+  \caption{Các ảnh test bị cả tám mô hình E1 đoán sai}
   \label{fig:moi-mo-hinh-sai}
 \end{figure}
 
