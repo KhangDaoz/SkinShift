@@ -510,7 +510,7 @@ The primary results use \texttt{results-v4}. We reuse the same splits and frozen
   \label{fig:e1-ba}
 \end{figure}
 
-The shift models lose between 0.167 and 0.396 balanced accuracy compared with the baseline, and every confidence interval of the drop excludes zero. On HAM10000 test images the same models reach 0.632--0.754, so the loss comes from the change of domain and not from a weak model. Macro-F1 drops by 0.296--0.431 and accuracy by 0.277--0.410. These results support H1.
+The shift models lose between 0.167 and 0.396 balanced accuracy compared with the baseline, and every confidence interval of the drop excludes zero. On HAM10000 test images the same models reach 0.632--0.754, so the models are not weak on their own domain. Macro-F1 drops by 0.296--0.431 and accuracy by 0.277--0.410. These results support H1.
 
 AK/SCC recall falls consistently across backbones (Table~\ref{tab:e1-recall}, Figure~\ref{fig:e1-recall-drop}). AK/SCC recall falls from 0.65--0.71 for the baselines to 0.01--0.05 for the shift models, a drop of 0.63--0.66 for every backbone. AK/SCC is the largest class of PAD-UFES-20 (40\% of the training set) but only 3.4\% of HAM10000, and \texttt{akiec} in HAM10000 covers pigmented actinic keratoses and Bowen's disease seen through a dermatoscope. A smartphone photograph of a scaly, non-pigmented ACK has little in common with those images. BCC and BKL/SEK lose less and, for SigLIP~2, not at all. MEL recall is descriptive only, because the test set holds 10 MEL images.
 
@@ -574,7 +574,7 @@ Clinical metadata improve classification in both settings (Table~\ref{tab:e2-gai
   \resizebox{\linewidth}{!}{\input{tables/e2_gains}}
 \end{table}
 
-The gain is not larger on blurry images. Under shift it is 0.080 on sharp and 0.022 on blurry images, and within PAD-UFES-20 it is 0.065 and 0.088. The difference between the two groups is $-0.058$ [$-0.138$, 0.020] and 0.023 [$-0.064$, 0.105], and both intervals contain zero. H2 is supported for the first part, that metadata help, but not for the second, that they help more on low-quality images. The two groups also differ in class mix: the blurry group holds 31 of the 48 NEV images (Table~\ref{tab:e2-counts}), which explains why the image-only shift model scores higher on blurry (0.458) than on sharp images (0.357). The symptom fields \texttt{grew} and \texttt{changed} keep part of their label information after imputation (Section~\ref{sec:limitations}), so the in-domain gain may be optimistic.
+The gain is not larger on blurry images. Under shift it is 0.080 on sharp and 0.022 on blurry images, and within PAD-UFES-20 it is 0.065 and 0.088. The difference between the two groups is $-0.058$ [$-0.138$, 0.020] and 0.023 [$-0.064$, 0.105], and both intervals contain zero. H2 is supported for the first part, that metadata help, but not for the second, that they help more on low-quality images. The two groups also differ in class mix: the blurry group holds 31 of the 48 NEV images (Table~\ref{tab:e2-counts}). This difference may contribute to the higher score of the image-only shift model on blurry (0.458) than on sharp images (0.357). The symptom fields \texttt{grew} and \texttt{changed} keep part of their label information after imputation (Section~\ref{sec:limitations}), so the in-domain gain may be optimistic.
 
 \begin{table}[htbp]
   \centering
@@ -586,7 +586,7 @@ The gain is not larger on blurry images. Under shift it is 0.080 on sharp and 0.
 \section{Effect of the pretrained feature extractor}
 \label{sec:results-h3}
 
-The balanced-accuracy drop differs between backbones (Table~\ref{tab:e1-ba}). It is smallest for the two convolutional backbones, DINOv3 ConvNeXt-Tiny (0.167 [0.041, 0.297]) and EfficientNet-B3 (0.168 [0.036, 0.305]), larger for SigLIP~2 (0.314 [0.252, 0.367]), and largest for DINOv3 ViT-B/16 (0.396 [0.289, 0.486]). Table~\ref{tab:h3-diff} gives the paired differences of the drop. The drop of DINOv3 ViT-B/16 exceeds that of DINOv3 ConvNeXt-Tiny by 0.230 [0.109, 0.361] and that of EfficientNet-B3 by 0.228 [0.073, 0.343], and the drop of SigLIP~2 exceeds those of the two CNNs by about 0.15, with intervals that exclude zero. The difference between the CNNs remains uncertain ($-0.001$ [$-0.142$, 0.135]).
+The balanced-accuracy drop differs between backbones (Table~\ref{tab:e1-ba}). It is smallest for the two convolutional backbones, DINOv3 ConvNeXt-Tiny (0.167 [0.041, 0.297]) and EfficientNet-B3 (0.168 [0.036, 0.305]), larger for SigLIP~2 (0.314 [0.252, 0.367]), and largest for DINOv3 ViT-B/16 (0.396 [0.289, 0.486]). Table~\ref{tab:h3-diff} gives the paired differences of the drop. The drop of DINOv3 ViT-B/16 exceeds that of DINOv3 ConvNeXt-Tiny by 0.230 [0.109, 0.361] and that of EfficientNet-B3 by 0.228 [0.073, 0.343], and the drop of SigLIP~2 exceeds those of the two CNNs by about 0.15, with intervals that exclude zero. The difference between the CNNs remains uncertain ($-0.001$ [$-0.142$, 0.135]). Each backbone keeps its own selected classifier, so these contrasts also reflect the classifier. Section~\ref{sec:h3-control} holds the classifier fixed.
 
 \begin{table}[htbp]
   \centering
@@ -598,6 +598,7 @@ The balanced-accuracy drop differs between backbones (Table~\ref{tab:e1-ba}). It
 A smaller drop does not mean a better model on smartphone images. The two ViT backbones reach the highest balanced accuracy on HAM10000 (0.754 and 0.751) and as baselines on PAD-UFES-20 (0.748 and 0.780), so their drop is large partly because their reference is high. On the PAD-UFES-20 test set the shift models of the two CNNs score 0.530 and 0.488, against 0.466 for SigLIP~2 and 0.352 for DINOv3 ViT-B/16.
 
 \subsection{Controlling the classifier}
+\label{sec:h3-control}
 The drop compares two models on PAD-UFES-20, subtracting source balanced accuracy (BA) from target BA. The source gap compares one model on two datasets, subtracting PAD-UFES-20 BA from HAM10000 BA. We resample lesions in HAM10000 and patients in PAD-UFES-20 independently, using the same draws across backbones. Table~\ref{tab:families} retains the configuration selected within each family for the drop and the original E1 source classifier for the gap.
 
 \begin{table}[htbp]
@@ -813,7 +814,7 @@ Recalibration on the 459 images of the PAD-UFES-20 calibration set restores cove
 \end{figure}
 
 \subsection{Calibration independent of model selection}
-We split HAM10000 test lesions into two halves 100 times. In each repetition, we calibrate the frozen SigLIP~2 TabPFN on one half and evaluate on the other half and the full PAD test set. No calibration lesion enters model selection. Table~\ref{tab:independent} describes variation across splits. On PAD, APS reaches 0.921 coverage with nearly four labels per set. LAC yields smaller sets but coverage falls from 0.903 to 0.576. Its PAD patient bootstrap interval is [0.527, 0.628].
+We split HAM10000 test lesions into two halves 100 times. In each repetition, we calibrate the frozen SigLIP~2 TabPFN on one half and evaluate on the other half and the full PAD test set. No calibration lesion enters model selection. Table~\ref{tab:independent} describes variation across splits. On PAD, APS reaches 0.921 coverage with nearly four labels per set. This coverage does not vary across splits, because the deterministic APS sets never include the least likely label and the threshold always admits the other four. LAC yields smaller sets but coverage falls from 0.903 to 0.576. Its PAD patient bootstrap interval is [0.527, 0.628].
 
 \begin{table}[htbp]
   \centering
@@ -877,10 +878,10 @@ Table~\ref{tab:budget} reports top-1 BA and the fraction of benign images whose 
   Model & Coverage & Set size & Benign exclusion & BA \\
   \midrule
   Source 459 & 0.876 & 3.166 & 0.284 & 0.466 \\
-  Source 50/50 & 0.880 [0.849; 0.908] & 3.192 [3.007; 3.343] & 0.279 [0.232; 0.326] & 0.466 [0.466; 0.466] \\
-  Target 50/50 & 0.877 [0.830; 0.920] & 1.646 [1.441; 1.911] & 0.569 [0.394; 0.705] & 0.602 [0.537; 0.676] \\
-  Source 75/25 & 0.881 [0.806; 0.932] & 3.213 [2.782; 3.594] & 0.274 [0.179; 0.395] & 0.466 [0.466; 0.466] \\
-  Target 75/25 & 0.870 [0.820; 0.910] & 1.516 [1.293; 1.793] & 0.655 [0.505; 0.768] & 0.647 [0.600; 0.701] \\
+  Source 50/50 & 0.880 [0.849, 0.908] & 3.192 [3.007, 3.343] & 0.279 [0.232, 0.326] & 0.466 [0.466, 0.466] \\
+  Target 50/50 & 0.877 [0.830, 0.920] & 1.646 [1.441, 1.911] & 0.569 [0.394, 0.705] & 0.602 [0.537, 0.676] \\
+  Source 75/25 & 0.881 [0.806, 0.932] & 3.213 [2.782, 3.594] & 0.274 [0.179, 0.395] & 0.466 [0.466, 0.466] \\
+  Target 75/25 & 0.870 [0.820, 0.910] & 1.516 [1.293, 1.793] & 0.655 [0.505, 0.768] & 0.647 [0.600, 0.701] \\
   \bottomrule
   \end{tabular}}
 \end{table}
@@ -899,18 +900,18 @@ Table~\ref{tab:triage} counts an image as positive if its top prediction is AK/S
   \toprule
   Model & All (363) & Cancer (223) & AK (140) & Specificity (95) \\
   \midrule
-  ConvNeXt source & 0.579 [0.521; 0.636] & 0.650 [0.583; 0.718] & 0.464 [0.374; 0.555] & 0.789 [0.696; 0.875] \\
-  ConvNeXt + prior & 0.926 [0.892; 0.956] & 0.942 [0.901; 0.977] & 0.900 [0.840; 0.948] & 0.547 [0.429; 0.660] \\
-  ConvNeXt target & 0.915 [0.882; 0.944] & 0.906 [0.866; 0.946] & 0.929 [0.884; 0.969] & 0.779 [0.679; 0.866] \\
-  DINOv3 ViT source & 0.598 [0.539; 0.654] & 0.637 [0.566; 0.707] & 0.536 [0.441; 0.626] & 0.674 [0.575; 0.770] \\
-  DINOv3 ViT + prior & 0.953 [0.925; 0.976] & 0.973 [0.948; 0.991] & 0.921 [0.861; 0.970] & 0.095 [0.038; 0.157] \\
-  DINOv3 ViT target & 0.950 [0.923; 0.973] & 0.951 [0.917; 0.979] & 0.950 [0.902; 0.985] & 0.863 [0.785; 0.933] \\
-  EfficientNet source & 0.501 [0.445; 0.558] & 0.610 [0.536; 0.678] & 0.329 [0.244; 0.412] & 0.842 [0.762; 0.914] \\
-  EfficientNet + prior & 0.702 [0.643; 0.755] & 0.807 [0.745; 0.860] & 0.536 [0.434; 0.631] & 0.663 [0.563; 0.766] \\
-  EfficientNet target & 0.895 [0.862; 0.928] & 0.888 [0.842; 0.930] & 0.907 [0.850; 0.957] & 0.768 [0.675; 0.853] \\
-  SigLIP~2 source & 0.642 [0.582; 0.698] & 0.740 [0.665; 0.809] & 0.486 [0.400; 0.564] & 0.895 [0.825; 0.956] \\
-  SigLIP~2 + prior & 0.843 [0.799; 0.882] & 0.883 [0.832; 0.930] & 0.779 [0.701; 0.846] & 0.674 [0.571; 0.776] \\
-  SigLIP~2 target & 0.961 [0.939; 0.982] & 0.960 [0.930; 0.986] & 0.964 [0.934; 0.992] & 0.832 [0.745; 0.905] \\
+  ConvNeXt source & 0.579 [0.521, 0.636] & 0.650 [0.583, 0.718] & 0.464 [0.374, 0.555] & 0.789 [0.696, 0.875] \\
+  ConvNeXt + prior & 0.926 [0.892, 0.956] & 0.942 [0.901, 0.977] & 0.900 [0.840, 0.948] & 0.547 [0.429, 0.660] \\
+  ConvNeXt target & 0.915 [0.882, 0.944] & 0.906 [0.866, 0.946] & 0.929 [0.884, 0.969] & 0.779 [0.679, 0.866] \\
+  DINOv3 ViT source & 0.598 [0.539, 0.654] & 0.637 [0.566, 0.707] & 0.536 [0.441, 0.626] & 0.674 [0.575, 0.770] \\
+  DINOv3 ViT + prior & 0.953 [0.925, 0.976] & 0.973 [0.948, 0.991] & 0.921 [0.861, 0.970] & 0.095 [0.038, 0.157] \\
+  DINOv3 ViT target & 0.950 [0.923, 0.973] & 0.951 [0.917, 0.979] & 0.950 [0.902, 0.985] & 0.863 [0.785, 0.933] \\
+  EfficientNet source & 0.501 [0.445, 0.558] & 0.610 [0.536, 0.678] & 0.329 [0.244, 0.412] & 0.842 [0.762, 0.914] \\
+  EfficientNet + prior & 0.702 [0.643, 0.755] & 0.807 [0.745, 0.860] & 0.536 [0.434, 0.631] & 0.663 [0.563, 0.766] \\
+  EfficientNet target & 0.895 [0.862, 0.928] & 0.888 [0.842, 0.930] & 0.907 [0.850, 0.957] & 0.768 [0.675, 0.853] \\
+  SigLIP~2 source & 0.642 [0.582, 0.698] & 0.740 [0.665, 0.809] & 0.486 [0.400, 0.564] & 0.895 [0.825, 0.956] \\
+  SigLIP~2 + prior & 0.843 [0.799, 0.882] & 0.883 [0.832, 0.930] & 0.779 [0.701, 0.846] & 0.674 [0.571, 0.776] \\
+  SigLIP~2 target & 0.961 [0.939, 0.982] & 0.960 [0.930, 0.986] & 0.964 [0.934, 0.992] & 0.832 [0.745, 0.905] \\
   \bottomrule
   \end{tabular}}
 \end{table}
@@ -972,7 +973,7 @@ The shift model is less confident when it is wrong (mean top probability 0.551) 
 
 The results support H1. AK/SCC recall falls by 0.63--0.66 across all four backbones. For SigLIP~2, MEL recall also falls by 0.90. Although MEL accounts for only 10 test images, its recall carries one fifth of BA and contributes 0.180 to the 0.314 drop. This makes the magnitude sensitive to a small subgroup. Prior adjustment alone fails to close the gap. The experiment cannot disentangle label mapping, population and acquisition effects~\cite{morenotorres2012unifying}.
 
-H3 receives partial support. With fixed LR, DINOv3 ViT achieves higher source BA on PAD than EfficientNet-B3 (0.469 versus 0.460), yet its drop is larger (0.274 versus 0.145) because its target model scores higher. Removing MEL from the score weakens the evidence for differences between backbones. The choice of model for transfer should therefore consider absolute target-set performance and class-specific errors.
+The evidence for H3 is not robust. Differences between backbones depend on the classifier, on the input fields and on ten MEL images, and no pairwise drop interval excludes zero once MEL is omitted. With fixed LR, DINOv3 ViT achieves higher source BA on PAD than EfficientNet-B3 (0.469 versus 0.460), yet its drop is larger (0.274 versus 0.145) because its target model scores higher. The choice of model for transfer should therefore consider absolute target-set performance and class-specific errors.
 
 H2 holds only in part. Clinical metadata add 0.04--0.08 balanced accuracy, but not more on blurry images, and the sharpness groups differ in class mix. This agrees with earlier work on PAD-UFES-20 that found a gain from metadata fusion~\cite{pacheco2020impact}.
 
@@ -1000,9 +1001,9 @@ The system is a research prototype that supports and does not replace clinical d
 \chapter*{Conclusion}
 \addcontentsline{toc}{chapter}{Conclusion}
 
-Across four backbones, E1 source models score 0.167--0.396 below target models in balanced accuracy on smartphone images. Neither prior adjustment nor CORAL consistently closes this gap. With fixed LR, three of six pairwise drop intervals exclude zero for five classes and none do after omitting MEL. Clinical metadata improve BA by 0.04--0.08 without clear evidence of a larger gain on blurry images. When calibration is independent of model selection, mean LAC coverage falls from 0.903 on HAM10000 to 0.576 on PAD-UFES-20. Class-specific recalibration on 459 smartphone images reaches 0.906 with 3.13 labels per set.
+Across four backbones, E1 source models score 0.167--0.396 below target models in balanced accuracy on smartphone images. Neither prior adjustment nor CORAL consistently closes this gap. With fixed LR, three of six pairwise drop intervals exclude zero for five classes and none do after omitting MEL, so the data do not show a robust effect of the backbone. Clinical metadata improve BA by 0.04--0.08 without clear evidence of a larger gain on blurry images. When calibration is independent of model selection, mean LAC coverage falls from 0.903 on HAM10000 to 0.576 on PAD-UFES-20. Class-specific recalibration on 459 smartphone images reaches 0.906 with 3.13 labels per set.
 
-The main contributions are a reproducible pipeline with grouped splits and leakage-free preprocessing, a comparison of classical classifiers and TabPFN on frozen features, and an evaluation of conformal prediction under a realistic device shift. The most important limitation is that the AK/SCC label mapping and the device change are confounded. The priority for future work is to add smartphone images from other sources and to fine-tune or adapt the backbone to the target domain.
+The main contributions are a reproducible pipeline with grouped splits and leakage-free preprocessing, a comparison of classical classifiers and TabPFN on frozen features, and an evaluation of conformal prediction under a real shift between two datasets. The most important limitation is that the AK/SCC label mapping is confounded with the change in acquisition and population. The priority for future work is to add smartphone images from other sources and to fine-tune or adapt the backbone to the target domain.
 
 % ================= REFERENCES =================
 \cleardoublepage
@@ -1016,9 +1017,13 @@ The main contributions are a reproducible pipeline with grouped splits and leaka
 \chapter{Experimental settings and reproducibility}
 Code is available at \url{https://github.com/KhangDaoz/SkinShift}. The run used tag \texttt{results-v4}, commit \texttt{4d8f15b}, run identifier \texttt{20261213T114711Z} and seed 2026. Obtain \href{https://doi.org/10.7910/DVN/DBW86T}{HAM10000} and \href{https://doi.org/10.17632/zr7vgbcyr2.1}{PAD-UFES-20} from their repositories. Access to DINOv3 and TabPFN weights is required.
 
+\begin{sloppypar}
 For the additional analyses, use \texttt{results-v5} (commit \texttt{3e9b4e7}, run \texttt{20261213T144133Z}, seed 2026). Run \texttt{scripts/analyze\_shift.py} with \texttt{configs/analyze\_shift.json} and \texttt{--evaluate-test}. Supply the seven original run directories via \texttt{--inputs} for split preparation, feature extraction, four E1 training runs and E1 aggregation. The file \texttt{budget.csv} records each split and model.
+\end{sloppypar}
 
+\begin{sloppypar}
 Repeat the same command at \texttt{results-v6} (commit \texttt{5f806f4}, run \texttt{20261213T145429Z}) for the expanded LR grid and the fixed source gap. At \texttt{results-v7} (commit \texttt{c7e2aa1}, run \texttt{20261213T150838Z}), use \texttt{scripts/analyze\_transfer.py} with \texttt{configs/transfer.json}, the same seven inputs and the v6 directory as \texttt{--fixed-run}. Enable \texttt{--evaluate-test}, \texttt{--refit} and \texttt{--device cuda}. Both analyses use seed 2026. The v7 output includes \texttt{calibration.csv} for split summaries and \texttt{predictions.csv} for individual predictions. The v4 metadata retain the original tag name \texttt{results-v3} from before the rename. Verify the commit hash when matching these files.
+\end{sloppypar}
 
 Install the locked environment with \texttt{uv sync --locked}. Use \texttt{uv run python} for the steps in Chapter~4 following the plan in \texttt{docs/plans/}. Each step writes a fresh directory under \texttt{runs/}. Check commands, versions and input hashes in \texttt{run.json}, results in \texttt{metrics.json} and family selections in \texttt{best.json}. Enable \texttt{--evaluate-test} only for evaluation after selection.
 

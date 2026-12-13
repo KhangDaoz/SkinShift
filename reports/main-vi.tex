@@ -117,7 +117,7 @@
 \addcontentsline{toc}{chapter}{Tóm tắt}
 Mô hình học từ ảnh soi da phân loại ảnh điện thoại tốt đến đâu khi cả thiết bị, quần thể và cách xác lập nhãn cùng thay đổi? Nhóm so sánh hai cách huấn luyện trên năm lớp tổn thương chung. Mô hình nguồn học từ 6.832 ảnh HAM10000, còn mô hình đích học từ 1.381 ảnh PAD-UFES-20. Nhóm chia dữ liệu theo tổn thương ở HAM10000 và theo bệnh nhân ở PAD-UFES-20. Bốn mạng tiền huấn luyện giữ nguyên trọng số trích xuất đặc trưng ảnh. Với mỗi mạng, nhóm chọn một trong năm bộ phân loại dựa trên dữ liệu của miền huấn luyện.
 
-Trên cùng 458 ảnh điện thoại của 275 bệnh nhân, độ chính xác cân bằng của mô hình nguồn thấp hơn mô hình đích từ 0,167 đến 0,396. Cả bốn khoảng tin cậy 95\% ghép cặp theo bệnh nhân đều loại trừ 0. Với SigLIP~2, mức giảm là 0,314 [0,252, 0,367]. Recall giảm mạnh ở cả bốn mô hình trên lớp gộp dày sừng quang hóa và ung thư tế bào vảy. Thêm tuổi và vị trí tổn thương giúp mô hình nguồn tăng 0,044 [0,005, 0,083] so với chỉ dùng ảnh. Chưa có bằng chứng rằng mức tăng lớn hơn trên ảnh mờ. Khi cố định cấu hình hồi quy logistic và bỏ lớp u hắc tố khỏi chỉ số, cả sáu khoảng tin cậy 95\% cho chênh lệch mức giảm đều chứa 0.
+Trên cùng 458 ảnh điện thoại của 275 bệnh nhân, độ chính xác cân bằng của mô hình nguồn thấp hơn mô hình đích từ 0,167 đến 0,396. Cả bốn khoảng tin cậy 95\% ghép cặp theo bệnh nhân đều loại trừ 0. Với SigLIP~2, mức giảm là 0,314 [0,252; 0,367]. Recall giảm mạnh ở cả bốn mô hình trên lớp gộp dày sừng quang hóa và ung thư tế bào vảy. Thêm tuổi và vị trí tổn thương giúp mô hình nguồn tăng 0,044 [0,005; 0,083] so với chỉ dùng ảnh. Chưa có bằng chứng rằng mức tăng lớn hơn trên ảnh mờ. Khi cố định cấu hình hồi quy logistic và bỏ lớp u hắc tố khỏi chỉ số, cả sáu khoảng tin cậy 95\% cho chênh lệch mức giảm đều chứa 0.
 
 Khi hiệu chuẩn trên ảnh soi da, tập dự đoán theo điểm LAC chứa nhãn đúng trên 59,2\% ảnh điện thoại ở mức mục tiêu 90\%. Khi hiệu chuẩn trên các tổn thương tách biệt với tập chọn mô hình, độ bao phủ trung bình trên ảnh điện thoại là 57,6\%. Hiệu chuẩn riêng từng lớp trên 459 ảnh điện thoại nâng độ bao phủ lên 90,6\%, nhưng mỗi tập chứa trung bình 3,13 trong năm nhãn. Vì vậy cần xét cả độ bao phủ và số nhãn còn lại khi đánh giá khả năng chuyển miền. Mã nguồn tại \url{https://github.com/KhangDaoz/SkinShift}.
 
@@ -508,7 +508,7 @@ Kết quả chính lấy từ \texttt{results-v4}. Nhóm dùng lại cách chia 
   \label{fig:e1-ba}
 \end{figure}
 
-Mô hình đổi miền mất từ 0,167 đến 0,396 balanced accuracy so với mô hình mốc, và mọi khoảng tin cậy của mức giảm đều không chứa 0. Trên ảnh test HAM10000, cùng các mô hình này đạt 0,632--0,754, nên mức giảm đến từ việc đổi miền chứ không phải do mô hình yếu. Macro-F1 giảm 0,296--0,431 và accuracy giảm 0,277--0,410. Kết quả này ủng hộ H1.
+Mô hình đổi miền mất từ 0,167 đến 0,396 balanced accuracy so với mô hình mốc, và mọi khoảng tin cậy của mức giảm đều không chứa 0. Trên ảnh test HAM10000, cùng các mô hình này đạt 0,632--0,754, nên bản thân các mô hình không yếu trên miền của chúng. Macro-F1 giảm 0,296--0,431 và accuracy giảm 0,277--0,410. Kết quả này ủng hộ H1.
 
 Recall AK/SCC giảm nhất quán trên cả bốn backbone (Bảng~\ref{tab:e1-recall}, Hình~\ref{fig:e1-recall-drop}). Recall AK/SCC giảm từ 0,65--0,71 ở mô hình mốc xuống 0,01--0,05 ở mô hình đổi miền, tức giảm 0,63--0,66 với mọi backbone. AK/SCC là lớp lớn nhất của PAD-UFES-20 (40\% tập train) nhưng chỉ chiếm 3,4\% HAM10000, và \texttt{akiec} của HAM10000 gồm dày sừng quang hóa và bệnh Bowen nhìn qua kính soi da. Ảnh điện thoại của một tổn thương ACK có vảy, không sắc tố, ít điểm chung với các ảnh đó. BCC và BKL/SEK giảm ít hơn, và với SigLIP~2 thì không giảm. Recall MEL chỉ dùng để mô tả, vì tập test chỉ có 10 ảnh MEL.
 
@@ -572,7 +572,7 @@ Thông tin lâm sàng giúp phân loại tốt hơn ở cả hai bối cảnh (B
   \resizebox{\linewidth}{!}{\input{tables-vi/e2_gains}}
 \end{table}
 
-Mức tăng không lớn hơn trên ảnh mờ. Khi đổi miền, mức tăng là 0,080 trên ảnh nét và 0,022 trên ảnh mờ. Trong PAD-UFES-20, mức tăng là 0,065 và 0,088. Hiệu giữa hai nhóm là $-0,058$ [$-0,138$; 0,020] và 0,023 [$-0,064$; 0,105], cả hai khoảng đều chứa 0. H2 được ủng hộ ở vế đầu, thông tin lâm sàng có ích, nhưng không được ủng hộ ở vế sau, có ích hơn với ảnh kém chất lượng. Hai nhóm cũng khác nhau về phân bố lớp: nhóm mờ chứa 31 trong 48 ảnh NEV (Bảng~\ref{tab:e2-counts}), điều này giải thích vì sao mô hình đổi miền chỉ dùng ảnh đạt điểm trên ảnh mờ (0,458) cao hơn trên ảnh nét (0,357). Hai trường \texttt{grew} và \texttt{changed} vẫn giữ một phần thông tin về nhãn sau khi điền thiếu (Mục~\ref{sec:limitations}), nên mức tăng trong cùng miền có thể bị ước lượng cao.
+Mức tăng không lớn hơn trên ảnh mờ. Khi đổi miền, mức tăng là 0,080 trên ảnh nét và 0,022 trên ảnh mờ. Trong PAD-UFES-20, mức tăng là 0,065 và 0,088. Hiệu giữa hai nhóm là $-0,058$ [$-0,138$; 0,020] và 0,023 [$-0,064$; 0,105], cả hai khoảng đều chứa 0. H2 được ủng hộ ở vế đầu, thông tin lâm sàng có ích, nhưng không được ủng hộ ở vế sau, có ích hơn với ảnh kém chất lượng. Hai nhóm cũng khác nhau về phân bố lớp: nhóm mờ chứa 31 trong 48 ảnh NEV (Bảng~\ref{tab:e2-counts}). Khác biệt này có thể góp phần làm mô hình đổi miền chỉ dùng ảnh đạt điểm trên ảnh mờ (0,458) cao hơn trên ảnh nét (0,357). Hai trường \texttt{grew} và \texttt{changed} vẫn giữ một phần thông tin về nhãn sau khi điền thiếu (Mục~\ref{sec:limitations}), nên mức tăng trong cùng miền có thể bị ước lượng cao.
 
 \begin{table}[htbp]
   \centering
@@ -584,7 +584,7 @@ Mức tăng không lớn hơn trên ảnh mờ. Khi đổi miền, mức tăng l
 \section{Ảnh hưởng của mô hình trích xuất đặc trưng}
 \label{sec:results-h3}
 
-Mức giảm balanced accuracy khác nhau giữa các backbone (Bảng~\ref{tab:e1-ba}). Mức giảm nhỏ nhất ở hai backbone tích chập, DINOv3 ConvNeXt-Tiny (0,167 [0,041; 0,297]) và EfficientNet-B3 (0,168 [0,036; 0,305]), lớn hơn ở SigLIP~2 (0,314 [0,252; 0,367]) và lớn nhất ở DINOv3 ViT-B/16 (0,396 [0,289; 0,486]). Bảng~\ref{tab:h3-diff} cho hiệu số cặp của mức giảm. Mức giảm của DINOv3 ViT-B/16 lớn hơn của DINOv3 ConvNeXt-Tiny 0,230 [0,109; 0,361] và của EfficientNet-B3 0,228 [0,073; 0,343]. Mức giảm của SigLIP~2 lớn hơn của hai CNN khoảng 0,15, với khoảng tin cậy không chứa 0. Chưa đủ bằng chứng về khác biệt giữa hai CNN ($-0,001$ [$-0,142$; 0,135]).
+Mức giảm balanced accuracy khác nhau giữa các backbone (Bảng~\ref{tab:e1-ba}). Mức giảm nhỏ nhất ở hai backbone tích chập, DINOv3 ConvNeXt-Tiny (0,167 [0,041; 0,297]) và EfficientNet-B3 (0,168 [0,036; 0,305]), lớn hơn ở SigLIP~2 (0,314 [0,252; 0,367]) và lớn nhất ở DINOv3 ViT-B/16 (0,396 [0,289; 0,486]). Bảng~\ref{tab:h3-diff} cho hiệu số cặp của mức giảm. Mức giảm của DINOv3 ViT-B/16 lớn hơn của DINOv3 ConvNeXt-Tiny 0,230 [0,109; 0,361] và của EfficientNet-B3 0,228 [0,073; 0,343]. Mức giảm của SigLIP~2 lớn hơn của hai CNN khoảng 0,15, với khoảng tin cậy không chứa 0. Chưa đủ bằng chứng về khác biệt giữa hai CNN ($-0,001$ [$-0,142$; 0,135]). Mỗi backbone giữ bộ phân loại đã chọn riêng, nên các hiệu số này còn phản ánh cả bộ phân loại. Mục~\ref{sec:h3-control} cố định bộ phân loại.
 
 \begin{table}[htbp]
   \centering
@@ -596,6 +596,7 @@ Mức giảm balanced accuracy khác nhau giữa các backbone (Bảng~\ref{tab:
 Mức giảm nhỏ hơn không có nghĩa là mô hình tốt hơn trên ảnh điện thoại. Hai backbone ViT đạt balanced accuracy cao nhất trên HAM10000 (0,754 và 0,751) và ở vai trò mô hình mốc trên PAD-UFES-20 (0,748 và 0,780), nên mức giảm lớn một phần vì mốc so sánh cao. Trên tập test PAD-UFES-20, mô hình đổi miền của hai CNN đạt 0,530 và 0,488, so với 0,466 của SigLIP~2 và 0,352 của DINOv3 ViT-B/16.
 
 \subsection{Kiểm soát bộ phân loại}
+\label{sec:h3-control}
 Mức giảm so sánh hai mô hình trên PAD-UFES-20 bằng cách lấy độ chính xác cân bằng (BA) của mô hình đích trừ BA của mô hình nguồn. Chênh lệch của mô hình nguồn so sánh cùng một mô hình trên hai bộ dữ liệu bằng cách lấy BA trên HAM10000 trừ BA trên PAD-UFES-20. Nhóm lấy mẫu độc lập theo tổn thương ở HAM10000 và theo bệnh nhân ở PAD-UFES-20, dùng chung các mẫu giữa các backbone. Bảng~\ref{tab:families} dùng cấu hình đã chọn trong từng họ để tính mức giảm và mô hình nguồn đã chọn ở E1 để tính chênh lệch.
 
 \begin{table}[htbp]
@@ -811,7 +812,7 @@ Hiệu chuẩn lại trên 459 ảnh của tập calib PAD-UFES-20 đưa coverag
 \end{figure}
 
 \subsection{Hiệu chuẩn độc lập với chọn mô hình}
-Nhóm chia đôi tập test HAM10000 theo tổn thương 100 lần. Mỗi lần, nhóm giữ nguyên SigLIP~2 và TabPFN, hiệu chuẩn trên một nửa rồi đánh giá trên nửa còn lại và toàn bộ test PAD. Các tổn thương dùng để hiệu chuẩn không tham gia chọn mô hình. Bảng~\ref{tab:independent} mô tả biến thiên qua các lần chia. Trên PAD, APS đạt độ bao phủ 0,921 với gần bốn nhãn mỗi tập. LAC cho tập nhỏ hơn nhưng độ bao phủ giảm từ 0,903 xuống 0,576. Khoảng tin cậy bootstrap theo bệnh nhân trên PAD là [0,527; 0,628].
+Nhóm chia đôi tập test HAM10000 theo tổn thương 100 lần. Mỗi lần, nhóm giữ nguyên SigLIP~2 và TabPFN, hiệu chuẩn trên một nửa rồi đánh giá trên nửa còn lại và toàn bộ test PAD. Các tổn thương dùng để hiệu chuẩn không tham gia chọn mô hình. Bảng~\ref{tab:independent} mô tả biến thiên qua các lần chia. Trên PAD, APS đạt độ bao phủ 0,921 với gần bốn nhãn mỗi tập. Độ bao phủ này không đổi qua các lần chia, vì tập APS tất định không bao giờ chứa nhãn ít khả năng nhất và ngưỡng luôn nhận bốn nhãn còn lại. LAC cho tập nhỏ hơn nhưng độ bao phủ giảm từ 0,903 xuống 0,576. Khoảng tin cậy bootstrap theo bệnh nhân trên PAD là [0,527; 0,628].
 
 \begin{table}[htbp]
   \centering
@@ -970,7 +971,7 @@ Mô hình đổi miền kém tự tin hơn khi sai (xác suất cao nhất trung
 
 Kết quả ủng hộ H1. Recall AK/SCC giảm 0,63--0,66 ở cả bốn backbone. Với SigLIP~2, recall MEL còn giảm 0,90. Dù MEL chỉ có 10 ảnh test, recall lớp này chiếm một phần năm BA và đóng góp 0,180 vào mức giảm 0,314. Vì vậy, độ lớn của mức giảm nhạy với một nhóm rất nhỏ. Chỉ điều chỉnh prior chưa thu hẹp được chênh lệch. Thí nghiệm chưa tách được ảnh hưởng của ánh xạ nhãn, quần thể và cách thu ảnh~\cite{morenotorres2012unifying}.
 
-Kết quả chỉ ủng hộ một phần H3. Khi cố định LR, BA của mô hình nguồn trên PAD cao hơn ở DINOv3 ViT so với EfficientNet-B3 (0,469 so với 0,460), nhưng mức giảm cũng lớn hơn (0,274 so với 0,145) vì mô hình đích đạt điểm cao hơn. Khi bỏ MEL khỏi chỉ số, bằng chứng về khác biệt giữa các backbone yếu đi. Vì vậy, việc chọn mô hình chuyển miền cần xét cả hiệu năng tuyệt đối trên tập đích và lỗi theo lớp.
+Bằng chứng cho H3 chưa vững. Khác biệt giữa các backbone phụ thuộc vào bộ phân loại, các trường đầu vào và mười ảnh MEL, và khi bỏ MEL thì không khoảng tin cậy nào của hiệu mức giảm loại trừ 0. Khi cố định LR, BA của mô hình nguồn trên PAD cao hơn ở DINOv3 ViT so với EfficientNet-B3 (0,469 so với 0,460), nhưng mức giảm cũng lớn hơn (0,274 so với 0,145) vì mô hình đích đạt điểm cao hơn. Vì vậy, việc chọn mô hình chuyển miền cần xét cả hiệu năng tuyệt đối trên tập đích và lỗi theo lớp.
 
 H2 chỉ được ủng hộ một phần. Thông tin lâm sàng tăng balanced accuracy 0,04--0,08, nhưng không tăng nhiều hơn trên ảnh mờ, và hai nhóm độ nét khác nhau về phân bố lớp. Kết quả này phù hợp với nghiên cứu trước trên PAD-UFES-20 cho thấy kết hợp metadata có ích~\cite{pacheco2020impact}.
 
@@ -998,9 +999,9 @@ Hệ thống là bản mẫu nghiên cứu, chỉ hỗ trợ và không thay th�
 \chapter*{Kết luận}
 \addcontentsline{toc}{chapter}{Kết luận}
 
-Trên bốn backbone, BA của mô hình nguồn E1 thấp hơn mô hình đích 0,167--0,396 trên ảnh điện thoại. Điều chỉnh prior và CORAL đều chưa thu hẹp chênh lệch một cách nhất quán. Khi cố định LR, ba trong sáu khoảng tin cậy so sánh mức giảm loại trừ 0 với năm lớp. Khi bỏ MEL, cả sáu khoảng đều chứa 0. Thông tin lâm sàng tăng BA thêm 0,04--0,08 và chưa có bằng chứng rõ về mức tăng lớn hơn trên ảnh mờ. Khi hiệu chuẩn độc lập với chọn mô hình, độ bao phủ LAC trung bình giảm từ 0,903 trên HAM10000 xuống 0,576 trên PAD-UFES-20. Hiệu chuẩn lại theo lớp trên 459 ảnh điện thoại đạt 0,906 với 3,13 nhãn mỗi tập.
+Trên bốn backbone, BA của mô hình nguồn E1 thấp hơn mô hình đích 0,167--0,396 trên ảnh điện thoại. Điều chỉnh prior và CORAL đều chưa thu hẹp chênh lệch một cách nhất quán. Khi cố định LR, ba trong sáu khoảng tin cậy so sánh mức giảm loại trừ 0 với năm lớp. Khi bỏ MEL, cả sáu khoảng đều chứa 0, nên dữ liệu không cho thấy ảnh hưởng vững của backbone. Thông tin lâm sàng tăng BA thêm 0,04--0,08 và chưa có bằng chứng rõ về mức tăng lớn hơn trên ảnh mờ. Khi hiệu chuẩn độc lập với chọn mô hình, độ bao phủ LAC trung bình giảm từ 0,903 trên HAM10000 xuống 0,576 trên PAD-UFES-20. Hiệu chuẩn lại theo lớp trên 459 ảnh điện thoại đạt 0,906 với 3,13 nhãn mỗi tập.
 
-Đóng góp chính gồm một pipeline tái lập được với cách chia tập theo nhóm và tiền xử lý không rò rỉ dữ liệu, một phép so sánh giữa các bộ phân loại cổ điển và TabPFN trên đặc trưng đóng băng, và một đánh giá conformal prediction dưới dịch chuyển thiết bị thực tế. Hạn chế quan trọng nhất là ánh xạ nhãn AK/SCC và việc đổi thiết bị bị trộn lẫn với nhau. Hướng phát triển ưu tiên là bổ sung ảnh điện thoại từ nguồn khác và tinh chỉnh hoặc thích nghi backbone với miền đích.
+Đóng góp chính gồm một pipeline tái lập được với cách chia tập theo nhóm và tiền xử lý không rò rỉ dữ liệu, một phép so sánh giữa các bộ phân loại cổ điển và TabPFN trên đặc trưng đóng băng, và một đánh giá conformal prediction dưới dịch chuyển thực tế giữa hai bộ dữ liệu. Hạn chế quan trọng nhất là ánh xạ nhãn AK/SCC bị trộn lẫn với thay đổi về điều kiện chụp và quần thể bệnh nhân. Hướng phát triển ưu tiên là bổ sung ảnh điện thoại từ nguồn khác và tinh chỉnh hoặc thích nghi backbone với miền đích.
 
 % ================= TÀI LIỆU THAM KHẢO =================
 \cleardoublepage
@@ -1017,7 +1018,9 @@ Trên bốn backbone, BA của mô hình nguồn E1 thấp hơn mô hình đích
 \chapter{Cấu hình và thông tin tái lập thí nghiệm}
 Mã nguồn tại \url{https://github.com/KhangDaoz/SkinShift}. Nhóm dùng tag \texttt{results-v4}, commit \texttt{4d8f15b}, mã lần chạy \texttt{20261213T114711Z} và seed 2026. Dữ liệu gốc gồm \href{https://doi.org/10.7910/DVN/DBW86T}{HAM10000} và \href{https://doi.org/10.17632/zr7vgbcyr2.1}{PAD-UFES-20}. Cần có quyền truy cập trọng số DINOv3 và TabPFN.
 
+\begin{sloppypar}
 Phân tích bổ sung dùng \texttt{results-v5} (commit \texttt{3e9b4e7}, lần chạy \texttt{20261213T144133Z}, seed 2026). Chạy \texttt{scripts/analyze\_shift.py} với \texttt{configs/analyze\_shift.json} và \texttt{--evaluate-test}. Truyền qua \texttt{--inputs} bảy thư mục gốc gồm bước chia tập, trích đặc trưng, bốn lần huấn luyện E1 và bước tổng hợp E1. Tệp \texttt{budget.csv} ghi kết quả từng lần chia theo mô hình.
+\end{sloppypar}
 
 Lặp lại lệnh trên tại \texttt{results-v6} (commit \texttt{5f806f4}, lần chạy \texttt{20261213T145429Z}) để mở rộng lưới LR và tính chênh lệch nguồn với LR cố định. Tại \texttt{results-v7} (commit \texttt{c7e2aa1}, lần chạy \texttt{20261213T150838Z}), chạy \texttt{scripts/analyze\_transfer.py} với \texttt{configs/transfer.json}, cùng bảy đầu vào và thư mục v6 qua \texttt{--fixed-run}. Dùng \texttt{--evaluate-test}, \texttt{--refit} và \texttt{--device cuda}. Cả hai phân tích dùng seed 2026. Kết quả v7 gồm \texttt{calibration.csv} cho từng lần chia và \texttt{predictions.csv} cho từng mẫu. Metadata v4 còn ghi tên tag cũ \texttt{results-v3} trước khi đổi tên. Khi đối chiếu các tệp này, cần kiểm tra mã commit.
 
