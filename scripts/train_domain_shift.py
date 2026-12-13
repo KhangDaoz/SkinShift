@@ -40,10 +40,13 @@ def main() -> None:
             device=device, seed=int(config["seed"]), tabpfn_path=tabpfn[0] if tabpfn else None
         )
         fields = config["clinical_fields"]
+        # Alternate the order per backbone so that, with two processes, each one gets the same
+        # number of HAM10000 (large) and PAD-UFES-20 (small) jobs.
+        pairs = (("shift", "ham10000"), ("baseline", "pad_ufes20"))
         jobs = [
             Job(b, name, Task(domain, "both", fields))
-            for b in args.backbones
-            for name, domain in (("shift", "ham10000"), ("baseline", "pad_ufes20"))
+            for i, b in enumerate(args.backbones)
+            for name, domain in (pairs if i % 2 == 0 else pairs[::-1])
         ]
         files: dict = {}
         cache: dict = {}

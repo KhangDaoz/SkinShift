@@ -26,7 +26,7 @@ from skinshift.models.search import (
     score_trial,
     selection_folds,
 )
-from skinshift.runtime import Runtime, find_input, json_default
+from skinshift.runtime import DIST_TIMEOUT, Runtime, find_input, json_default
 
 log = logging.getLogger("skinshift")
 
@@ -200,7 +200,7 @@ def gather_files(files: dict[str, bytes | str], runtime: Runtime) -> dict[str, b
     """Collect every process's files on the main process (gloo, so no GPU memory is used)."""
     if not runtime.distributed:
         return files
-    group = dist.new_group(backend="gloo")
+    group = dist.new_group(backend="gloo", timeout=DIST_TIMEOUT)
     gathered: list | None = [None] * runtime.world_size if runtime.is_main else None
     dist.gather_object(files, gathered, dst=0, group=group)
     if not runtime.is_main:

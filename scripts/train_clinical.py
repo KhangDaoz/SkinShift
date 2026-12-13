@@ -51,11 +51,12 @@ def main() -> None:
         ctx = FitContext(
             device=device, seed=int(config["seed"]), tabpfn_path=tabpfn[0] if tabpfn else None
         )
-        # Interleave settings so that with two processes each one gets one setting.
+        # Alternate the order per input kind so that, with two processes, the large HAM10000
+        # (shift) jobs are spread over both.
         jobs = [
             Job(backbone, f"{setting}-{inputs}", Task(**config["settings"][setting], inputs=inputs))
-            for inputs in INPUTS
-            for setting in args.settings
+            for i, inputs in enumerate(INPUTS)
+            for setting in (args.settings if i % 2 == 0 else args.settings[::-1])
         ]
         files: dict = {}
         for job in shard(jobs, runtime):

@@ -13,13 +13,15 @@ import sys
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import torch
 import torch.distributed as dist
+
+DIST_TIMEOUT = timedelta(hours=10)
 
 
 @dataclass(frozen=True)
@@ -68,7 +70,9 @@ def process_group(runtime: Runtime) -> Iterator[None]:
     if not runtime.distributed:
         yield
         return
-    dist.init_process_group("nccl")
+    # Processes may finish their share of jobs hours apart; the default 30 min timeout
+    # would kill the one still waiting at the final gather.
+    dist.init_process_group("nccl", timeout=DIST_TIMEOUT)
     try:
         yield
         dist.barrier(device_ids=[runtime.local_rank])
