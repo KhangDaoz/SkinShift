@@ -14,7 +14,7 @@ Phần lớn mô hình AI da liễu hiện nay được huấn luyện trên ả
 | --- | --- | --- |
 | H1 | Mô hình học trên ảnh soi da giảm hiệu năng khi kiểm thử trên ảnh điện thoại. | So kết quả trên ảnh điện thoại của mô hình học từ ảnh soi da với mô hình học từ chính ảnh điện thoại, tính chung và theo từng bệnh. |
 | H2 | Thông tin lâm sàng giúp mô hình phân loại tốt hơn, nhất là khi ảnh kém chất lượng. | So mô hình có và không có thông tin lâm sàng, xét riêng ảnh nét và ảnh mờ. |
-| H3 | Lựa chọn backbone ảnh hưởng đến mức giảm hiệu năng khi đổi thiết bị chụp. | So mức giảm hiệu năng giữa các backbone. Các backbone khác nhau ở nhiều yếu tố cùng lúc, nên kết luận về nguyên nhân phải nêu rõ giới hạn này. |
+| H3 | Độ bền vững của đặc trưng ảnh khi chuyển từ ảnh soi da sang ảnh điện thoại phụ thuộc vào kiến trúc mạng và phương thức tiền huấn luyện của backbone. | So mức giảm hiệu năng giữa các backbone. Các backbone khác nhau ở nhiều yếu tố cùng lúc, nên kết luận về nguyên nhân phải nêu rõ giới hạn này. |
 | H4 | Mức độ tin cậy mà mô hình cam kết trên ảnh soi da không còn đúng khi chuyển sang ảnh điện thoại. | Đo tỷ lệ tập dự đoán chứa đúng bệnh trên ảnh soi da, trên ảnh điện thoại, và sau khi hiệu chuẩn lại bằng một ít ảnh điện thoại. |
 
 ## 2. Dữ liệu
@@ -59,11 +59,11 @@ Thông tin lâm sàng ──► Làm sạch, mã hóa, điền thiếu ───
 | SigLIP 2 | Học từ cặp ảnh và chữ, thêm kiểu học thứ ba. |
 | Derm Foundation | Model chuyên ảnh da liễu của Google (BiT-M ResNet101x3, vector 6144 chiều, ảnh vào 448×448). Đã được huấn luyện trên ảnh da từ nhiều loại thiết bị, kể cả điện thoại và máy soi da, cùng "một số ảnh công khai" không nêu tên, nên không loại trừ được việc đã thấy HAM10000 hoặc PAD-UFES-20. Vì vậy chỉ dùng làm mốc tham chiếu, kèm ghi chú rủi ro rò rỉ. |
 | PCA | Giảm vector ảnh từ hàng trăm đến hàng nghìn chiều xuống 16–128 chiều, để phần ảnh không lấn át vài cột lâm sàng và để vừa giới hạn đầu vào của TabPFN. |
-| LR, KNN, Naive Bayes, SVM, Random Forest, XGBoost | Bộ phân loại đã học trong môn, được tinh chỉnh kỹ để làm mốc so sánh công bằng. KNN hợp với vector đặc trưng ảnh vì phân loại theo các ảnh gần nhất. KNN và Gaussian Naive Bayes chạy trên vector PCA nên gần như không tốn thêm thời gian. |
+| LR, KNN, SVM, XGBoost | Bộ phân loại đã học trong môn, được tinh chỉnh kỹ để làm mốc so sánh công bằng. KNN hợp với vector đặc trưng ảnh vì phân loại theo các ảnh gần nhất, và chạy trên vector PCA nên gần như không tốn thêm thời gian. XGBoost xử lý trực tiếp giá trị thiếu của các trường lâm sàng. |
 | TabPFN v2.5 | Foundation model cho dữ liệu bảng. Mô hình đọc dữ liệu train như một ngữ cảnh rồi dự đoán ngay, không cần huấn luyện lại. Bản v2.5 là bản mới nhất, được thiết kế cho tới khoảng 50.000 mẫu và 2.000 đặc trưng. |
 | Conformal Prediction | Trả về tập nhãn, ví dụ {BCC, AK/SCC}, kèm cam kết chứa bệnh thật với xác suất chọn trước như 90%. Tập từ hai nhãn trở lên là tín hiệu nên chuyển ca cho bác sĩ. Cam kết chỉ đúng khi dữ liệu hiệu chuẩn và dữ liệu thật cùng phân phối. |
 
-Với các thành phần trên, đề tài đáp ứng yêu cầu môn học ở cả hai phía: sáu bộ phân loại kinh điển, cross-validation, tinh chỉnh siêu tham số, learning curve và các chỉ số đánh giá là kiến thức đã học, còn transfer learning, PCA, DINOv3, SigLIP 2, Derm Foundation, TabPFN v2.5 và Conformal Prediction là phần kiến thức mới.
+Với các thành phần trên, đề tài đáp ứng yêu cầu môn học ở cả hai phía: bốn bộ phân loại kinh điển, cross-validation, tinh chỉnh siêu tham số, learning curve và các chỉ số đánh giá là kiến thức đã học, còn transfer learning, PCA, DINOv3, SigLIP 2, Derm Foundation, TabPFN v2.5 và Conformal Prediction là phần kiến thức mới.
 
 ## 4. Thí nghiệm và đánh giá
 
