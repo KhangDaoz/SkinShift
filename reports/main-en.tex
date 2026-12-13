@@ -888,6 +888,8 @@ The project contributes a leakage-free evaluation protocol with patient-level co
 \chapter{Experimental settings and reproducibility}
 Table~\ref{tab:grid} lists the full search space and Table~\ref{tab:selected} the selected configurations. All other settings are in \texttt{configs/} of the repository.
 
+No new data were collected. Both datasets are public and de-identified, and were collected under the ethics approvals reported in their original publications~\cite{tschandl2018ham10000,pacheco2020padufes20}. HAM10000 is available from Harvard Dataverse (doi:10.7910/DVN/DBW86T) under CC BY-NC 4.0, and PAD-UFES-20 from Mendeley Data (doi:10.17632/zr7vgbcyr2.1) under CC BY 4.0. The experiments read both datasets from the Kaggle mirrors listed in Table~\ref{tab:reproducibility}, and every run records the SHA-256 hash of its input files. The code is public on GitHub at tag \texttt{results-v1.1}. Derived data, namely the splits, feature matrices, fitted models, and predictions, are not distributed, because the code regenerates them from the public datasets. The run outputs behind the reported numbers are not part of the repository.
+
 \begin{table}[htbp]
   \centering
   \caption{Reproducibility information}

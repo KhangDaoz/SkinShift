@@ -889,6 +889,8 @@ Bộ phân loại tổn thương da học trên ảnh soi da thấp hơn 0,24--0
 \chapter{Cấu hình và thông tin tái lập thí nghiệm}
 Bảng~\ref{tab:luoi} liệt kê miền tìm kiếm đầy đủ và Bảng~\ref{tab:cau-hinh} liệt kê cấu hình được chọn. Mọi thiết lập khác nằm trong \texttt{configs/} của repo.
 
+Đề tài không thu thập dữ liệu mới. Hai bộ dữ liệu đều công khai, đã được ẩn danh và được thu thập theo phê duyệt đạo đức nêu trong các công bố gốc~\cite{tschandl2018ham10000,pacheco2020padufes20}. HAM10000 có tại Harvard Dataverse (doi:10.7910/DVN/DBW86T) theo giấy phép CC BY-NC 4.0, còn PAD-UFES-20 có tại Mendeley Data (doi:10.17632/zr7vgbcyr2.1) theo giấy phép CC BY 4.0. Thí nghiệm đọc hai bộ dữ liệu từ các bản sao trên Kaggle ghi ở Bảng~\ref{tab:tai-lap}, và mỗi lần chạy ghi lại mã băm SHA-256 của tệp đầu vào. Mã nguồn công khai trên GitHub tại tag \texttt{results-v1.1}. Dữ liệu dẫn xuất, gồm cách chia tập, ma trận đặc trưng, mô hình đã học và dự đoán, không được phát hành vì mã nguồn tái tạo được chúng từ hai bộ dữ liệu công khai. Các tệp kết quả của lần chạy, nguồn của mọi con số trong báo cáo, hiện không nằm trong repo.
+
 \begin{table}[htbp]
   \centering
   \caption{Thông tin tái lập}
