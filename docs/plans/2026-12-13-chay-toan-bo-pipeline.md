@@ -55,48 +55,48 @@ S4, S6 và S7 chỉ phụ thuộc S3 nên chạy song song được. S2 có th�
 
 ### A. Hạ tầng code
 
-- [ ] Thêm dependency `opencv-python-headless` (đo độ nét) và `joblib` vào `pyproject.toml`, chạy `uv lock`, commit cả `uv.lock`.
-- [ ] Mở rộng `src/skinshift/runtime.py`:
+- [x] Thêm dependency `opencv-python-headless` (đo độ nét) và `joblib` vào `pyproject.toml`, chạy `uv lock`, commit cả `uv.lock`.
+- [x] Mở rộng `src/skinshift/runtime.py`:
   - `base_parser`: thêm `--inputs` và `--evaluate-test`.
   - `load_config`: khối `smoke` trong config ghi đè giá trị chính khi có `--smoke`.
   - `start_run`: tạo `--output-dir` mới, `log.txt` và `run.json` (lệnh, config, seed, commit, tag, trạng thái dirty, phiên bản thư viện, GPU, hash input).
   - `seed_everything`, `find_input`, `find_inputs`, `write_json` (hỗ trợ kiểu numpy).
-- [ ] `src/skinshift/data/`:
+- [x] `src/skinshift/data/`:
   - `common.py`: 5 lớp, 5 nhóm vị trí + `missing`, 6 triệu chứng, id mẫu `<domain>/<image_id>`.
   - `ham10000.py`, `pad_ufes20.py`: đọc metadata, gộp nhãn, giữ nhãn gốc, coi tuổi 0 là thiếu, gom vị trí.
   - `splits.py`: `StratifiedGroupKFold` 20 fold rồi gom fold (ADR 0001).
   - `sharpness.py`: phương sai Laplacian sau khi resize về rộng 512 (ADR 0006).
   - `loading.py`: đọc file chia tập.
-- [ ] `src/skinshift/features/`:
+- [x] `src/skinshift/features/`:
   - `backbones.py`: 4 backbone, resize cạnh ngắn bicubic, cắt giữa, `pooler_output` hoặc GAP (ADR 0002).
   - `clinical.py`: bộ mã hóa fit trên train, với tập trường `common` và `pad` (ADR 0003).
-- [ ] `src/skinshift/models/`:
+- [x] `src/skinshift/models/`:
   - `classifiers.py`: không gian tìm kiếm, trọng số lớp, SVM được bọc `CalibratedClassifierCV`, XGBoost early stopping trên 10% train tách theo nhóm (ADR 0004).
   - `search.py`: PCA fit trên train của mỗi lần chia, random search cùng seed, learning curve.
   - `experiment.py`: chọn cấu hình, refit trên toàn train, ghi dự đoán từng mẫu.
-- [ ] `src/skinshift/evaluation/`:
+- [x] `src/skinshift/evaluation/`:
   - `metrics.py`: balanced accuracy, macro-F1, recall từng lớp, bootstrap theo nhóm, khoảng tin cậy của hiệu số.
   - `conformal.py`: LAC, APS, Mondrian (ADR 0005).
   - `prior.py`: prior shift adjustment.
   - `results.py`: đọc `best.json` và `predictions.csv`.
-- [ ] `tests/`: test chia tập không rò nhóm, bộ mã hóa lâm sàng chỉ fit trên train, ngưỡng conformal, bootstrap, và tính tái lập của `sample_trials`.
+- [x] `tests/`: test chia tập không rò nhóm, bộ mã hóa lâm sàng chỉ fit trên train, ngưỡng conformal, bootstrap, và tính tái lập của `sample_trials`.
 
 ### B. Script và config
 
-- [ ] Viết 9 script S0–S8 và config tương ứng trong `configs/`. Mỗi config có `seed: 2026` và một khối `smoke`.
-- [ ] `train_domain_shift.json` và `train_clinical.json`:
+- [x] Viết 9 script S0–S8 và config tương ứng trong `configs/`. Mỗi config có `seed: 2026` và một khối `smoke`.
+- [x] `train_domain_shift.json` và `train_clinical.json`:
   - `pca_dims` gồm 16, 32, 64, 128, 256, 512; `n_trials` là 30; `learning_curve` gồm 0,1, 0,25, 0,5, 0,75, 1.
   - `n_jobs`: 16 khi chạy một tiến trình. Khi chạy S2 thành 4 tiến trình song song (mỗi backbone một tiến trình), đặt 4 cho mỗi tiến trình để tổng không vượt 20 luồng.
   - `tabpfn_model_path`: đường dẫn tới `tabpfn-v2.5-classifier-v2.5_default.ckpt` trong cache Hugging Face. Bắt buộc, vì `tabpfn` 10.3 mặc định tải bản v3.5, bản này đòi chấp nhận license riêng và khác với TabPFN v2.5 trong proposal.
-- [ ] `evaluate_conformal.json`: `alpha` 0,1; `alpha_curve` từ 0,05 tới 0,3; hàm điểm `lac` và `aps`; 2.000 lần bootstrap.
-- [ ] Chỉ đọc test khi có `--evaluate-test`. Không có cờ này, script chỉ chọn cấu hình và ghi dự đoán trên val, calib.
+- [x] `evaluate_conformal.json`: `alpha` 0,1; `alpha_curve` từ 0,05 tới 0,3; hàm điểm `lac` và `aps`; 2.000 lần bootstrap.
+- [x] Chỉ đọc test khi có `--evaluate-test`. Không có cờ này, script chỉ chọn cấu hình và ghi dự đoán trên val, calib.
 
 ### C. Kiểm tra
 
-- [ ] `uv run ruff format .`, `uv run ruff check .` và `uv run pytest` đều pass.
+- [x] `uv run ruff format .`, `uv run ruff check .` và `uv run pytest` đều pass.
 - [ ] Chạy cả chuỗi S0–S8 với `--smoke --device cpu`, rồi với `--smoke --device cuda`. Script nào cũng phải chạy tới dòng `Done`.
-- [ ] Đo thời gian mỗi bước ở smoke, rồi ước lượng thời gian chạy đầy đủ, ghi vào Nhật ký. Phần dễ tốn thời gian nhất là XGBoost: 30 lần thử × 6 lần fit (1 val HAM10000 + 5 fold PAD-UFES-20) × 4 backbone.
-- [ ] Nếu ước lượng cho thấy không kịp 23h, cắt theo thứ tự sau và ghi vào Nhật ký cùng phần hạn chế của báo cáo:
+- [x] Đo thời gian mỗi bước ở smoke, rồi ước lượng thời gian chạy đầy đủ, ghi vào Nhật ký. Phần dễ tốn thời gian nhất là XGBoost: 30 lần thử × 6 lần fit (1 val HAM10000 + 5 fold PAD-UFES-20) × 4 backbone.
+- [x] Nếu ước lượng cho thấy không kịp 23h, cắt theo thứ tự sau và ghi vào Nhật ký cùng phần hạn chế của báo cáo:
   1. Giảm `n_trials` từ 30 xuống 15 cho mọi bộ phân loại, để ngân sách vẫn bằng nhau.
   2. Chỉ giữ learning curve cho backbone chính.
   3. Bỏ Mondrian CP.
@@ -105,8 +105,8 @@ S4, S6 và S7 chỉ phụ thuộc S3 nên chạy song song được. S2 có th�
 
 ### D. Chạy đầy đủ
 
-- [ ] Tạo tag, ví dụ `results-v1`, trên commit đã qua mục C. Chạy toàn bộ từ tag này, với working tree sạch.
-- [ ] Chạy S0–S8 với `--device cuda --evaluate-test`. Ví dụ S2:
+- [x] Tạo tag, ví dụ `results-v1`, trên commit đã qua mục C. Chạy toàn bộ từ tag này, với working tree sạch.
+- [x] Chạy S0–S8 với `--device cuda --evaluate-test`. Ví dụ S2:
 
   ```bash
   uv run python scripts/train_domain_shift.py \
@@ -119,14 +119,14 @@ S4, S6 và S7 chỉ phụ thuộc S3 nên chạy song song được. S2 có th�
     --device cuda --evaluate-test
   ```
 
-- [ ] Chạy S2 thành 4 tiến trình song song, mỗi tiến trình một backbone, với `n_jobs` là 4. Rồi S3 gom cả 4 thư mục qua `--inputs`. Sau S3, chạy song song S4, S6 và S7.
-- [ ] Ghi thư mục `runs/` của từng bước vào Nhật ký.
+- [x] Chạy S2 thành 4 tiến trình song song, mỗi tiến trình một backbone, với `n_jobs` là 4. Rồi S3 gom cả 4 thư mục qua `--inputs`. Sau S3, chạy song song S4, S6 và S7.
+- [x] Ghi thư mục `runs/` của từng bước vào Nhật ký.
 
 ### E. Đưa kết quả vào báo cáo
 
-- [ ] Chép hình từ S8 sang `reports/figures/`, chép số từ `metrics.json` và `results.md` vào Chương 5 của `main-en.tex` và `main-vi.tex`.
-- [ ] Cập nhật proposal theo ADR: bỏ Derm Foundation, sửa PCA thành 16–512 chiều.
-- [ ] Viết mục Hạn chế của báo cáo, gồm:
+- [x] Chép hình từ S8 sang `reports/figures/`, chép số từ `metrics.json` và `results.md` vào Chương 5 của `main-en.tex` và `main-vi.tex`.
+- [x] Cập nhật proposal theo ADR: bỏ Derm Foundation, sửa PCA thành 16–512 chiều.
+- [x] Viết mục Hạn chế của báo cáo, gồm:
   - HAM10000 không có mã bệnh nhân (ADR 0001).
   - `akiec` không tương đương hoàn toàn ACK và SCC.
   - `UNK` của `grew` và `changed` vẫn mang thông tin về nhãn (ADR 0003).
@@ -172,3 +172,13 @@ S4, S6 và S7 chỉ phụ thuộc S3 nên chạy song song được. S2 có th�
   - S1: 2,6 phút cho 4 backbone (EfficientNet-B3 70 giây, ba backbone còn lại 26–34 giây).
   - S2 với 4 lần thử, một backbone (DINOv3 ViT-B/16), không learning curve: 7,3 phút. Phần lớn thời gian là PCA dạng full SVD và refit. Một lần fit SVM trên train HAM10000 mất tối đa 50 giây, XGBoost tối đa 11 giây, TabPFN 19 giây.
   - Ước lượng chạy đầy đủ: S2 khoảng 25 phút khi chạy 4 tiến trình song song, S4 khoảng 30–40 phút, cả chuỗi khoảng 1,5 giờ. Kịp hạn nên giữ nguyên phạm vi, không cắt theo mục C.
+
+- 2026-12-13: smoke CPU dừng sau S0–S3 theo yêu cầu, để dành CPU cho lần chạy đầy đủ. Mục C vì vậy chỉ đạt một phần: chuỗi S0–S8 đã qua trên CUDA, còn trên CPU mới qua S0–S3.
+- 2026-12-13: chạy đầy đủ từ tag `results-v3` (commit `4d8f15b`), stamp `20261213T114711Z`, xong lúc 20:29.
+  - Lần chạy S2 đầu tiên làm quá tải CPU (load khoảng 85 trên 20 luồng), vì BLAS của mỗi tiến trình con tự mở nhiều luồng. Đã dừng rồi chạy tiếp bằng `--resume`, giới hạn ở `taskset -c 0-17` (90% số luồng) với `OMP_NUM_THREADS=1` và các biến BLAS tương tự.
+  - `run.json` của cả 4 thư mục S2 ghi `git.dirty=True` ở lần khởi chạy đầu (11:49:57Z), vì lúc đó có một file đang sửa. Mọi lần `--resume` (11:58:55Z, và 12:48:46Z với `siglip2_base`) ghi `dirty=False`, và không có `best.json` nào được ghi trước 11:58:55Z. Vì vậy mọi kết quả S2 đến từ tag sạch. Các bước còn lại đều `dirty=False`.
+  - S2 `siglip2_base` bị CUDA OOM ở XGBoost lúc 19:36 khi 4 tiến trình cùng dùng GPU. Đã chạy lại bằng `--resume` khi còn tối đa 2 tiến trình, xong 10/10 bộ phân loại lúc 19:54.
+  - Để tránh OOM, S4 chạy thành 2 đợt, mỗi đợt 3 setting với `--n-jobs 6`: các setting `shift-*` (19:55–20:10), rồi các setting `in_domain-*` (20:10–20:27).
+  - Backbone chính chọn theo validation HAM10000 là `siglip2_base` (TabPFN, 0,771).
+  - Thư mục `runs/`: `prepare_splits-20261213T114711Z`, `extract_features-20261213T114711Z`, `train_domain_shift-20261213T114711Z-<backbone>` (4 thư mục), `collect_domain_shift-20261213T114711Z`, `train_clinical-20261213T114711Z-<setting>` (6 thư mục), `collect_clinical-20261213T114711Z`, `evaluate_conformal-20261213T114711Z`, `analyze_errors-20261213T114711Z`, `report_results-20261213T114711Z`.
+- 2026-12-13: đưa hình, bảng (`reports/tables/` và bản dấu phẩy thập phân `reports/tables-vi/`) và nội dung Chương 5, Kết luận vào hai bản báo cáo. `xelatex` biên dịch được cả hai bản. Máy chưa có `biber`, nên trích dẫn chưa được giải và `latexmk` chưa chạy hết.
