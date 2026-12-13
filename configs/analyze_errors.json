@@ -1,0 +1,11 @@
+{
+  "seed": 2026,
+  "n_bootstrap": 2000,
+  "n_confident": 50,
+  "n_thumbnails": 12,
+  "umap_max_points": 12056,
+  "umap_neighbors": 30,
+  "domain_cv_folds": 5,
+  "domain_pca_dim": 64,
+  "smoke": {"n_bootstrap": 50, "umap_max_points": 500, "domain_pca_dim": 16}
+}
