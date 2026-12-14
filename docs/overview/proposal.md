@@ -2,7 +2,7 @@
 
 ## Đề tài: Phân loại tổn thương da khi đổi từ ảnh soi da sang ảnh điện thoại
 
-> **Môn học:** Machine Learning · **Nhóm:** 2 người · **Hạn nộp:** 23h ngày 13/12/2026 · **Môi trường:** Kaggle Notebook, GPU T4 ×2
+> **Môn học:** Machine Learning · **Nhóm:** 2 người · **Hạn nộp:** 23h ngày 13/12/2026 · **Môi trường:** máy cá nhân, GPU RTX 4090 24 GB
 >
 > **Lưu ý:** Đây là bản đề xuất đầu tiên, dùng để thống nhất và kiểm chứng hướng đi. Mọi phần vẫn có thể thay đổi khi có lý do cụ thể. Mỗi quyết định thay đổi phải ghi thành ADR trong `docs/decisions/`, nêu lý do và bằng chứng, và chỉ có hiệu lực khi một thành viên nhóm duyệt ADR. Chi tiết triển khai ghi trong `docs/plans/` và `docs/decisions/`.
 
@@ -57,13 +57,13 @@ Thông tin lâm sàng ──► Làm sạch, mã hóa, điền thiếu ───
 | DINOv3 ConvNeXt | CNN học không nhãn trên tập ảnh lớn hơn ImageNet nhiều lần. |
 | DINOv3 ViT-B/16 | ViT học không nhãn, cùng dữ liệu với DINOv3 ConvNeXt. |
 | SigLIP 2 | Học từ cặp ảnh và chữ, thêm kiểu học thứ ba. |
-| Derm Foundation | Model chuyên ảnh da liễu của Google (BiT-M ResNet101x3, vector 6144 chiều, ảnh vào 448×448). Đã được huấn luyện trên ảnh da từ nhiều loại thiết bị, kể cả điện thoại và máy soi da, cùng "một số ảnh công khai" không nêu tên, nên không loại trừ được việc đã thấy HAM10000 hoặc PAD-UFES-20. Vì vậy chỉ dùng làm mốc tham chiếu, kèm ghi chú rủi ro rò rỉ. |
-| PCA | Giảm vector ảnh từ hàng trăm đến hàng nghìn chiều xuống 16–128 chiều, để phần ảnh không lấn át vài cột lâm sàng và để vừa giới hạn đầu vào của TabPFN. |
-| LR, KNN, SVM, XGBoost | Bộ phân loại đã học trong môn, được tinh chỉnh kỹ để làm mốc so sánh công bằng. KNN hợp với vector đặc trưng ảnh vì phân loại theo các ảnh gần nhất, và chạy trên vector PCA nên gần như không tốn thêm thời gian. XGBoost xử lý trực tiếp giá trị thiếu của các trường lâm sàng. |
+| Derm Foundation | Model chuyên ảnh da liễu của Google (BiT-M ResNet101x3, vector 6144 chiều, ảnh vào 448×448). Dự kiến làm mốc tham chiếu, nhưng đã bị bỏ khỏi lần chạy báo cáo vì chỉ chạy được trên CPU ([ADR 0007](../decisions/0007-bo-derm-foundation.md)). |
+| PCA | Giảm vector ảnh từ hàng trăm đến hàng nghìn chiều xuống 16–512 chiều ([ADR 0004](../decisions/0004-cau-hinh-bo-phan-loai.md)), để phần ảnh không lấn át vài cột lâm sàng và để vừa giới hạn đầu vào của TabPFN. |
+| LR, KNN, SVM, XGBoost | Bộ phân loại đã học trong môn, được tinh chỉnh kỹ để làm mốc so sánh công bằng. KNN hợp với vector đặc trưng ảnh vì phân loại theo các ảnh gần nhất, và chạy trên vector PCA nên gần như không tốn thêm thời gian. XGBoost nhận cùng dữ liệu đã điền thiếu như các bộ phân loại khác ([ADR 0003](../decisions/0003-truong-lam-sang.md)). |
 | TabPFN v2.5 | Foundation model cho dữ liệu bảng. Mô hình đọc dữ liệu train như một ngữ cảnh rồi dự đoán ngay, không cần huấn luyện lại. Bản v2.5 là bản mới nhất, được thiết kế cho tới khoảng 50.000 mẫu và 2.000 đặc trưng. |
 | Conformal Prediction | Trả về tập nhãn, ví dụ {BCC, AK/SCC}, kèm cam kết chứa bệnh thật với xác suất chọn trước như 90%. Tập từ hai nhãn trở lên là tín hiệu nên chuyển ca cho bác sĩ. Cam kết chỉ đúng khi dữ liệu hiệu chuẩn và dữ liệu thật cùng phân phối. |
 
-Với các thành phần trên, đề tài đáp ứng yêu cầu môn học ở cả hai phía: bốn bộ phân loại kinh điển, cross-validation, tinh chỉnh siêu tham số, learning curve và các chỉ số đánh giá là kiến thức đã học, còn transfer learning, PCA, DINOv3, SigLIP 2, Derm Foundation, TabPFN v2.5 và Conformal Prediction là phần kiến thức mới.
+Với các thành phần trên, đề tài đáp ứng yêu cầu môn học ở cả hai phía: bốn bộ phân loại kinh điển, cross-validation, tinh chỉnh siêu tham số, learning curve và các chỉ số đánh giá là kiến thức đã học, còn transfer learning, PCA, DINOv3, SigLIP 2, TabPFN v2.5 và Conformal Prediction là phần kiến thức mới.
 
 ## 4. Thí nghiệm và đánh giá
 
@@ -109,7 +109,7 @@ Hình minh họa vùng ảnh mô hình dựa vào (Grad-CAM) chỉ làm khi còn
 | `akiec` không tương đương hoàn toàn ACK và SCC | Ghi rõ trong phần hạn chế |
 | Nhiều trường lâm sàng của PAD-UFES-20 chỉ thiếu ở ACK, NEV và SEK, nên mô hình có thể đoán bệnh qua việc trường bị thiếu | Kiểm tra ở bước EDA, chọn các trường dùng được và ghi thành ADR |
 | Khoảng 42% ca ở PAD-UFES-20 không sinh thiết, nhãn có thể sai | Xem xét khi phân tích các ca mọi mô hình đều sai |
-| Derm Foundation có thể đã thấy ảnh HAM10000 hoặc PAD-UFES-20 khi huấn luyện (model card chỉ ghi "additional public images") | Không dùng để kết luận H3; trình bày như mốc tham chiếu và nêu rõ rủi ro trong mục Hạn chế |
+| Derm Foundation có thể đã thấy ảnh HAM10000 hoặc PAD-UFES-20 khi huấn luyện (model card chỉ ghi "additional public images") | Không dùng để kết luận H3. Cuối cùng bị bỏ khỏi lần chạy báo cáo ([ADR 0007](../decisions/0007-bo-derm-foundation.md)) |
 | Một backbone lỗi quyền truy cập hoặc phiên bản thư viện | Không dành quá 1 giờ cho một model; bỏ qua và chạy với các backbone còn lại |
 | Không kịp tiến độ | Mốc kiểm tra cuối ngày 10/12: pipeline phải chạy hết từ đầu đến cuối; nếu trễ thì giảm số backbone, cắt Mondrian CP và phần minh họa vùng ảnh |
 

@@ -6,7 +6,6 @@ __pycache__/
 .ruff_cache/
 .ipynb_checkpoints/
 .env
-kaggle.json
 
 # LaTeX build output
 reports/*.aux
@@ -24,3 +23,6 @@ reports/*.synctex.gz
 reports/*.toc
 reports/*.xdv
 reports/*.pdf
+
+# Local result exports
+/SkinShift-runs-*.zip

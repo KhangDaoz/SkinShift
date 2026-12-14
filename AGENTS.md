@@ -4,7 +4,7 @@ Quy định chung cho repo, áp dụng cho cả thành viên nhóm và AI coding
 
 ## Dự án
 
-Repo huấn luyện mô hình cho SkinShift (xem `docs/overview/proposal.md`). Đề tài: phân loại tổn thương da khi đổi từ ảnh soi da (HAM10000) sang ảnh điện thoại (PAD-UFES-20). Huấn luyện chạy trên Kaggle Notebook (GPU T4 ×2). Máy cá nhân dùng để viết code và chạy thử nhỏ.
+Repo huấn luyện mô hình cho SkinShift (xem `docs/overview/proposal.md`). Đề tài: phân loại tổn thương da khi đổi từ ảnh soi da (HAM10000) sang ảnh điện thoại (PAD-UFES-20). Mọi bước, từ viết code tới huấn luyện, chạy trực tiếp trên máy cá nhân (xem mục Môi trường chạy).
 
 ## Yêu cầu của giảng viên
 
@@ -20,7 +20,7 @@ Báo cáo nộp là `reports/main-en.tex`. `reports/main-vi.tex` là bản đọ
 ## Lệnh
 
 ```bash
-uv sync --locked --extra cpu   # máy có GPU NVIDIA: --extra cu126
+uv sync --locked
 uv run ruff format .
 uv run ruff check .
 ```
@@ -33,10 +33,10 @@ src/skinshift/         Code dùng chung, import được từ mọi script
   features/            Tạo và chọn đặc trưng
   models/              Code định nghĩa mô hình, mỗi họ mô hình một module
   evaluation/          Đánh giá mô hình
-  runtime.py           Device, DDP (torchrun), metadata lần chạy
+  runtime.py           Device, metadata lần chạy
 scripts/               Entry point: <việc>_<task>.py (prepare_, extract_, train_, evaluate_, ...)
 configs/               Siêu tham số: <task>.json
-notebooks/             kaggle_train.ipynb (runner Kaggle), eda_<dataset>.ipynb
+notebooks/             eda_<dataset>.ipynb
 app/                   Triển khai: API, demo, hướng dẫn
 reports/               Báo cáo LaTeX: main-vi.tex, main-en.tex, references.bib
   figures/             Biểu đồ EDA và đánh giá, có commit
@@ -60,7 +60,7 @@ Dễ nhầm:
 Quy tắc:
 
 - Code dùng từ hai nơi trở lên đưa vào `src/skinshift/`. Code chỉ một script dùng thì giữ trong script đó.
-- Notebook chỉ dùng cho EDA và chạy Kaggle. Logic tái sử dụng đặt trong `src/`.
+- Notebook chỉ dùng cho EDA. Logic tái sử dụng đặt trong `src/`.
 - Mỗi dataset một notebook EDA. Mỗi notebook chỉ một người sửa tại một thời điểm, vì `.ipynb` merge rất dễ conflict.
 - Không hard-code siêu tham số trong script; đặt trong `configs/`.
 - Không sửa dữ liệu gốc. Tiền xử lý ghi ra thư mục mới.
@@ -86,7 +86,7 @@ Quy tắc:
 
 ## Quy ước script
 
-Notebook Kaggle gọi mọi script trong `scripts/` theo cùng một cách. Tên script: `<việc>_<task>.py`, ví dụ `prepare_`, `extract_`, `train_`, `evaluate_`.
+Mọi script trong `scripts/` được gọi theo cùng một cách, qua `uv run python scripts/<script>.py ...`. Tên script: `<việc>_<task>.py`, ví dụ `prepare_`, `extract_`, `train_`, `evaluate_`.
 
 Mọi script:
 
@@ -95,8 +95,7 @@ Mọi script:
 
 Script dùng PyTorch:
 
-- Chạy được trên CPU, một GPU và `torchrun --nproc-per-node=2`. Dùng `resolve_runtime` và `process_group` trong `runtime.py`.
-- Dưới DDP, chỉ tiến trình chính ghi file.
+- Chạy được trên CPU và một GPU. Dùng `resolve_runtime` trong `runtime.py`.
 
 Script chọn hoặc đánh giá mô hình:
 
@@ -108,26 +107,22 @@ Script chọn hoặc đánh giá mô hình:
 Mọi kết quả phải chạy lại được từ những gì đã lưu, theo ML Reproducibility Checklist của NeurIPS (Pineau et al., 2021).
 
 - Seed lấy từ config, áp dụng cho mọi bước ngẫu nhiên, và ghi vào `run.json`.
-- `run.json` ghi thêm lệnh chạy, phiên bản thư viện, GPU, và slug, version của kernel Kaggle cùng các input.
+- `run.json` ghi thêm lệnh chạy, phiên bản thư viện, GPU và hash của các file input.
 - Mỗi lần chạy ghi `log.txt`, `metrics.json` kèm khoảng tin cậy, và dự đoán từng mẫu.
 - Hình sinh bằng code từ file kết quả. Không sửa tay số liệu hay hình.
 
-## Kaggle
+## Môi trường chạy
 
-Toàn bộ huấn luyện chạy trên Kaggle Notebook và được điều khiển bằng Kaggle CLI từ máy cá nhân. Pipeline được chia thành nhiều kernel chạy song song theo phụ thuộc dữ liệu: trích đặc trưng ảnh một lần, chạy E1 song song cho từng backbone, rồi chạy song song E2, E3 và phân tích lỗi. Trong mỗi kernel, các bộ phân loại của scikit-learn chạy song song trên CPU, còn XGBoost và TabPFN chạy trên GPU T4.
+Toàn bộ pipeline chạy trực tiếp trên máy cá nhân: 1 GPU NVIDIA RTX 4090 24 GB, 20 luồng CPU, 31 GB RAM.
 
-Cách dùng Kaggle CLI:
-
-- Gọi CLI qua `uv run --extra cpu --with six kaggle ...`, vì gói `kaggle` trong lock thiếu `six`.
-- Mỗi kernel là một thư mục có `kernel-metadata.json`: `dataset_sources` gắn dữ liệu và trọng số, `kernel_sources` gắn output của kernel trước làm input, `enable_gpu` bật GPU.
-- `kaggle kernels push -p <thư mục>` chạy kernel, `kaggle kernels status <user>/<slug>` xem trạng thái, `kaggle kernels output <user>/<slug> -p <thư mục mới>` tải kết quả về.
-- Kernel tiếp theo chỉ push khi các kernel nó phụ thuộc đã xong.
-
-Môi trường trong kernel:
-
-- Kaggle dùng Python và PyTorch có sẵn trong image, không chạy `uv`. Notebook đặt `PYTHONPATH=<repo>/src`.
-- Dependency mới phải có trong image Kaggle, hoặc phải thêm `pip install` vào notebook.
-- `batch_size` tính theo mỗi tiến trình.
+- Cài môi trường bằng `uv sync --locked` và chạy mọi lệnh qua `uv run`.
+- PyTorch và torchvision lấy bản CUDA 12.6 từ index `pytorch-cu126`. Driver hiện tại (555) chỉ hỗ trợ CUDA 12, nên không dùng gói build cho CUDA 13. Vì lý do này, `xgboost` được giới hạn `<3.4`.
+- `tabpfn` 10.x chưa chạy với scikit-learn 1.10, nên `scikit-learn` được giới hạn `<1.10`.
+- Dependency mới thêm vào `pyproject.toml`, rồi chạy `uv lock`. Không cài gói ngoài lock bằng `uv pip install`, vì `uv sync` sẽ gỡ chúng.
+- Nếu torch báo thiếu `libnccl.so.2` sau khi đổi phiên bản `xgboost`, chạy `uv sync --locked --reinstall-package nvidia-nccl-cu12`.
+- Trích đặc trưng ảnh một lần cho mỗi backbone trên GPU và lưu lại. Các bước sau đọc file đặc trưng đã lưu.
+- Các bộ phân loại của scikit-learn chạy song song trên CPU (`n_jobs`). XGBoost và TabPFN chạy trên GPU.
+- Các lần chạy độc lập (E1 theo từng backbone, rồi E2, E3 và phân tích lỗi) có thể chạy song song nếu đủ VRAM. Lần chạy sau chỉ bắt đầu khi các lần chạy nó phụ thuộc đã xong.
 
 ## Quy ước code
 
@@ -146,8 +141,9 @@ Môi trường trong kernel:
 - **Dấu chấm với ngoặc đơn.** Nếu phần trong ngoặc thuộc câu đang viết, đặt dấu chấm sau ngoặc đóng, như `Nhóm đánh giá năm lớp (xem Bảng 3.1).` Nếu cả câu đứng riêng trong ngoặc, đặt dấu chấm trước ngoặc đóng, như `(Bảng đầy đủ nằm ở Phụ lục A.)`
 - **In đậm và in nghiêng.** Để LaTeX định dạng bìa và đề mục. Trong thân bài, dùng chữ đứng, không đậm cho văn bản và tên mô hình. In nghiêng thuật ngữ tiếng Anh khi giới thiệu kèm bản dịch lần đầu. Viết biến bằng chế độ toán và dùng `\texttt{}` cho tên tệp, lệnh và nhãn gốc.
 - Đặt chú thích trên bảng, dưới hình và dẫn chiếu trong văn bản. Trích nguồn cho mọi nội dung lấy từ tài liệu khác.
-- Nêu nguồn và độ tin cậy của nhãn, luồng chọn mẫu, cách chia tập, khoảng tin cậy, hiệu năng theo nhóm con, lỗi và nơi lấy mã nguồn, dữ liệu.
-- Lấy số liệu từ `metrics.json` của lần chạy có tag Git. Nêu đóng góp, hạn chế và hướng phát triển trong kết luận.
+- Nêu nguồn và độ tin cậy của nhãn, luồng chọn mẫu, cách chia tập, khoảng tin cậy, hiệu năng theo nhóm con, lỗi và nơi lấy dữ liệu.
+- Lấy số liệu từ `metrics.json` của lần chạy có tag Git. Trong báo cáo chỉ ghi mã lần chạy, không ghi link mã nguồn, tên tag hay mã commit.
+- Nêu đóng góp, hạn chế và hướng phát triển trong kết luận.
 - Biên dịch hai bản trong `reports/` bằng `latexmk -xelatex main-vi.tex main-en.tex` (cần `biber`).
 
 ## Kiểm tra trước khi báo xong
@@ -155,7 +151,7 @@ Môi trường trong kernel:
 1. `uv run ruff format .` và `uv run ruff check .` không còn lỗi.
 2. Nếu có test trong `tests/`: `uv run pytest` pass.
 3. Sửa script trong `scripts/`: chạy `--smoke --device cpu` tới hết.
-4. Code GPU hoặc DDP không kiểm được trên máy không có GPU. Ghi rõ là cần chạy smoke test trên Kaggle với `NUM_GPUS = 2`.
+4. Code GPU: chạy thêm `--smoke --device cuda` tới hết.
 
 ## Git
 
@@ -167,10 +163,9 @@ Môi trường trong kernel:
 - **Tuyệt đối không** ghi công AI trong commit hoặc PR: không có `Co-Authored-By: Claude …`, không có `Generated with Claude Code` hay dòng tương tự của bất kỳ AI agent nào.
 - Kết quả dùng cho báo cáo phải chạy từ một tag Git.
 - Đổi `pyproject.toml` thì chạy `uv lock` và commit cả `uv.lock`.
-- Luôn truyền `--extra` cho `uv sync`, vì thiếu extra thì uv gỡ PyTorch.
 
 ## Không được làm
 
-- Không commit `data/`, `runs/`, `artifacts/`, checkpoint, `kaggle.json`, `.env` hoặc token.
+- Không commit `data/`, `runs/`, `artifacts/`, checkpoint, `.env` hoặc token.
 - Không đọc hay in nội dung secret.
 - Không xóa hay ghi đè file trong `data/`, `runs/` hoặc `artifacts/`.

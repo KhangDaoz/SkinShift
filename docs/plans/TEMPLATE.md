@@ -23,7 +23,7 @@
 
 ## Tiêu chí hoàn thành
 
-<Đo được, ví dụ: script chạy smoke test trên Kaggle với 2 GPU; metric validation ≥ X; có ADR chốt mô hình.>
+<Đo được, ví dụ: script chạy hết với `--smoke --device cuda`; metric validation ≥ X; có ADR chốt mô hình.>
 
 ## Rủi ro và câu hỏi mở
 

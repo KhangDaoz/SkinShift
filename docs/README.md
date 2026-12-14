@@ -52,4 +52,4 @@ Một plan thường kết thúc bằng một hoặc nhiều ADR.
 
 - Viết bằng tiếng Việt. Thuật ngữ kỹ thuật, tên thư viện, lệnh và đường dẫn giữ nguyên.
 - Tên file dùng chữ thường, không dấu, nối bằng gạch ngang.
-- Dẫn link tới bằng chứng (phiên bản Kaggle Notebook, tag Git, bài báo) thay vì chép lại số liệu không nguồn.
+- Dẫn link tới bằng chứng (tag Git, thư mục `runs/` của lần chạy, bài báo) thay vì chép lại số liệu không nguồn.
