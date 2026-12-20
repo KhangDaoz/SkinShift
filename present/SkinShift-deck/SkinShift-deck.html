@@ -1,0 +1,808 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>SkinShift</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#1c1916}
+body{font-family:'Be Vietnam Pro',sans-serif;color:#1a1714}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+.slide{position:absolute;inset:0;padding:60px 120px 0;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s;
+  background:#f3efe6 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .07 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>")}
+.slide.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+/* animation */
+.a{opacity:0}
+.slide.on .a{animation:up .75s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--d,0) * .11s + .12s)}
+.slide.on .a.fade{animation-name:fade}
+.slide.on .a.pop{animation-name:pop}
+.slide.on .a.sx{animation-name:sx;transform-origin:left center}
+.slide.on .a.sx.r{transform-origin:right center}
+.slide.on .a.sy{animation-name:sy;transform-origin:center top}
+.slide.on .vb.a.sy{transform-origin:center bottom}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+@keyframes sx{from{opacity:1;transform:scaleX(0)}to{opacity:1;transform:none}}
+@keyframes sy{from{opacity:1;transform:scaleY(0)}to{opacity:1;transform:none}}
+.draw{fill:none;stroke:#1a1714;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1}
+.slide.on .draw{animation:draw .9s cubic-bezier(.4,0,.2,1) forwards;animation-delay:calc(var(--d,0) * .11s + .12s)}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* common */
+h2{font:500 80px/1.06 'Fraunces',serif;letter-spacing:-.025em;margin-top:48px;font-variation-settings:'opsz' 144}
+h2 em,h1 em{font-style:italic;color:#d9481e}
+.rail{display:flex;gap:10px;align-items:center;padding-bottom:18px;border-bottom:2px solid #1a1714}
+.ri{display:flex;align-items:center;gap:10px;font-size:19px;color:#d8d0c3;font-weight:500}
+.ri::before{content:'';width:22px;height:2px;background:#d8d0c3}
+.ri:first-child::before{display:none}
+.ri.past{color:#6b645b} .ri.past::before{background:#6b645b}
+.ri.on{color:#d9481e;font-weight:700} .ri.on::before{background:#1a1714}
+.ri b{font-size:21px;color:#1a1714;font-weight:600}
+body.static .slide,body.static .a{transition:none!important;animation:none!important;opacity:1!important}
+body.static .q-mark{opacity:.14!important} body.static .draw{animation:none!important;stroke-dashoffset:0}
+@page{size:1920px 1080px;margin:0}
+body.print,html:has(body.print){overflow:visible;height:auto;background:#f3efe6}
+body.print #stage{position:static;transform:none!important;width:1920px;height:auto}
+body.print .slide{position:relative;visibility:visible;opacity:1;width:1920px;height:1080px;break-after:page;page-break-after:always}
+.tcs{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,auto);column-gap:110px;margin-top:56px}
+.tc-v{display:block;font:400 22px 'Be Vietnam Pro',sans-serif;color:#6b645b;margin-top:6px}
+.tcs .tc{padding:26px 0}
+.tc{display:flex;align-items:baseline;gap:22px;padding:22px 0;border-bottom:1.5px solid #d8d0c3}
+.tc-n{font:italic 600 44px 'Fraunces',serif;color:#d9481e;width:64px}
+.tc-t{font:500 36px 'Fraunces',serif;white-space:nowrap}
+.tc i{flex:1;border-bottom:2px dotted #a79d90;transform:translateY(-8px)}
+.tc-p{font:italic 500 28px 'Fraunces',serif;color:#6b645b}
+.pgn{position:absolute;left:120px;right:120px;bottom:40px;display:flex;justify-content:space-between;font-size:20px;color:#6b645b;letter-spacing:.06em;pointer-events:none}
+.pgn b{font:italic 500 26px 'Fraunces',serif;color:#1a1714;letter-spacing:0}
+.k{font-size:20px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#d9481e}
+.cap{margin-top:22px;font-size:26px;font-weight:700;text-align:center}
+.cap span{display:block;font-weight:400;color:#6b645b;font-size:22px}
+.foot-note{position:absolute;left:120px;right:120px;bottom:96px;font-size:28px;color:#6b645b}
+.foot-note b{color:#1a1714} .foot-note b.ac{color:#d9481e}
+.arr{display:block;width:80px;height:3px;background:#1a1714;position:relative;flex:none;align-self:center}
+.arr::after{content:'';position:absolute;right:-3px;top:-9px;border-left:18px solid #1a1714;border-top:10.5px solid transparent;border-bottom:10.5px solid transparent}
+.arr.down{width:3px;height:56px;margin:6px 0 6px 140px}
+.arr.down::after{right:auto;top:auto;left:-9px;bottom:-3px;border-left:10.5px solid transparent;border-right:10.5px solid transparent;border-top:18px solid #1a1714;border-bottom:0}
+.pill{display:inline-block;border:2px solid #1a1714;border-radius:99px;padding:6px 20px;font-size:26px;font-weight:600}
+.pill.f{background:#d9481e;border-color:#d9481e;color:#f3efe6}
+.sub{font-size:22px;color:#6b645b;margin-right:14px}
+.lens{border-radius:50%;overflow:hidden;box-shadow:0 0 0 10px #f3efe6,0 0 0 12px #1a1714}
+.phone{border-radius:40px;overflow:hidden;border:11px solid #1a1714;background:#1a1714}
+.lens img,.phone img{width:100%;height:100%;object-fit:cover;display:block}
+.lens.xs{width:96px;height:96px;box-shadow:0 0 0 5px #f3efe6,0 0 0 7px #1a1714}
+.phone.xs{width:80px;height:104px;border-width:6px;border-radius:18px}
+.reg{position:absolute;width:28px;height:28px}
+.reg::before,.reg::after{content:'';position:absolute;background:#1a1714}
+.reg::before{left:13px;top:0;width:2px;height:28px} .reg::after{top:13px;left:0;height:2px;width:28px}
+.r1{right:40px;top:40px} .r2{left:40px;bottom:40px}
+/* cover */
+.cover{padding:0;display:flex}
+.cv-l{width:1040px;padding:80px 0 88px 120px;display:flex;flex-direction:column}
+.inst{display:flex;align-items:center;gap:22px;font-size:24px;font-weight:600;line-height:1.35}
+.inst img{width:76px} .inst i{font-style:normal;font-weight:400;color:#6b645b}
+.cv-t{margin:auto 0}
+.cv-t h1{font:600 250px/.9 'Fraunces',serif;letter-spacing:-.045em;margin-left:-10px;font-variation-settings:'opsz' 144}
+.cv-t h1 em{font-weight:400}
+.cv-t p{font-size:44px;line-height:1.35;margin-top:40px;font-weight:300}
+.cv-t b{font-weight:600}
+.cv-m{display:flex;gap:96px;font-size:28px;line-height:1.5;border-top:2px solid #1a1714;padding-top:28px}
+.cv-m span{display:block;font-size:18px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#d9481e;margin-bottom:6px}
+.cv-m i{font-style:normal;color:#6b645b;margin-left:10px}
+.cv-r{flex:1;position:relative}
+.cv-lens{position:absolute;width:500px;height:500px;left:40px;top:90px}
+.cv-phone{position:absolute;width:400px;height:540px;right:100px;top:450px}
+.tag{position:absolute;font-size:24px;font-weight:700;letter-spacing:.04em}
+.tag i{display:block;font-style:normal;font-weight:400;color:#6b645b}
+.tag.t1{left:60px;top:620px} .tag.t2{right:100px;bottom:20px;text-align:right}
+.arc{position:absolute;width:300px;height:300px;left:440px;top:60px;overflow:visible}
+.shift{position:absolute;left:600px;top:44px;font:italic 500 34px 'Fraunces',serif;color:#d9481e}
+/* two worlds */
+.tw{display:flex;justify-content:center;align-items:center;gap:100px;margin-top:20px;transform:translateX(30px)}
+.tw-side{display:flex;flex-direction:column;align-items:center}
+.tw-fig{position:relative}
+.tw-lens{width:430px;height:430px}
+.tw-phone{width:350px;height:460px}
+.tw-vs{font:300 120px 'Fraunces',serif;color:#d8d0c3}
+.an{position:absolute;display:flex;align-items:center;gap:14px;font-size:25px;white-space:nowrap;transform:translateY(-50%)}
+.an i{width:70px;height:2px;background:#1a1714;position:relative}
+.an i::after{content:'';position:absolute;width:12px;height:12px;border-radius:50%;background:#d9481e;top:-5px}
+.an.l{right:calc(100% + 18px);flex-direction:row-reverse} .an.l i::after{right:-6px}
+.an.r{left:calc(100% + 18px)} .an.r i::after{left:-6px}
+.an.a1{top:18%} .an.a2{top:50%} .an.a3{top:82%}
+.slide.on .an.a{animation-name:fade}
+/* question */
+.q{margin-top:56px;max-width:1680px;position:relative;z-index:1}
+.hk{margin-top:52px;padding-bottom:12px;border-bottom:2px solid #1a1714}
+.hy-r{display:grid;grid-template-columns:110px 1fr 100px;align-items:center;min-height:86px;padding:14px 0;border-bottom:1.5px solid #d8d0c3}
+.hy-r b{font:italic 600 52px 'Fraunces',serif;color:#d9481e}
+.hy-r span{font-size:30px;line-height:1.35;padding-right:40px}
+.hy-r em{justify-self:end;font-style:normal;font-size:22px;font-weight:700;border:2px solid #1a1714;border-radius:99px;padding:4px 18px}
+.vds{margin-left:auto;display:flex;gap:12px}
+.vd{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;border-radius:99px;padding:5px 16px 5px 6px;white-space:nowrap}
+.vd b{font:italic 700 20px 'Fraunces',serif;border-radius:99px;padding:2px 12px}
+.vd.ok{background:#1a1714;color:#f3efe6} .vd.ok b{background:#d9481e;color:#f3efe6}
+.vd.part{border:2px solid #1a1714} .vd.part b{background:#1a1714;color:#f3efe6}
+.vd.weak{border:2px dashed #6b645b;color:#6b645b} .vd.weak b{background:#d8d0c3;color:#1a1714}
+.cn-v{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.cn-h{padding:0 0 14px!important;font-size:20px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6b645b;border-bottom:2px solid #1a1714!important}
+.qx span i{font-style:normal;font-size:22px;color:inherit;opacity:.8}
+.q-t{font:500 84px/1.05 'Fraunces',serif;letter-spacing:-.03em;margin-top:28px;font-variation-settings:'opsz' 144}
+.q-row{display:flex;align-items:center;gap:22px;margin-top:72px;font-size:24px;color:#6b645b}
+.q-ar{display:block;width:60px;height:2px;background:#1a1714}
+.q-mark{position:absolute;right:60px;bottom:-330px;font:italic 400 760px/1 'Fraunces',serif;color:#d9481e;opacity:.14}
+.slide.on .q-mark.a{animation-name:qm}
+@keyframes qm{from{opacity:0}to{opacity:.14}}
+/* io */
+.io{display:flex;align-items:center;gap:40px;margin-top:50px}
+.io-c{display:flex;flex-direction:column;gap:18px}
+.io-ph{width:260px;height:320px}
+.io-p{font-size:28px;font-weight:600} .io-p span{font-size:22px;font-weight:400;color:#6b645b}
+.io-m{width:320px;height:320px;border-radius:50%;border:3px solid #1a1714;display:flex;align-items:center;justify-content:center;font:italic 500 64px 'Fraunces',serif}
+.io-c.out{gap:16px;min-width:460px}
+.io-o{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.io-or{font:italic 400 30px 'Fraunces',serif;color:#6b645b}
+.lgs{position:absolute;left:120px;right:120px;bottom:96px;display:grid;grid-template-columns:repeat(5,1fr);gap:28px;border-top:2px solid #1a1714;padding-top:18px}
+.lg b{display:block;font-size:24px} .lg span{font-size:20px;color:#6b645b}
+/* timeline */
+.tl{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:56px;margin-top:80px;padding-top:56px}
+.tl-line{position:absolute;left:0;right:0;top:12px;height:2px;background:#1a1714}
+.tl-dot{position:absolute;top:-56px;margin-top:2px;width:22px;height:22px;border-radius:50%;background:#d9481e}
+.tl-i{position:relative}
+.tl-y{font:italic 500 34px 'Fraunces',serif;color:#d9481e}
+.tl-t{font:600 44px/1.1 'Fraunces',serif;letter-spacing:-.02em;margin-top:14px}
+.tl-c{font-size:21px;color:#6b645b;margin-top:12px}
+.tl-d{font-size:27px;line-height:1.4;margin-top:22px}
+.gap{position:absolute;left:120px;right:120px;bottom:100px;border:2px solid #d9481e;border-radius:18px;padding:26px 34px;font-size:30px;display:flex;gap:28px;align-items:baseline}
+.gap .k{flex:none}
+/* questions */
+.qqs{display:grid;grid-template-columns:repeat(3,1fr);gap:56px;margin-top:80px}
+.qq{border-top:2px solid #1a1714;padding-top:20px}
+.qq-e{font:italic 500 170px/1 'Fraunces',serif;color:#d9481e;letter-spacing:-.04em}
+.qq-t{font:500 48px/1.15 'Fraunces',serif;margin-top:18px}
+.qq-h{font-size:22px;color:#6b645b;margin-top:16px}
+/* datasets */
+.ds{display:grid;grid-template-columns:1fr 1fr;gap:110px;margin-top:56px}
+.ds-g{display:flex;gap:22px;align-items:center;height:150px}
+.lens.mini{width:118px;height:118px;box-shadow:0 0 0 5px #f3efe6,0 0 0 7px #1a1714}
+.phone.mini{width:104px;height:140px;border-width:7px;border-radius:20px}
+.ds-n{font:600 150px/1 'Fraunces',serif;letter-spacing:-.045em;margin-top:26px}
+.ds-c.p .ds-n{color:#d9481e}
+.ds-u{font-size:28px;color:#6b645b}
+.ds dl{display:grid;grid-template-columns:160px 1fr;row-gap:12px;margin-top:30px;font-size:26px;border-top:2px solid #1a1714;padding-top:20px}
+.ds dt{font-size:18px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6b645b;padding-top:5px}
+/* butterfly */
+.bf{margin-top:36px}
+.bf-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.bf-hl,.bf-hr{display:flex;align-items:center;gap:22px}
+.bf-h b{display:block;font:600 40px 'Fraunces',serif}
+.bf-hr b{color:#d9481e;text-align:right} .bf-hr span{display:block;text-align:right}
+.bf-h span{font-size:22px;color:#6b645b}
+.bf-row{display:grid;grid-template-columns:1fr 210px 1fr;align-items:center;height:80px;border-top:1px solid #d8d0c3}
+.bf-l{display:flex;justify-content:flex-end;align-items:center;gap:16px}
+.bf-r{display:flex;align-items:center;gap:16px}
+.bf-b{height:40px;display:block}
+.bf-b.h{background:#d6cec2;border-radius:6px 0 0 6px} .bf-b.h.s{background:#a79d90}
+.bf-b.p{background:#f0b9a5;border-radius:0 6px 6px 0} .bf-b.p.s{background:#d9481e}
+.bf-c{text-align:center;font-size:30px;font-weight:600;color:#6b645b} .bf-c.s{color:#1a1714;font-weight:700}
+.bf-v{font:500 30px 'Fraunces',serif;color:#6b645b} .bf-v.s{font-weight:700;color:#1a1714;font-size:38px}
+/* mel */
+.mel{display:flex;gap:120px;align-items:center;margin-top:60px}
+.mel-n{font:600 400px/.85 'Fraunces',serif;letter-spacing:-.06em;color:#d9481e}
+.mel-u{font-size:32px;margin-top:20px} .mel-u span{font-size:24px;color:#6b645b}
+.dots{display:grid;grid-template-columns:repeat(13,46px);gap:16px}
+.dt{display:block;width:46px;height:46px;border-radius:50%;background:#d8d0c3}
+.dt.t{background:#d9481e}
+.mel-k{display:flex;gap:40px;margin-top:36px;font-size:24px;color:#6b645b}
+.mel-k span{display:flex;align-items:center;gap:12px} .mel-k .dt{width:22px;height:22px}
+/* features */
+.strip{display:flex;align-items:flex-end;gap:5px;height:130px}
+.strip i{display:block;width:9px;background:#1a1714;border-radius:2px}
+.strip.acc i{background:#d9481e;width:14px}
+.fe{display:flex;align-items:center;justify-content:space-between;margin-top:110px}
+.fe-s{display:flex;flex-direction:column;align-items:center}
+.fe-img{width:260px;height:260px}
+.bk{width:300px;height:260px;background:#1a1714;color:#f3efe6;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.bk b{font:italic 500 56px 'Fraunces',serif}
+.lock{border:2px solid #f3efe6;border-radius:99px;padding:4px 18px;font-size:22px;letter-spacing:.12em;text-transform:uppercase}
+.fe-s .strip{height:260px;align-items:center}
+/* backbones */
+.bt{position:relative;margin-top:60px;width:1360px}
+.bt-r{display:grid;grid-template-columns:460px 220px 300px 260px 1fr;align-items:center;height:104px;border-bottom:1.5px solid #d8d0c3;font-size:28px}
+.bt-r b{font:600 40px 'Fraunces',serif}
+.bt-r em{font-style:normal;font-size:20px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#d9481e}
+.bt-r.hl b{color:#d9481e}
+.bt-h{height:56px;border-bottom:2px solid #1a1714;font-size:20px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6b645b}
+.bt-h b{font:700 20px 'Be Vietnam Pro',sans-serif;letter-spacing:.14em}
+.br{position:absolute;left:1390px;width:300px;font-size:22px;color:#6b645b;display:flex;align-items:center;gap:18px;line-height:1.3}
+.br i{display:block;flex:none;width:26px;height:100px;border:2px solid #1a1714;border-left:0;border-radius:0 12px 12px 0}
+.br.b1{top:162px} .br.b2{top:270px}
+/* merge */
+.mg{position:relative;margin-top:60px}
+.mg-row{display:flex;align-items:center;gap:36px;min-height:140px}
+.mg-row .k{width:200px}
+.mg-row .strip{height:110px}
+.mg-l{font-size:24px;color:#6b645b}
+.seg{display:flex;height:70px;border:2px solid #1a1714;border-radius:10px;overflow:hidden}
+.seg span{display:flex;align-items:center;padding:0 26px;font-size:24px;border-right:2px solid #1a1714}
+.seg span:last-child{border-right:0}
+.seg.sm{height:110px}
+.steps{display:flex;gap:10px;margin-left:12px}
+.steps span{font-size:21px;color:#6b645b;border:1.5px dashed #6b645b;border-radius:99px;padding:6px 16px}
+.cat{display:flex;align-items:center;gap:6px}
+.seal{position:absolute;right:20px;top:60px;width:230px;height:230px;border-radius:50%;border:3px solid #d9481e;display:flex;align-items:center;justify-content:center;text-align:center;color:#d9481e;font-size:24px;line-height:1.3;transform:rotate(-10deg)}
+.seal::before{content:'';position:absolute;inset:10px;border-radius:50%;border:1.5px dashed #d9481e}
+.seal b{font:italic 600 40px 'Fraunces',serif}
+.slide.on .seal.a{animation-name:seal}
+@keyframes seal{from{opacity:0;transform:rotate(-10deg) scale(1.4)}to{opacity:1;transform:rotate(-10deg) scale(1)}}
+/* pipeline */
+.pl{position:relative;width:1680px;height:560px;margin-top:56px}
+.pl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pl .draw{stroke-width:2.5}
+.pv{position:absolute;left:0;top:170px;width:300px;height:220px;border:3px solid #1a1714;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f3efe6}
+.pv .strip{height:100px} .pv span{font-size:24px;font-weight:600}
+.pm{position:absolute;left:520px;width:300px;height:80px;border:2.5px solid #1a1714;border-radius:16px;background:#f3efe6;display:flex;align-items:center;justify-content:center;font:600 36px 'Fraunces',serif}
+.pm.tab{border-color:#d9481e;color:#d9481e}
+.pp{position:absolute;left:1040px;top:150px;width:260px;height:260px;border:3px solid #1a1714;border-radius:20px;background:#f3efe6;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.pr{display:flex;align-items:center;gap:10px} .pr span{width:92px;font-size:18px;font-weight:600} .pr i{display:block;height:18px;background:#d9481e;border-radius:0 4px 4px 0}
+.po{position:absolute;left:1400px;width:280px;height:88px;background:#d9481e;color:#f3efe6;border-radius:16px;display:flex;align-items:center;gap:14px;padding:0 22px;font-size:24px;white-space:nowrap}
+.po b{font:italic 600 40px 'Fraunces',serif}
+/* split */
+.sps{margin-top:70px;display:flex;flex-direction:column;gap:56px}
+.sp-h{display:flex;align-items:baseline;gap:24px;margin-bottom:16px}
+.sp-h b{font:600 40px 'Fraunces',serif} .sp-h span{font-size:24px;color:#6b645b}
+.sp-bar{display:flex;gap:6px;height:120px}
+.sg{border-radius:12px;padding:0 26px;display:flex;flex-direction:column;justify-content:center}
+.sg b{font-size:22px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.sg span{font:600 44px 'Fraunces',serif}
+.sg.tr{background:#e4ddd1} .sg.va{background:#a79d90;color:#f3efe6} .sg.te{background:#d9481e;color:#f3efe6}
+.roles{position:absolute;left:120px;right:120px;bottom:96px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;border-top:2px solid #1a1714;padding-top:20px}
+.roles span{font-size:23px;color:#6b645b;line-height:1.4} .roles b{display:block;color:#1a1714;font-size:24px}
+/* eval */
+.ev{display:flex;gap:120px;margin-top:40px}
+.ev-l{width:900px}
+.ev-n{font:600 260px/.9 'Fraunces',serif;letter-spacing:-.05em;color:#d9481e}
+.ev-u{font-size:26px;color:#6b645b;margin-top:8px}
+.pts{display:grid;grid-template-columns:repeat(25,22px);gap:10px;margin-top:40px}
+.pts i{display:block;width:22px;height:22px;border-radius:50%;background:#1a1714}
+.ev-r{flex:1;display:flex;flex-direction:column;justify-content:center}
+.mt{border-top:2px solid #1a1714;padding:22px 0 30px}
+.mt b{display:block;font:600 44px 'Fraunces',serif} .mt span{font-size:26px;color:#6b645b}
+/* opener */
+.op{margin-top:110px;display:flex;align-items:flex-end;gap:60px}
+.op-e{font:italic 500 420px/.8 'Fraunces',serif;color:#d9481e;letter-spacing:-.05em}
+.op-t{font:500 96px/1.05 'Fraunces',serif;letter-spacing:-.03em;padding-bottom:30px}
+.qxs{position:absolute;left:120px;right:120px;bottom:100px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.qx{border-top:2px solid #d8d0c3;padding-top:18px;color:#d8d0c3;font-size:28px;display:flex;gap:18px;align-items:baseline}
+.qx b{font:italic 600 44px 'Fraunces',serif}
+.qx.on{border-color:#1a1714;color:#1a1714} .qx.on b{color:#d9481e}
+/* dumbbell */
+.key{display:flex;gap:44px;font-size:24px;color:#6b645b;margin-top:44px}
+.key span{display:flex;align-items:center;gap:12px} .key .dot{position:static;transform:none}
+.dbs{margin-top:20px}
+.db{display:flex;align-items:center;height:124px;border-bottom:1.5px solid #d8d0c3}
+.db-n{width:420px;font:600 38px 'Fraunces',serif} .db.hl .db-n{color:#d9481e}
+.db-p{position:relative;flex:1;height:100%}
+.ln{position:absolute;top:50%;height:6px;margin-top:-3px;background:#d8d0c3;display:block} .db.hl .ln{background:#d9481e}
+.dot{position:absolute;top:50%;width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%);display:inline-block}
+.dot.s{background:#d9481e} .dot.t{background:#f3efe6;border:5px solid #1a1714} .dot.pr{width:16px;height:16px;background:#a79d90}
+.dr{position:absolute;top:10px;transform:translateX(-50%);font:italic 600 32px 'Fraunces',serif;color:#1a1714}
+.db.hl .dr{color:#d9481e}
+.v{position:absolute;bottom:8px;transform:translateX(-50%);font-size:22px;color:#6b645b}
+/* fall */
+.fall{display:flex;gap:120px;margin-top:70px;height:620px}
+.ruler{position:relative;width:640px;height:600px;margin-left:80px;border-left:2px solid #1a1714}
+.tk{position:absolute;left:-14px;width:14px;height:2px;background:#1a1714}
+.tk span{position:absolute;right:24px;top:-14px;font-size:22px;color:#6b645b}
+.mk{position:absolute;left:0;display:flex;align-items:center;gap:22px;margin-top:-30px;height:60px}
+.mk i{width:34px;height:34px;border-radius:50%;margin-left:-18px;background:#f3efe6;border:5px solid #1a1714}
+.mk b{font:600 60px 'Fraunces',serif;letter-spacing:-.02em}
+.mk span{font-size:26px;color:#6b645b}
+.mk.src i{background:#d9481e;border-color:#d9481e} .mk.src b{color:#d9481e}
+.mk.pri{margin-top:6px} .mk.pri i{width:18px;height:18px;margin-left:-10px;background:#a79d90;border:0} .mk.pri b{font-size:36px;color:#6b645b}
+.drop{position:absolute;left:-3px;width:4px;background:#d9481e}
+.drop::after{content:'';position:absolute;bottom:-4px;left:-9px;border-top:18px solid #d9481e;border-left:11px solid transparent;border-right:11px solid transparent}
+.fb{flex:1;display:flex;flex-direction:column;justify-content:center}
+.fb-n{font:600 300px/.85 'Fraunces',serif;letter-spacing:-.06em;color:#d9481e;font-variation-settings:'opsz' 144}
+.fb-l{font-size:34px;line-height:1.4;margin-top:28px;font-weight:300}
+.fb-note{margin-top:56px;padding-top:22px;border-top:2px solid #1a1714;font-size:28px;color:#6b645b;max-width:640px}
+.fb-note b{color:#1a1714}
+/* recall */
+.rc{display:flex;align-items:center;gap:80px;margin-top:60px}
+.rc-n{font:600 260px/.9 'Fraunces',serif;letter-spacing:-.05em;color:#d9481e}
+.rc-n.ink{color:#1a1714}
+.rc-u{font-size:30px;margin-top:12px} .rc-u span{font-size:24px;color:#6b645b}
+.rc .arr{width:140px}
+.rc-b{position:absolute;left:120px;right:120px;bottom:96px;border-top:2px solid #1a1714;padding-top:18px}
+.rc-c{display:flex;gap:56px;margin-top:14px}
+.rc-c span{font-size:24px;color:#6b645b;display:flex;align-items:baseline;gap:14px}
+.rc-c b{font:600 46px 'Fraunces',serif;color:#1a1714}
+/* e2 */
+.e2{display:flex;gap:160px;margin-top:30px;justify-content:center}
+.vg{display:flex;flex-direction:column;align-items:center}
+.vg-g{font:italic 600 80px 'Fraunces',serif;color:#d9481e;letter-spacing:-.03em;margin-bottom:16px;display:flex;align-items:baseline;gap:10px}
+.vg-g span{font:400 26px 'Be Vietnam Pro',sans-serif;color:#6b645b}
+.vg-b{display:flex;align-items:flex-end;border-bottom:3px solid #1a1714;height:430px}
+.vc{width:170px;display:flex;flex-direction:column;align-items:center}
+.vv{font:600 32px 'Fraunces',serif;margin-bottom:10px}
+.vb{width:124px;border-radius:10px 10px 0 0;display:block}
+.vb.a{background:#a79d90} .vb.b{background:#e4ddd1} .vb.c{background:#d9481e}
+.vg-l{display:flex} .vg-l span{width:170px;text-align:center;font-size:22px;color:#6b645b;margin-top:12px}
+.vg-n{font:600 34px 'Fraunces',serif;margin-top:16px;text-align:center} .vg-n span{display:block;font:400 22px 'Be Vietnam Pro',sans-serif;color:#6b645b}
+/* blur */
+.bl{display:flex;gap:60px;align-items:center;margin-top:56px}
+.bl-ph{width:330px;height:430px}
+.bl-r{flex:1;margin-left:60px}
+.bl-n{font:600 220px/.9 'Fraunces',serif;letter-spacing:-.05em;margin-top:14px}
+.bl-u{font-size:28px;color:#6b645b;margin-top:10px}
+.bl-v{margin-top:44px;padding-top:20px;border-top:2px solid #1a1714;font-size:28px} .bl-v b{color:#d9481e}
+/* conformal */
+.cf{display:flex;gap:90px;align-items:center;margin-top:56px}
+.cf-ph{width:330px;height:430px}
+.cf-c{flex:1;position:relative}
+.cp{display:flex;align-items:center;gap:20px;height:66px}
+.cp span{width:150px;font-size:28px;font-weight:600;color:#6b645b}
+.cp i{display:block;height:38px;background:#e4ddd1;border-radius:0 8px 8px 0}
+.cp.in span{color:#1a1714} .cp.in i{background:#d9481e}
+.cf-c .k{margin-bottom:18px}
+.cf-th{position:absolute;left:390px;top:36px;height:350px;border-left:3px dashed #1a1714}
+.cf-th span{position:absolute;left:14px;bottom:-4px;font-size:21px;color:#6b645b;white-space:nowrap}
+.cf-s{margin-top:44px;display:flex;align-items:center;gap:12px}
+/* coverage */
+.crs{margin-top:50px}
+.cr-h,.cr{display:grid;grid-template-columns:420px 1fr 300px;gap:44px;align-items:center}
+.cr-h{font-size:22px;color:#6b645b;padding-bottom:14px;border-bottom:2px solid #1a1714}
+.cr{padding:30px 0;border-bottom:1.5px solid #d8d0c3}
+.cr-l b{display:block;font:600 46px 'Fraunces',serif} .cr-l span{font-size:22px;color:#6b645b}
+.cr-t{position:relative;height:62px;background:rgba(26,23,20,.06);border-radius:8px}
+.cr-t i{position:absolute;left:0;top:0;bottom:0;background:#a79d90;border-radius:8px;display:block}
+.cr.bad .cr-t i{background:#d9481e} .cr.good .cr-t i{background:#1a1714}
+.cr-t em{position:absolute;left:90%;top:-14px;bottom:-14px;border-left:3px dashed #1a1714}
+.cr-t span{position:absolute;left:24px;top:50%;transform:translateY(-50%);font:600 36px 'Fraunces',serif;color:#f3efe6}
+.cr-n{display:flex;align-items:center;gap:20px} .cr-n b{font:600 56px 'Fraunces',serif;width:130px}
+.cr.bad .cr-n b{color:#d9481e}
+.sq{display:flex;gap:6px} .sq i{display:block;width:22px;height:22px;border:2px solid #1a1714;border-radius:4px;background:linear-gradient(90deg,#1a1714 calc(var(--f) * 100%),transparent 0)}
+/* matrix */
+.er{display:flex;gap:110px;align-items:center;margin-top:40px}
+.mxw{position:relative}
+.ax{font-size:22px;color:#6b645b;margin:0 0 8px 190px}
+.mx{display:grid;grid-template-columns:170px repeat(5,118px);grid-auto-rows:80px;gap:6px}
+.mc{display:flex;align-items:center;justify-content:center;font:600 34px 'Fraunces',serif;border-radius:8px}
+.mc.h{font:600 20px 'Be Vietnam Pro',sans-serif;color:#6b645b;align-items:flex-end;padding-bottom:6px}
+.mc.rh{font:600 22px 'Be Vietnam Pro',sans-serif;justify-content:flex-end;padding-right:16px;color:#6b645b} .mc.rh.sel{color:#d9481e}
+.mc.hit{box-shadow:inset 0 0 0 5px #1a1714}
+.mx-cap{font-size:20px;color:#6b645b;margin-top:16px}
+.er-r{flex:1}
+.er-r .k{padding-bottom:12px;border-bottom:2px solid #1a1714}
+.er-i{display:flex;align-items:baseline;gap:28px;padding:20px 0;border-bottom:1.5px solid #d8d0c3}
+.er-i b{font:600 100px/1 'Fraunces',serif;letter-spacing:-.04em;width:200px;color:#1a1714}
+.er-i span{font-size:28px;color:#6b645b}
+.er-i.ok b{color:#d9481e}
+/* error types */
+.k2{margin-top:40px;font-size:26px;color:#6b645b}
+.et{display:grid;grid-template-columns:1fr 1fr;gap:100px;margin-top:40px}
+.et-c{display:flex;gap:44px;align-items:center}
+.et-ph{width:340px;height:450px;flex:none}
+.et-n{font:600 250px/.85 'Fraunces',serif;letter-spacing:-.05em;color:#1a1714}
+.et-c.bad .et-n{color:#d9481e}
+.et-t{font:600 40px 'Fraunces',serif;margin-top:14px}
+.et-d{font-size:26px;color:#6b645b;margin-top:10px;line-height:1.4}
+/* gallery */
+.egs{display:grid;grid-template-columns:repeat(5,1fr);gap:40px;margin-top:64px}
+.eg-ph{width:100%;height:470px}
+.eg figcaption{margin-top:18px;font-size:28px} .eg figcaption b{color:#d9481e}
+.eg figcaption span{display:block;font-size:22px;color:#6b645b}
+/* conclusion */
+.cns{margin-top:50px}
+.cn{display:grid;grid-template-columns:90px 400px 450px 1fr 270px;align-items:center;gap:28px;padding:44px 0;border-bottom:1.5px solid #d8d0c3}
+
+.cn-e{font:italic 600 80px 'Fraunces',serif;color:#d9481e}
+.cn-q{white-space:nowrap;font:500 30px 'Fraunces',serif}
+.cn-n{font:600 72px 'Fraunces',serif;letter-spacing:-.03em;white-space:nowrap}
+.cn-d{font-size:25px;color:#6b645b;line-height:1.4}
+/* limits */
+.lms{display:grid;grid-template-columns:repeat(3,1fr);gap:56px;margin-top:64px}
+.lm{border-top:2px solid #1a1714;padding-top:22px}
+.lm-n{font:italic 600 64px 'Fraunces',serif;color:#d9481e}
+.lm-t{font:600 40px/1.15 'Fraunces',serif;margin-top:12px}
+.lm-d{font-size:26px;color:#6b645b;line-height:1.45;margin-top:16px}
+.nx{position:absolute;left:120px;right:120px;bottom:106px;border-top:2px solid #d8d0c3;padding-top:20px;color:#70442f;font-size:22px;display:flex;gap:24px;align-items:baseline}
+.nx .k{flex:none}
+/* thanks */
+.th-l{width:1100px;padding:120px 0 90px 120px;display:flex;flex-direction:column}
+.th-l .k{margin-top:60px}
+.th-t{font:500 120px/1.02 'Fraunces',serif;letter-spacing:-.035em;margin-top:30px;font-variation-settings:'opsz' 144}
+.th-q{font:italic 500 64px 'Fraunces',serif;color:#6b645b;margin-top:40px}
+.th-f{margin-top:auto;display:flex;align-items:center;gap:26px}
+.th-f img{width:70px} .th-f span{border:2px solid #1a1714;border-radius:99px;padding:10px 26px;font-size:26px;font-weight:600}
+.th-r{flex:1;position:relative}
+.th-lens{position:absolute;width:420px;height:420px;left:60px;top:140px}
+.th-phone{position:absolute;width:330px;height:440px;right:120px;top:480px}
+/* pipeline diagram (theo Hình 3.1 báo cáo) */
+.pd{position:relative;width:1680px;height:440px;margin-top:30px}
+.pd svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pd .draw{stroke-width:3}
+.pd .tip{fill:#1a1714}
+.pi{position:absolute;width:120px;height:120px;object-fit:cover;border:3px solid #1a1714;border-radius:10px;box-shadow:0 0 0 4px #f3efe6}
+.pl-l{position:absolute;font-size:24px;font-weight:700;text-align:center;width:150px}
+.pl-l span{display:block;font-size:20px;font-weight:400;color:#6b645b;width:420px}
+.pz{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:14px;font:600 28px/1.15 'Fraunces',serif}
+.pz span{display:block;font:400 19px/1.4 'Be Vietnam Pro',sans-serif;margin-top:8px}
+.pz.frz,.lgd i.frz{background:#1a1714;color:#f3efe6}
+.pz.trn,.lgd i.trn{background:#f3efe6;border:3px solid #1a1714}
+.pz.cal,.lgd i.cal{background:#d9481e;color:#f3efe6}
+.pz.cal span{color:#f3efe6}
+.pz.trn span{color:#6b645b}
+.tab{position:absolute;width:76px;height:56px;border:2.5px solid #1a1714;border-radius:6px;background:linear-gradient(#d8d0c3 0 18px,#f3efe6 18px);overflow:hidden}
+.tab i{position:absolute;top:0;bottom:0;width:2px;background:#1a1714} .tab i:nth-child(1){left:24px} .tab i:nth-child(2){left:48px}
+.tab i:nth-child(3){left:0;right:0;top:18px;bottom:auto;width:auto;height:2px}
+.plus{position:absolute;left:868px;top:168px;width:64px;height:64px;border-radius:50%;border:3px solid #1a1714;background:#f3efe6;display:flex;align-items:center;justify-content:center;font:400 44px/1 'Be Vietnam Pro',sans-serif}
+.dx{position:absolute;left:1500px;top:120px;width:180px;text-align:center}
+.dx b{display:block;font-size:22px;margin-bottom:10px}
+.dx div{border:3px solid #1a1714;border-radius:10px;overflow:hidden;background:#f3efe6}
+.dx span{display:block;font:600 26px 'Fraunces',serif;padding:10px 0;color:#d9481e}
+.dx span+span{border-top:2px solid #1a1714}
+.lgd{display:flex;gap:40px;align-items:center;margin-top:18px;font-size:22px;color:#6b645b;padding-top:16px;border-top:1.5px solid #d8d0c3}
+.lgd span{display:flex;align-items:center;gap:12px}
+.lgd i{display:block;width:34px;height:22px;border-radius:5px}
+.lgd em{margin-left:auto;font-style:normal;font-size:21px}
+.sps.sm.xs{margin-top:24px;gap:12px}
+.sps.sm.xs .sp-bar{height:54px}
+.sps.sm.xs .sg span{font-size:28px}
+.lgd span,.lgd em{white-space:nowrap}
+/* ===== v17 additions ===== */
+.cv-m{gap:72px}
+.pill.sm{font-size:22px;padding:4px 16px}
+/* problem */
+.tw2{margin-top:6px;gap:90px}
+.tw2 .tw-lens{width:360px;height:360px}
+.tw2 .tw-phone{width:290px;height:380px}
+.tw2 .cap{margin-top:16px}
+.iol{position:absolute;left:120px;right:120px;bottom:96px;display:flex;align-items:center;gap:28px;border-top:2px solid #1a1714;padding-top:20px}
+.iol-t{font-size:28px;font-weight:600}
+.iol .arr{width:70px}
+.iol-p{display:flex;gap:12px}
+/* related work */
+.tl6{grid-template-columns:repeat(6,1fr);gap:34px;margin-top:56px}
+.tl6 .tl-t{font-size:30px;margin-top:10px}
+.tl6 .tl-y{font-size:30px}
+.tl6 .tl-d{font-size:22px;line-height:1.4;margin-top:14px;color:#6b645b}
+.gap2{position:absolute;left:120px;right:120px;bottom:96px;border:2px solid #d9481e;border-radius:18px;padding:24px 34px}
+.gap2-h{display:flex;gap:28px;align-items:baseline;font-size:29px}
+.gap2-h .k,.cts .k{flex:none;width:200px}
+.gap2-h b{color:#d9481e}
+.cts{display:flex;gap:28px;align-items:center;margin-top:20px;padding-top:18px;border-top:1.5px solid #d8d0c3}
+.ct{flex:1;display:flex;gap:14px;align-items:baseline;font-size:23px}
+.ct b{font:italic 600 32px 'Fraunces',serif;color:#d9481e}
+/* hypotheses */
+.rq{display:flex;gap:28px;align-items:baseline;margin-top:30px;font-size:30px}
+.rq .k{flex:none} .rq b{color:#d9481e}
+.hy2{margin-top:26px}
+.hy2-r{display:grid;grid-template-columns:96px 1fr 480px 90px;gap:28px;align-items:center;padding:16px 0;border-bottom:1.5px solid #d8d0c3}
+.hy2-r b{font:italic 600 50px 'Fraunces',serif;color:#d9481e}
+.hy2-r span{font-size:27px;line-height:1.35}
+.hy2-r .m{font-size:23px;color:#6b645b}
+.hy2-r em{justify-self:end;font-style:normal;font-size:22px;font-weight:700;border:2px solid #1a1714;border-radius:99px;padding:4px 18px}
+.hy2-r.hd{padding:0 0 10px;border-bottom:2px solid #1a1714}
+.hy2-r.hd span{font-size:19px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6b645b}
+.scope{position:absolute;left:120px;right:120px;bottom:96px;display:flex;gap:22px;align-items:center;font-size:24px}
+.scope span:not(.k){border:1.5px solid #1a1714;border-radius:99px;padding:6px 20px}
+.scope .k{margin-right:8px}
+/* theory cards */
+.tc3{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:44px}
+.tcd{border-top:3px solid #1a1714;padding-top:18px}
+.tcd-h{display:flex;gap:18px;align-items:baseline}
+.tcd-h b{font:italic 600 46px 'Fraunces',serif;color:#d9481e}
+.tcd-h span{font:600 32px/1.15 'Fraunces',serif}
+.tcd-v{height:250px;display:flex;align-items:center;justify-content:center;margin:18px 0 10px;background:rgba(26,23,20,.035);border-radius:16px}
+.tcd-v svg{width:440px;height:190px;overflow:visible}
+.tcd-v text{font:600 20px 'Be Vietnam Pro',sans-serif;fill:#1a1714} .tcd-v text.acc{fill:#d9481e} .tcd-v text.mut{fill:#6b645b;font-weight:400;font-size:17px}
+.tcd-v .ax{fill:none;stroke:#1a1714;stroke-width:2}
+.tcd-v .draw.acc{stroke:#d9481e}
+.tcd-v .fillS{fill:#a79d90;opacity:.55} .tcd-v .fillT{fill:#d9481e;opacity:.45}
+.tcd-v .bx{fill:#f3efe6;stroke:#1a1714;stroke-width:2.5} .tcd-v .flt{fill:#d9481e;opacity:.75}
+.tcd-v .grd path{stroke:#1a1714;stroke-width:1.5;fill:none} .tcd-v .tok{fill:#d9481e;opacity:.75}
+.tcd ul{list-style:none}
+.tcd li{font-size:23px;line-height:1.4;padding:9px 0 9px 26px;position:relative;border-bottom:1px solid #d8d0c3}
+.tcd li::before{content:'';position:absolute;left:2px;top:21px;width:10px;height:10px;border-radius:50%;background:#d9481e}
+.tcd li b{color:#d9481e;font-weight:600}
+.clf{display:flex;flex-direction:column;gap:8px;width:88%}
+.clf div{display:flex;gap:18px;align-items:baseline;border-bottom:1px solid #d8d0c3;padding-bottom:4px}
+.clf b{font:600 28px 'Fraunces',serif;width:130px} .clf span{font-size:21px;color:#6b645b}
+.fx{font:500 44px 'Fraunces',serif;display:flex;align-items:center;gap:14px}
+.fx sub{font-size:22px}
+.frc{display:inline-flex;flex-direction:column;align-items:center;font-size:34px;line-height:1.1}
+.frc i{font-style:normal} .frc i:first-child{border-bottom:2px solid #1a1714;padding:0 6px}
+.cpm{position:relative;display:flex;flex-direction:column;gap:6px;width:88%}
+.cpm div{display:flex;align-items:center;gap:12px}
+.cpm span{width:110px;font-size:20px;font-weight:600;color:#6b645b}
+.cpm i{display:block;height:24px;background:#e4ddd1;border-radius:0 5px 5px 0}
+.cpm .in span{color:#1a1714} .cpm .in i{background:#d9481e}
+.cpm em{position:absolute;left:206px;top:-8px;bottom:-8px;border-left:3px dashed #1a1714}
+/* pipeline flow */
+.flow{display:flex;align-items:stretch;gap:0;margin-top:44px}
+.flow .arr{width:54px;margin:0 12px}
+.st{flex:1;border:2.5px solid #1a1714;border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;background:#f3efe6}
+.st-n{font:italic 600 30px 'Fraunces',serif;color:#d9481e}
+.st-t{font:600 32px 'Fraunces',serif;margin-top:4px}
+.st-b{font-size:22px;line-height:1.45;margin-top:12px;flex:1}
+.st-f{margin-top:14px;font-size:18px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#d9481e}
+.st.dark{background:#1a1714;color:#f3efe6} .st.dark .st-f{color:#a79d90}
+.st.acc{border-color:#d9481e}
+.sps.sm{margin-top:40px;gap:22px}
+.sps.sm .sp{display:grid;grid-template-columns:420px 1fr;align-items:center}
+.sps.sm .sp-h{margin:0}
+.sps.sm .sp-h b{font-size:32px} .sps.sm .sp-h span{font-size:22px}
+.sps.sm .sp-bar{height:76px}
+.sps.sm .sg{flex-direction:row;align-items:center;gap:14px;padding:0 20px}
+.sps.sm .sg b{font-size:18px} .sps.sm .sg span{font-size:32px}
+/* experiments */
+.xp{display:flex;gap:100px;margin-top:44px}
+.exs{flex:1}
+.ex{display:grid;grid-template-columns:150px 200px 1fr;gap:24px;align-items:center;padding:28px 0;border-bottom:1.5px solid #d8d0c3}
+.ex:first-child{border-top:2px solid #1a1714}
+.ex b{font:italic 600 90px/1 'Fraunces',serif;color:#d9481e}
+.ex-h{display:flex;gap:10px}
+.ex-h span{font:italic 700 24px 'Fraunces',serif;background:#1a1714;color:#f3efe6;border-radius:99px;padding:4px 16px}
+.ex p{font-size:27px;line-height:1.4}
+.xr{width:520px}
+.xr-n{font:600 230px/.85 'Fraunces',serif;letter-spacing:-.05em;color:#d9481e}
+.xr-u{font-size:26px;color:#6b645b;margin:8px 0 30px}
+/* dumbbell extra */
+.db-h{width:150px;text-align:right;font:500 30px 'Fraunces',serif;color:#6b645b}
+.key .kh{margin-left:auto}
+/* forest */
+.fpw{display:flex;gap:80px;margin-top:20px}
+.fp{width:1300px}
+.fp-b{position:relative;margin-top:16px}
+.fr{display:flex;height:88px;border-bottom:1.5px solid #d8d0c3;align-items:center}
+.fr-n{width:430px;font:600 30px 'Fraunces',serif}
+.fr-p{position:relative;width:860px;height:100%}
+.ci{position:absolute;height:4px;margin-top:-2px;display:block}
+.cd{position:absolute;width:20px;height:20px;border-radius:50%;margin:-10px 0 0 -10px;display:block}
+.key .cd{position:static;margin:0}
+.ci.g{background:#a79d90} .cd.g{background:#a79d90}
+.ci.g.x{background:#1a1714} .cd.g.x{background:#1a1714}
+.ci.o{background:#d9481e} .cd.o{background:#d9481e}
+.z{position:absolute;top:-10px;bottom:-10px;border-left:3px dashed #1a1714}
+.fp-ax{position:relative;height:60px}
+.fp-ax span{position:absolute;top:10px;transform:translateX(-50%);font-size:20px;color:#6b645b;margin-left:430px}
+.fp-ax em{position:absolute;right:0;top:34px;font-style:normal;font-size:20px;color:#6b645b}
+.fs{flex:1;display:flex;flex-direction:column;justify-content:center}
+.fs-n{font:600 200px/.85 'Fraunces',serif;color:#d9481e;letter-spacing:-.05em}
+.fs-u{font-size:28px;margin-top:14px} .fs-u span{color:#6b645b;font-size:24px}
+.fs-x{margin-top:40px;padding-top:20px;border-top:2px solid #1a1714;font-size:24px;color:#6b645b;line-height:1.4}
+.fs-x b{display:block;color:#1a1714;font:600 32px 'Fraunces',serif;margin-bottom:6px}
+/* H2 */
+.h2w{display:flex;gap:90px;align-items:flex-end;margin-top:20px}
+.e2b{gap:80px;justify-content:flex-start;margin-top:0}
+.e2b .vc{width:150px} .e2b .vb{width:112px} .e2b .vg-l span{width:150px}
+.e2b .vg-b{height:420px}
+.e2b .vg-g{font-size:68px}
+.bqs{flex:1;padding-bottom:70px}
+.bqs .k{padding-bottom:12px;border-bottom:2px solid #1a1714}
+.bq{padding:22px 0;border-bottom:1.5px solid #d8d0c3}
+.bq-n{display:flex;justify-content:space-between;align-items:baseline;font:600 30px 'Fraunces',serif}
+.bq-n b{font-size:44px;color:#d9481e}
+.bq-p{position:relative;height:44px;width:520px;margin-top:8px}
+.bq-p .ci,.bq-p .cd{top:22px}
+.bq-p .z{top:0;bottom:0}
+.bq-x{margin-top:22px;font-size:23px;color:#6b645b;line-height:1.45}
+/* H4 */
+.cr4 .cr{padding:22px 0}
+.cr4 .cr-l b{font-size:40px}
+.cr.mut .cr-t i{background:#a79d90} .cr.mut .cr-n b{color:#6b645b}
+/* errors */
+.er2{display:flex;align-items:center;gap:26px;padding:16px 0;border-bottom:1.5px solid #d8d0c3}
+.er-ph{width:96px;height:124px;border-width:6px;border-radius:18px;flex:none}
+.er2 b{font:600 96px/1 'Fraunces',serif;width:130px;letter-spacing:-.04em}
+.er2.bad b{color:#d9481e}
+.er2 span{font-size:26px} .er2 span i{font-style:normal;color:#6b645b;font-size:22px}
+.er3{display:flex;align-items:baseline;gap:22px;padding-top:18px}
+.er3 b{font:600 72px 'Fraunces',serif} .er3 span{font-size:24px;color:#6b645b} .er3 span b{font:700 24px 'Be Vietnam Pro',sans-serif;color:#1a1714}
+/* conclusion */
+.cn2{display:grid;grid-template-columns:90px 560px 390px 1fr 250px;align-items:center;gap:28px;padding:30px 0;border-bottom:1.5px solid #d8d0c3}
+.cn2 .cn-e{font-size:60px}
+.cn2 .cn-q{white-space:normal;font-size:30px}
+.cn2 .cn-n{font-size:56px}
+.cn2 .cn-v{align-items:flex-end}
+.cns{margin-top:30px}
+/* limits */
+.lm4{grid-template-columns:repeat(4,1fr);gap:44px}
+.lm4 .lm-t{font-size:36px}
+.nx3{flex-direction:column;gap:14px;align-items:flex-start}
+.nx3{display:grid;grid-template-columns:260px 1fr 1fr 1fr;gap:28px;align-items:baseline;font-size:26px}
+.nx3 b{color:#d9481e;margin-right:10px}
+
+h2{text-wrap:balance}
+.tw2 .tw-lens{width:400px;height:400px}
+.tw2 .tw-phone{width:320px;height:420px}
+.hy2-r.hd em{border:0}
+.bf-h .cnt,.vg-g .cnt{font:inherit;color:inherit}
+.bf-row{height:88px}
+.st.wide{flex:1.45} .st-b{font-size:23px}
+.cr4{margin-top:30px} .cr4 .cr{padding:18px 0}
+.cn2{padding:20px 0}
+h2 em{white-space:nowrap}
+.tw2{transform:translateX(-30px)}
+.bf-h b{white-space:nowrap}
+.bf-h .cnt{display:inline}
+
+#s2 .tcs{grid-template-rows:repeat(2,auto);row-gap:40px}
+#s6 .tc3{grid-template-columns:1fr 1fr}
+#s5 .hy2-r{grid-template-columns:90px 1fr 90px;padding:24px 0}
+#s7 .clf span{font-size:24px}
+#s7 .fx{font-size:46px;text-align:center;padding:20px}
+#s13 .vg-g{font-size:64px}
+#s15 .foot-note{font-size:25px;bottom:86px}
+#s16 .cn2 .cn-n{font-size:44px}
+#s16 .cn2{grid-template-columns:72px minmax(0,1fr) 325px 240px 195px;gap:20px;padding:15px 0} #s16 .cn-q{font-size:26px;line-height:1.25} #s16 .cn2 .cn-n{font-size:40px}
+</style></head><body><div id="stage"><section class='slide cover' id='s1'>
+<div class="cv-l">
+  <div class="inst a" style='--d:0'><img src="assets/brand/logo-ptit.png" alt=""><span>Học viện Công nghệ Bưu chính Viễn thông<br><i>Khoa CNTT I · Môn Học máy · Lớp E23TTNT01 · Nhóm 03 · Hà Nội 2026</i></span></div>
+  <div class="cv-t"><h1 class="a" style='--d:1'>Skin<em>Shift</em></h1>
+    <p class="a" style='--d:3'>Phân loại tổn thương da khi đổi<br>từ <b>ảnh soi da</b> sang <b>ảnh điện thoại</b></p></div>
+  <div class="cv-m a" style='--d:5'><div><span>Giảng viên hướng dẫn</span>TS. Nguyễn Xuân Đức</div>
+    <div><span>Sinh viên thực hiện</span>Trần Trung Hiếu <i>B23DCCN312</i><br>Đào Văn Khang <i>B23DCVT218</i></div></div>
+</div>
+<div class="cv-r">
+  <div class="a pop" style='--d:2'><figure class='lens cv-lens'><img src='assets/samples/ham/mel-1.jpg' alt=''></figure></div>
+  <span class="tag t1 a" style='--d:4'>HAM10000<i>ảnh soi da</i></span>
+  <svg class="arc" viewBox="0 0 300 300"><path class="draw" style='--d:5' pathLength="1" d="M40 30 C 230 30, 280 150, 230 250"/><path class="draw" style='--d:7' pathLength="1" d="M214 238 L232 262 L248 232"/></svg>
+  <span class="shift a" style='--d:6'>domain shift</span>
+  <div class="a pop" style='--d:4'><figure class='phone cv-phone'><img src='assets/samples/pad/mel-1.png' alt=''></figure></div>
+  <span class="tag t2 a" style='--d:6'>PAD-UFES-20<i>ảnh điện thoại</i></span>
+</div>
+<i class="reg r1"></i><i class="reg r2"></i><div class='pgn'><span></span><b></b></div></section><section class='slide ' id='s2'><nav class="rail"><div class="ri on"><span>01</span><b>Bài toán</b></div><div class="ri"><span>02</span></div><div class="ri"><span>03</span></div><div class="ri"><span>04</span></div></nav><h2 class='a'>Mục lục</h2>
+<div class="tcs"><div class="tc a"><span class="tc-n">01</span><span class="tc-t">Bài toán</span><i></i><span class="tc-p">03</span></div><div class="tc a"><span class="tc-n">02</span><span class="tc-t">Phương pháp</span><i></i><span class="tc-p">06</span></div><div class="tc a"><span class="tc-n">03</span><span class="tc-t">Kết quả</span><i></i><span class="tc-p">11</span></div><div class="tc a"><span class="tc-n">04</span><span class="tc-t">Kết luận</span><i></i><span class="tc-p">16</span></div></div>
+<div class='pgn'><span>SkinShift</span><b>02</b></div></section><section class='slide ' id='s3'><nav class="rail"><div class="ri on"><span>01</span><b>Bài toán</b></div><div class="ri"><span>02</span></div><div class="ri"><span>03</span></div><div class="ri"><span>04</span></div></nav><h2 class='a'>Cùng một lớp bệnh, ảnh soi da và ảnh điện thoại <em>khác nhau thế nào?</em></h2>
+<div class="tw tw2">
+  <div class="tw-side"><div class="tw-fig a pop" style='--d:2'><figure class='lens tw-lens'><img src='assets/samples/ham/ak-scc-1.jpg' alt=''></figure>
+      <div class='an l a1 a fade' style='--d:4'><i></i><span>Ánh sáng được kiểm soát</span></div><div class='an l a2 a fade' style='--d:5'><i></i><span>Độ phóng đại cố định</span></div><div class='an l a3 a fade' style='--d:6'><i></i><span>Ít vùng da xung quanh</span></div></div>
+    <div class="cap a" style='--d:3'>Ảnh soi da<span>HAM10000, lớp AK/SCC</span></div></div>
+  <div class="tw-vs a fade" style='--d:7'>≠</div>
+  <div class="tw-side"><div class="tw-fig a pop" style='--d:3'><figure class='phone tw-phone'><img src='assets/samples/pad/ak-scc-1.png' alt=''></figure>
+      <div class='an r a1 a fade' style='--d:8'><i></i><span>Ánh sáng thay đổi</span></div><div class='an r a2 a fade' style='--d:9'><i></i><span>Độ nét không đều</span></div><div class='an r a3 a fade' style='--d:10'><i></i><span>Nhiều vùng da xung quanh</span></div></div>
+    <div class="cap a" style='--d:4'>Ảnh điện thoại<span>PAD-UFES-20, lớp AK/SCC</span></div></div>
+</div>
+<div class="iol a" style='--d:11'><span class="k">Bài toán</span><span class="iol-t">Ảnh tổn thương + tuổi, vị trí</span><i class="arr"></i><span class="iol-p"><span class='pill sm'>AK/SCC</span><span class='pill sm'>BCC</span><span class='pill sm'>BKL/SEK</span><span class='pill sm'>MEL</span><span class='pill sm'>NEV</span></span></div><div class='pgn'><span>SkinShift</span><b>03</b></div></section><section class='slide ' id='s4'><nav class="rail"><div class="ri on"><span>01</span><b>Bài toán</b></div><div class="ri"><span>02</span></div><div class="ri"><span>03</span></div><div class="ri"><span>04</span></div></nav><h2 class='a'>Các nghiên cứu trước cho biết gì về <em>phân loại ảnh da?</em></h2>
+<div class="tl"><i class="tl-line a sx"></i><div class="tl-i a" style='--d:3.6'><i class="tl-dot"></i><div class="tl-y">2020</div><div class="tl-t">Pacheco &amp; Krohling</div><div class="tl-d">Thông tin lâm sàng giúp phân loại ảnh điện thoại</div></div><div class="tl-i a" style='--d:4.4'><i class="tl-dot"></i><div class="tl-y">2022</div><div class="tl-t">Daneshjou và cs.</div><div class="tl-d">Mô hình giảm độ chính xác trên ảnh lâm sàng đa dạng</div></div><div class="tl-i a" style="--d:5.2"><i class="tl-dot"></i><div class="tl-y">2023</div><div class="tl-t">Barber và cộng sự</div><div class="tl-d">Khi phân bố dữ liệu thay đổi, độ bao phủ của conformal có thể giảm dưới mức mục tiêu.</div><div class="tl-c"><i>Conformal prediction beyond exchangeability</i></div></div></div><div class="gap2 a"><div class="gap2-h"><span class="k">Khoảng trống</span><span>Trên cùng một tập ảnh điện thoại: mô hình nguồn kém mô hình đích bao nhiêu phần trăm, hay nhầm bệnh nào và tập dự đoán còn chứa nhãn thật đến đâu?</span></div></div>
+<div class='pgn'><span>SkinShift</span><b>04</b></div></section><section class='slide ' id='s5'><nav class="rail"><div class="ri on"><span>01</span><b>Bài toán</b></div><div class="ri"><span>02</span></div><div class="ri"><span>03</span></div><div class="ri"><span>04</span></div></nav><h2 class='a'>Trên ảnh điện thoại, mô hình nguồn kém mô hình đích <em>bao nhiêu phần trăm?</em></h2>
+<div class="hy2"><div class="hy2-r a"><b>H1</b><span>Trên cùng tập ảnh điện thoại, mô hình nguồn có độ chính xác cân bằng thấp hơn mô hình đích</span><em>E1</em></div><div class="hy2-r a"><b>H2</b><span>Thông tin lâm sàng giúp mô hình phân loại tốt hơn, nhất là khi ảnh kém chất lượng</span><em>E2</em></div><div class="hy2-r a"><b>H3</b><span>Độ bền vững của đặc trưng ảnh khi chuyển từ ảnh soi da sang ảnh điện thoại phụ thuộc vào kiến trúc mạng và phương thức tiền huấn luyện của backbone</span><em>E1</em></div><div class="hy2-r a"><b>H4</b><span>Tập dự đoán hiệu chuẩn trên ảnh soi da có độ bao phủ dưới 90% trên ảnh điện thoại</span><em>E3</em></div></div>
+<div class='pgn'><span>SkinShift</span><b>05</b></div></section><section class='slide ' id='s6'><nav class="rail"><div class="ri past"><span>01</span></div><div class="ri on"><span>02</span><b>Phương pháp</b></div><div class="ri"><span>03</span></div><div class="ri"><span>04</span></div></nav><h2 class='a'>Đổi miền là gì và nhóm <em>dùng lại mô hình</em> như thế nào?</h2>
+<div class="tc3"><div class="tcd a"><div class="tcd-h"><span>Dữ liệu thay đổi thế nào?</span></div><div class="tcd-v"><svg viewBox="0 0 440 190"><path class="ax" d="M10 170 H430"/>
+<path class="fillS" d="M10,169.5 L16,169.2 L22,168.8 L28,168.2 L34,167.4 L40,166.3 L46,164.7 L52,162.7 L58,160.0 L64,156.6 L70,152.4 L76,147.2 L82,141.1 L88,133.9 L94,125.7 L100,116.6 L106,106.7 L112,96.4 L118,85.9 L124,75.6 L130,65.9 L136,57.2 L142,50.0 L148,44.5 L154,41.2 L160,40.0 L166,41.2 L172,44.5 L178,50.0 L184,57.2 L190,65.9 L196,75.6 L202,85.9 L208,96.4 L214,106.7 L220,116.6 L226,125.7 L232,133.9 L238,141.1 L244,147.2 L250,152.4 L256,156.6 L262,160.0 L268,162.7 L274,164.7 L280,166.3 L286,167.4 L292,168.2 L298,168.8 L304,169.2 L310,169.5 L316,169.7 L322,169.8 L328,169.9 L334,169.9 L340,170.0 L346,170.0 L352,170.0 L358,170.0 L364,170.0 L370,170.0 L376,170.0 L382,170.0 L388,170.0 L394,170.0 L400,170.0 L406,170.0 L412,170.0 L418,170.0 L424,170.0 L430,170.0 L430,170 L10,170 Z"/><path class="fillT" d="M10,170.0 L16,170.0 L22,170.0 L28,170.0 L34,170.0 L40,170.0 L46,170.0 L52,170.0 L58,170.0 L64,170.0 L70,170.0 L76,170.0 L82,170.0 L88,169.9 L94,169.9 L100,169.8 L106,169.7 L112,169.6 L118,169.4 L124,169.1 L130,168.7 L136,168.2 L142,167.4 L148,166.5 L154,165.2 L160,163.5 L166,161.5 L172,158.8 L178,155.6 L184,151.8 L190,147.2 L196,142.0 L202,135.9 L208,129.2 L214,121.9 L220,114.0 L226,105.8 L232,97.5 L238,89.2 L244,81.3 L250,73.9 L256,67.5 L262,62.2 L268,58.3 L274,55.8 L280,55.0 L286,55.8 L292,58.3 L298,62.2 L304,67.5 L310,73.9 L316,81.3 L322,89.2 L328,97.5 L334,105.8 L340,114.0 L346,121.9 L352,129.2 L358,135.9 L364,142.0 L370,147.2 L376,151.8 L382,155.6 L388,158.8 L394,161.5 L400,163.5 L406,165.2 L412,166.5 L418,167.4 L424,168.2 L430,168.7 L430,170 L10,170 Z"/>
+<text x="110" y="28">P<tspan dy="6" font-size="16">S</tspan></text><text x="300" y="44" class="acc">P<tspan dy="6" font-size="16">T</tspan></text></svg></div><ul><li>HAM: ảnh soi da. PAD: ảnh điện thoại.</li><li>Cách chụp và tỷ lệ bệnh đều thay đổi.</li></ul></div><div class="tcd a"><div class="tcd-h"><span>Nhóm dùng lại mô hình ra sao?</span></div><div class="tcd-v"><svg viewBox="0 0 440 190"><rect class="bx" x="30" y="20" width="140" height="140" rx="8"/><rect class="flt" x="60" y="50" width="46" height="46"/>
+<path class="ax" d="M108 73 H140"/><text x="60" y="186">CNN</text>
+<g class="grd"><rect class="bx" x="260" y="20" width="140" height="140" rx="8"/><path d="M295 20V160M330 20V160M365 20V160M260 55H400M260 90H400M260 125H400"/></g>
+<rect class="tok" x="295" y="55" width="35" height="35"/><rect class="tok" x="365" y="125" width="35" height="35"/><text x="300" y="186">ViT 16×16</text></svg></div><ul><li>Giữ nguyên trọng số backbone để trích đặc trưng ảnh.</li><li>Dùng PCA để giảm số chiều của vector đặc trưng.</li></ul></div></div>
+<div class='pgn'><span>SkinShift</span><b>06</b></div></section><section class='slide ' id='s7'><nav class="rail"><div class="ri past"><span>01</span></div><div class="ri on"><span>02</span><b>Phương pháp</b></div><div class="ri"><span>03</span></div><div class="ri"><span>04</span></div></nav><h2 class='a'>Mô hình dự đoán bệnh thế nào và nhóm <em>chấm kết quả</em> ra sao?</h2>
+<div class="tc3"><div class="tcd a"><div class="tcd-h"><span>Mô hình nào?</span></div><div class="tcd-v"><div class="clf"><div><b>LR</b></div><div><b>KNN</b></div><div><b>SVM</b></div><div><b>XGBoost</b></div><div><b>TabPFN</b></div></div></div><ul><li>Cả năm dùng cùng dạng đầu vào.</li></ul></div><div class="tcd a"><div class="tcd-h"><span>Chấm một nhãn thế nào?</span></div><div class="tcd-v"><div class="fx">Balanced accuracy</div></div><ul><li>Tính tỷ lệ nhận đúng của từng bệnh.</li><li>Lấy trung bình của năm lớp.</li></ul></div><div class="tcd a"><div class="tcd-h"><span>Chấm một tập nhãn thế nào?</span></div><div class="tcd-v"><div class='cpm'><div class='in'><span>BCC</span><i style='width:152px'></i></div><div class='in'><span>AK/SCC</span><i style='width:102px'></i></div><div class=''><span>BKL/SEK</span><i style='width:40px'></i></div><div class=''><span>NEV</span><i style='width:23px'></i></div><div class=''><span>MEL</span><i style='width:13px'></i></div><em></em></div></div><ul><li>Gợi ý BCC và AK/SCC. Nhãn thật là AK/SCC.</li><li>Tập dự đoán chứa nhãn thật → bao phủ đúng.</li></ul></div></div>
+<div class='pgn'><span>SkinShift</span><b>07</b></div></section><section class='slide ' id='s8'><nav class="rail"><div class="ri past"><span>01</span></div><div class="ri on"><span>02</span><b>Phương pháp</b></div><div class="ri"><span>03</span></div><div class="ri"><span>04</span></div></nav><h2 class='a'>Bộ ảnh soi da <em>HAM10000</em> và bộ ảnh điện thoại <em>PAD-UFES-20</em></h2>
+<div class="bf">
+  <div class="bf-h a" style='--d:1'><div class="bf-hl"><figure class='lens xs'><img src='assets/samples/ham/nev-1.jpg' alt=''></figure><div><b>HAM10000 · <span class='cnt' data-to='9758' data-dec='0' data-pre='' data-suf=''>9.758</span></b><span>ảnh soi da · Vienna, Queensland</span></div></div>
+    <div class="bf-hr"><div><b>PAD-UFES-20 · <span class='cnt' data-to='2298' data-dec='0' data-pre='' data-suf=''>2.298</span></b><span>ảnh điện thoại · 1.373 bệnh nhân, Brazil</span></div><figure class='phone xs'><img src='assets/samples/pad/bcc-1.png' alt=''></figure></div></div>
+  <div class="bf-row a fade" style='--d:2.0'>
+      <div class="bf-l"><span class="bf-v">3,4%</span><i class="bf-b h a sx r" style="width:32px;--d:3.0"></i></div>
+      <div class="bf-c s">AK/SCC</div>
+      <div class="bf-r"><i class="bf-b p s a sx" style="width:377px;--d:3.0"></i><span class="bf-v s">40,1%</span></div></div><div class="bf-row a fade" style='--d:2.6'>
+      <div class="bf-l"><span class="bf-v">5,3%</span><i class="bf-b h a sx r" style="width:50px;--d:3.6"></i></div>
+      <div class="bf-c s">BCC</div>
+      <div class="bf-r"><i class="bf-b p s a sx" style="width:346px;--d:3.6"></i><span class="bf-v s">36,8%</span></div></div><div class="bf-row a fade" style='--d:3.2'>
+      <div class="bf-l"><span class="bf-v">11,3%</span><i class="bf-b h a sx r" style="width:106px;--d:4.2"></i></div>
+      <div class="bf-c">BKL/SEK</div>
+      <div class="bf-r"><i class="bf-b p a sx" style="width:96px;--d:4.2"></i><span class="bf-v">10,2%</span></div></div><div class="bf-row a fade" style='--d:3.8'>
+      <div class="bf-l"><span class="bf-v">11,4%</span><i class="bf-b h a sx r" style="width:107px;--d:4.8"></i></div>
+      <div class="bf-c">MEL</div>
+      <div class="bf-r"><i class="bf-b p a sx" style="width:21px;--d:4.8"></i><span class="bf-v">2,3%</span></div></div><div class="bf-row a fade" style='--d:4.4'>
+      <div class="bf-l"><span class="bf-v s">68,7%</span><i class="bf-b h s a sx r" style="width:646px;--d:5.4"></i></div>
+      <div class="bf-c s">NEV</div>
+      <div class="bf-r"><i class="bf-b p a sx" style="width:100px;--d:5.4"></i><span class="bf-v">10,6%</span></div></div>
+</div>
+<div class="foot-note a" style='--d:7'>AK/SCC và BCC chiếm <b>76,9%</b> ảnh điện thoại trong bộ PAD.</div><div class='pgn'><span>SkinShift</span><b>08</b></div></section><section class='slide ' id='s9'><nav class="rail"><div class="ri past"><span>01</span></div><div class="ri on"><span>02</span><b>Phương pháp</b></div><div class="ri"><span>03</span></div><div class="ri"><span>04</span></div></nav><h2 class='a'>Nhóm ghép đặc trưng ảnh với <em>thông tin lâm sàng</em> như thế nào?</h2>
+<div class="pd">
+  <svg viewBox="0 0 1680 440"><path class='draw' style='--d:1' pathLength='1' d='M168 200 H200'/><path class='draw' style='--d:1.3' pathLength='1' d='M200 200 V72 H232'/><path class='draw' style='--d:3.0' pathLength='1' d='M580 72 H612 V200'/><path class='draw' style='--d:1.5' pathLength='1' d='M200 200 V162 H232'/><path class='draw' style='--d:3.2' pathLength='1' d='M580 162 H612 V200'/><path class='draw' style='--d:1.7' pathLength='1' d='M200 200 V252 H232'/><path class='draw' style='--d:3.4' pathLength='1' d='M580 252 H612 V200'/><path class='draw' style='--d:1.9' pathLength='1' d='M200 200 V342 H232'/><path class='draw' style='--d:3.6' pathLength='1' d='M580 342 H612 V200'/><path class='draw' style='--d:4' pathLength='1' d='M612 200 H672'/><path class='draw' style='--d:5' pathLength='1' d='M820 200 H866'/><path class='draw' style='--d:4.5' pathLength='1' d='M610 410 H900 V234'/><path class='draw' style='--d:6' pathLength='1' d='M934 200 H952'/><path class='draw' style='--d:7' pathLength='1' d='M1200 200 H1242'/><path class='draw' style='--d:8' pathLength='1' d='M1450 200 H1492'/><path class='tip a fade' style='--d:1.6' d='M232 72 l-14 -8 v16 z'/><path class='tip a fade' style='--d:1.8' d='M232 162 l-14 -8 v16 z'/><path class='tip a fade' style='--d:2.0' d='M232 252 l-14 -8 v16 z'/><path class='tip a fade' style='--d:2.2' d='M232 342 l-14 -8 v16 z'/><path class='tip a fade' style='--d:4.4' d='M672 200 l-14 -8 v16 z'/><path class='tip a fade' style='--d:5.3' d='M866 200 l-14 -8 v16 z'/><path class='tip a fade' style='--d:6.3' d='M952 200 l-14 -8 v16 z'/><path class='tip a fade' style='--d:7.3' d='M1242 200 l-14 -8 v16 z'/><path class='tip a fade' style='--d:8.3' d='M1492 200 l-14 -8 v16 z'/><path class='tip a fade' style='--d:5' d='M900 234 l-8 14 h16 z'/></svg>
+  <img class='pi a pop' src='assets/samples/ham/bcc-1.jpg' style='left:12px;top:120px;--d:0.5' alt=''><img class='pi a pop' src='assets/samples/pad/bcc-2.png' style='left:34px;top:142px;--d:0.7' alt=''><img class='pi a pop' src='assets/samples/ham/nev-1.jpg' style='left:56px;top:164px;--d:0.9' alt=''><div class="pl-l a" style="left:30px;top:290px;--d:1">Ảnh</div>
+  <div class='pz frz a' style='left:240px;top:40px;width:340px;height:64px;--d:1.6'>EfficientNet-B3</div><div class='pz frz a' style='left:240px;top:130px;width:340px;height:64px;--d:1.8'>DINOv3 ConvNeXt-T</div><div class='pz frz a' style='left:240px;top:220px;width:340px;height:64px;--d:2.0'>DINOv3 ViT-B/16</div><div class='pz frz a' style='left:240px;top:310px;width:340px;height:64px;--d:2.2'>SigLIP 2 B/16</div>
+  <div class="pz trn a" style="left:680px;top:160px;width:140px;height:80px;--d:4.2">PCA</div>
+  <div class="tab a" style="left:40px;top:384px;--d:3.6"><i></i><i></i><i></i></div>
+  <div class="pl-l a" style="left:132px;top:380px;width:440px;--d:3.8;text-align:left">Thông tin lâm sàng<span>tuổi, vị trí (E2 thêm 6 triệu chứng)</span></div>
+  <div class="plus a pop" style="--d:5.6">+</div>
+  <div class="pz trn a" style="left:960px;top:140px;width:240px;height:120px;--d:6.4;flex-direction:column">Bộ phân loại<span>LR · KNN · SVM<br>XGBoost · TabPFN</span></div>
+  <div class="pz cal a" style="left:1250px;top:140px;width:200px;height:120px;--d:7.4;flex-direction:column">Conformal<br>prediction<span>LAC</span></div>
+  <div class="dx a" style="--d:8.4"><b>Tập nhãn</b><div><span>AK/SCC</span><span>BCC</span></div></div>
+</div>
+<div class="lgd a" style='--d:9'><span><i class="frz"></i>Giữ trọng số</span><span><i class="trn"></i>Học trên tập huấn luyện</span><span><i class="cal"></i>Chọn ngưỡng trên tập hiệu chuẩn</span>
+  <em>Chia theo tổn thương ở HAM và theo bệnh nhân ở PAD</em></div>
+<div class='pgn'><span>SkinShift</span><b>09</b></div></section><section class='slide ' id='s10'><nav class="rail"><div class="ri past"><span>01</span></div><div class="ri on"><span>02</span><b>Phương pháp</b></div><div class="ri"><span>03</span></div><div class="ri"><span>04</span></div></nav><h2 class='a'>Nhóm so sánh các mô hình trên cùng <em>458 ảnh điện thoại</em></h2>
+<div class="xp">
+  <div class="exs"><div class='ex a' style='--d:2'><b>E1</b><div class='ex-h'><span>H1</span><span>H3</span></div><p>So mô hình học từ HAM với mô hình học từ PAD trên cùng ảnh điện thoại.</p></div><div class='ex a' style='--d:3'><b>E2</b><div class='ex-h'><span>H2</span></div><p>So ba đầu vào: chỉ ảnh, chỉ lâm sàng và cả hai.</p></div><div class='ex a' style='--d:4'><b>E3</b><div class='ex-h'><span>H4</span></div><p>Chọn ngưỡng trên HAM hoặc trên <strong>459 ảnh PAD để hiệu chuẩn</strong>.</p></div></div>
+  <div class="xr">
+    <div class="xr-n a" style='--d:2'><span class='cnt' data-to='458' data-dec='0' data-pre='' data-suf=''>458</span></div><div class="xr-u a" style='--d:3'>ảnh PAD để kiểm thử · 275 bệnh nhân</div>
+    <div class="mt a" style='--d:5'><b>Balanced accuracy</b><span>Trung bình tỷ lệ nhận đúng của 5 lớp</span></div>
+    <div class="mt a" style='--d:6'><b>CI 95%</b><span>Lấy mẫu lại theo bệnh nhân 2.000 lần, ghép cặp trên cùng mẫu.</span></div>
+  </div>
+</div>
+<div class="foot-note a" style='--d:8'><b>459 ảnh để chọn ngưỡng.</b> Một tập riêng gồm <b>458 ảnh để chấm điểm.</b></div><div class='pgn'><span>SkinShift</span><b>10</b></div></section><section class='slide ' id='s11'><nav class="rail"><div class="ri past"><span>01</span></div><div class="ri past"><span>02</span></div><div class="ri on"><span>03</span><b>Kết quả</b></div><div class="ri"><span>04</span></div></nav><h2 class='a'>Trên ảnh điện thoại, BA của mô hình nguồn thấp hơn <em>khoảng 24–53%</em></h2>
+<div class="key a" style='--d:1'><span><i class="dot s"></i>Nguồn: học trên HAM</span><span><i class="dot t"></i>Đích: học trên PAD</span><span><i class="dot pr"></i>Nguồn sau chỉnh tỷ lệ bệnh</span></div>
+<div class="dbs"><div class="db a fade" style='--d:2'><div class="db-n">DINOv3 ConvNeXt-T</div><div class="db-p">
+      <i class="ln a sx" style="left:561px;width:282px;--d:2.4"></i>
+      <b class="dr" style="left:702px">giảm 23,9%</b>
+      <i class="dot pr" style="left:316px"></i><i class="dot s" style="left:561px"></i><i class="dot t" style="left:843px"></i>
+      <span class="v" style="left:561px">53,0%</span><span class="v" style="left:843px">69,6%</span></div></div><div class="db a fade" style='--d:3'><div class="db-n">DINOv3 ViT-B/16</div><div class="db-p">
+      <i class="ln a sx" style="left:258px;width:673px;--d:3.4"></i>
+      <b class="dr" style="left:595px">giảm 53,0%</b>
+      <i class="dot pr" style="left:68px"></i><i class="dot s" style="left:258px"></i><i class="dot t" style="left:932px"></i>
+      <span class="v" style="left:258px">35,2%</span><span class="v" style="left:932px">74,8%</span></div></div><div class="db a fade" style='--d:4'><div class="db-n">EfficientNet-B3</div><div class="db-p">
+      <i class="ln a sx" style="left:490px;width:286px;--d:4.4"></i>
+      <b class="dr" style="left:632px">giảm 25,6%</b>
+      <i class="dot pr" style="left:308px"></i><i class="dot s" style="left:490px"></i><i class="dot t" style="left:775px"></i>
+      <span class="v" style="left:490px">48,8%</span><span class="v" style="left:775px">65,6%</span></div></div><div class="db hl a fade" style='--d:5'><div class="db-n">SigLIP 2</div><div class="db-p">
+      <i class="ln a sx" style="left:452px;width:534px;--d:5.4"></i>
+      <b class="dr" style="left:719px">giảm 40,3%</b>
+      <i class="dot pr" style="left:406px"></i><i class="dot s" style="left:452px"></i><i class="dot t" style="left:986px"></i>
+      <span class="v" style="left:452px">46,6%</span><span class="v" style="left:986px">78,0%</span></div></div></div>
+<div class="foot-note a" style='--d:7'>Mức giảm (%) = (BA đích − BA nguồn) / BA đích × 100. <b>Cả bốn khoảng tin cậy 95% của hiệu BA (đích − nguồn) đều trên 0.</b></div><div class='pgn'><span>SkinShift</span><b>11</b></div></section><section class='slide ' id='s12'><nav class="rail"><div class="ri past"><span>01</span></div><div class="ri past"><span>02</span></div><div class="ri on"><span>03</span><b>Kết quả</b></div><div class="ri"><span>04</span></div></nav><h2 class='a'>Chưa đủ bằng chứng để kết luận <em>backbone nào</em> chịu đổi miền tốt hơn</h2>
+<div class="fpw">
+  <div class="fp">
+    <div class="key a" style='--d:1'><span><i class="cd g"></i>LR cố định, 5 lớp</span><span><i class="cd o"></i>LR cố định, tính trên 4 lớp ngoài MEL</span><span><i class="cd g x"></i>CI loại trừ 0</span></div>
+    <div class="fp-b"><div class='fr a fade' style='--d:2.0'><div class='fr-n'>ConvNeXt − ViT</div><div class='fr-p'><i class='ci g' style='left:175px;width:490px;top:26px'></i><i class='cd g' style='left:431px;top:26px'></i><i class='ci o' style='left:419px;width:214px;top:58px'></i><i class='cd o' style='left:519px;top:58px'></i></div></div><div class='fr a fade' style='--d:2.5'><div class='fr-n'>ConvNeXt − EfficientNet</div><div class='fr-p'><i class='ci g' style='left:437px;width:325px;top:26px'></i><i class='cd g' style='left:610px;top:26px'></i><i class='ci o' style='left:416px;width:244px;top:58px'></i><i class='cd o' style='left:534px;top:58px'></i></div></div><div class='fr a fade' style='--d:3.0'><div class='fr-n'>ConvNeXt − SigLIP 2</div><div class='fr-p'><i class='ci g' style='left:37px;width:504px;top:26px'></i><i class='cd g' style='left:320px;top:26px'></i><i class='ci o' style='left:345px;width:222px;top:58px'></i><i class='cd o' style='left:449px;top:58px'></i></div></div><div class='fr a fade' style='--d:3.5'><div class='fr-n'>ViT − EfficientNet</div><div class='fr-p'><i class='ci g x' style='left:547px;width:266px;top:26px'></i><i class='cd g x' style='left:677px;top:26px'></i><i class='ci o' style='left:404px;width:223px;top:58px'></i><i class='cd o' style='left:513px;top:58px'></i></div></div><div class='fr a fade' style='--d:4.0'><div class='fr-n'>ViT − SigLIP 2</div><div class='fr-p'><i class='ci g x' style='left:289px;width:207px;top:26px'></i><i class='cd g x' style='left:388px;top:26px'></i><i class='ci o' style='left:333px;width:200px;top:58px'></i><i class='cd o' style='left:430px;top:58px'></i></div></div><div class='fr a fade' style='--d:4.5'><div class='fr-n'>EfficientNet − SigLIP 2</div><div class='fr-p'><i class='ci g x' style='left:62px;width:273px;top:26px'></i><i class='cd g x' style='left:209px;top:26px'></i><i class='ci o' style='left:305px;width:219px;top:58px'></i><i class='cd o' style='left:415px;top:58px'></i></div></div><i class="z" style="left:929px"></i></div>
+    <div class="fp-ax" style="padding-left:430px"><span style="left:83px">−0,3</span><span style="left:499px">0</span><span style="left:777px">0,2</span><em>Hiệu mức giảm BA tuyệt đối (A − B, thang 0–1)</em></div>
+  </div>
+  <div class="fs">
+    <div class="fs-n a" style='--d:4'>6/6</div><div class="fs-u a" style='--d:5'>khoảng tin cậy chứa 0 khi tính trên 4 lớp ngoài MEL<br><span>(3/6 khi giữ đủ 5 lớp)</span></div>
+    <div class="fs-x a" style='--d:6'><b>Cần đọc cả điểm trên PAD</b>ViT giảm nhiều một phần vì mô hình đích đạt 74,8–78,0%</div>
+  </div>
+</div><div class='pgn'><span>SkinShift</span><b>12</b></div></section><section class='slide ' id='s13'><nav class="rail"><div class="ri past"><span>01</span></div><div class="ri past"><span>02</span></div><div class="ri on"><span>03</span><b>Kết quả</b></div><div class="ri"><span>04</span></div></nav><h2 class='a'>Khi đổi miền, thêm thông tin lâm sàng giúp BA tăng từ <em>42,2% lên 46,6%</em></h2>
+<div class="h2w">
+  <div class="e2 e2b"><div class="vg"><div class="vg-g a" style="--d:6"><b>4,4%</b></div>
+      <div class="vg-b"><div class='vc'><span class='vv a' style='--d:4.0'>42,2%</span><i class='vb a a sy' style='height:186px;--d:2.0'></i></div><div class='vc'><span class='vv a' style='--d:4.3'>31,4%</span><i class='vb b a sy' style='height:138px;--d:2.3'></i></div><div class='vc'><span class='vv a' style='--d:4.6'>46,6%</span><i class='vb c a sy' style='height:205px;--d:2.6'></i></div></div>
+      <div class="vg-l"><span>Ảnh</span><span>Lâm sàng</span><span>Cả hai</span></div><div class="vg-n">Đổi miền<span>học HAM, chấm PAD</span></div></div><div class="vg"><div class="vg-g a" style="--d:7"><b>8,0%</b></div>
+      <div class="vg-b"><div class='vc'><span class='vv a' style='--d:6.0'>78,4%</span><i class='vb a a sy' style='height:345px;--d:4.0'></i></div><div class='vc'><span class='vv a' style='--d:6.3'>59,3%</span><i class='vb b a sy' style='height:261px;--d:4.3'></i></div><div class='vc'><span class='vv a' style='--d:6.6'>86,4%</span><i class='vb c a sy' style='height:380px;--d:4.6'></i></div></div>
+      <div class="vg-l"><span>Ảnh</span><span>Lâm sàng</span><span>Cả hai</span></div><div class="vg-n">Cùng miền<span>học PAD, chấm PAD</span></div></div></div>
+  <div class="bqs"><div class="k a" style='--d:6'>Chênh lệch mức tăng BA (mờ − nét)</div><div class='bq a' style='--d:7'><div class='bq-n'>Đổi miền<b>−5,8%</b></div><div class='bq-p'><i class='ci o' style='left:41px;width:293px'></i><i class='cd o' style='left:189px'></i><i class='z' style='left:297px'></i></div></div><div class='bq a' style='--d:8'><div class='bq-n'>Cùng miền<b>+2,3%</b></div><div class='bq-p'><i class='ci o' style='left:178px;width:314px'></i><i class='cd o' style='left:340px'></i><i class='z' style='left:297px'></i></div></div>
+    <div class="bq-x a" style='--d:9'>Cả hai khoảng tin cậy 95% đều chứa 0. Chưa thấy lợi ích lớn hơn trên ảnh mờ.</div></div>
+</div><div class='pgn'><span>SkinShift</span><b>13</b></div></section><section class='slide ' id='s14'><nav class="rail"><div class="ri past"><span>01</span></div><div class="ri past"><span>02</span></div><div class="ri on"><span>03</span><b>Kết quả</b></div><div class="ri"><span>04</span></div></nav><h2 class='a'>Với LAC, độ bao phủ giảm từ <em>91%</em> xuống <em>59,2%</em> trên ảnh điện thoại</h2>
+<div class="crs cr4"><div class="cr-h a" style='--d:1'><span>Hiệu chuẩn → kiểm thử</span><span>Độ bao phủ · vạch đứt là mục tiêu 90%</span><span>Số nhãn / 5</span></div><div class="cr  a" style='--d:2'><div class="cr-l"><b>HAM → HAM</b><span>LAC, ngưỡng HAM</span></div>
+      <div class="cr-t"><i class="a sx" style="width:91.0%;--d:2.4"></i><em></em><span>91,0%</span></div>
+      <div class="cr-n"><b>1,30</b><div class="sq"><i style='--f:1.00'></i><i style='--f:0.30'></i><i style='--f:0.00'></i><i style='--f:0.00'></i><i style='--f:0.00'></i></div></div></div><div class="cr bad a" style='--d:3'><div class="cr-l"><b>HAM → PAD</b><span>LAC, giữ ngưỡng HAM</span></div>
+      <div class="cr-t"><i class="a sx" style="width:59.2%;--d:3.4"></i><em></em><span>59,2%</span></div>
+      <div class="cr-n"><b>1,57</b><div class="sq"><i style='--f:1.00'></i><i style='--f:0.57'></i><i style='--f:0.00'></i><i style='--f:0.00'></i><i style='--f:0.00'></i></div></div></div><div class="cr good a" style='--d:5'><div class="cr-l"><b>PAD → PAD</b><span>LAC Mondrian, 459 ảnh PAD</span></div>
+      <div class="cr-t"><i class="a sx" style="width:90.6%;--d:5.4"></i><em></em><span>90,6%</span></div>
+      <div class="cr-n"><b>3,13</b><div class="sq"><i style='--f:1.00'></i><i style='--f:1.00'></i><i style='--f:1.00'></i><i style='--f:0.13'></i><i style='--f:0.00'></i></div></div></div></div>
+<div class="foot-note a" style='--d:7'>Hiệu chuẩn riêng từng lớp trên PAD đạt <b>90,6%</b>, với trung bình <b>3,13 nhãn</b> cho mỗi ảnh.</div><div class='pgn'><span>SkinShift</span><b>14</b></div></section><section class='slide ' id='s15'><nav class="rail"><div class="ri past"><span>01</span></div><div class="ri past"><span>02</span></div><div class="ri on"><span>03</span><b>Kết quả</b></div><div class="ri"><span>04</span></div></nav><h2 class='a'>Mô hình nguồn chỉ nhận đúng <em>9 trong 184</em> ảnh AK/SCC</h2>
+<div class="er">
+  <div class="mxw"><div class="ax a fade" style='--d:1'>Dự đoán →</div><div class="mx"><div class='mc h'></div><div class='mc h'>AK/SCC</div><div class='mc h'>BCC</div><div class='mc h'>BKL/SEK</div><div class='mc h'>MEL</div><div class='mc h'>NEV</div><div class='mc rh sel'>AK/SCC</div><div class='mc a pop' style='--d:1.50;background:rgba(217,72,30,0.05);color:#1a1714'>9</div><div class='mc hit a pop' style='--d:1.58;background:rgba(217,72,30,0.42);color:#1a1714'>84</div><div class='mc hit a pop' style='--d:1.66;background:rgba(217,72,30,0.35);color:#1a1714'>71</div><div class='mc a pop' style='--d:1.74;background:rgba(217,72,30,0.00);color:#1a1714'>0</div><div class='mc a pop' style='--d:1.82;background:rgba(217,72,30,0.10);color:#1a1714'>20</div><div class='mc rh'>BCC</div><div class='mc a pop' style='--d:1.80;background:rgba(217,72,30,0.04);color:#1a1714'>7</div><div class='mc a pop' style='--d:1.88;background:rgba(217,72,30,0.70);color:#f3efe6'>129</div><div class='mc a pop' style='--d:1.96;background:rgba(217,72,30,0.12);color:#1a1714'>22</div><div class='mc a pop' style='--d:2.04;background:rgba(217,72,30,0.02);color:#1a1714'>3</div><div class='mc a pop' style='--d:2.12;background:rgba(217,72,30,0.04);color:#1a1714'>8</div><div class='mc rh'>BKL/SEK</div><div class='mc a pop' style='--d:2.10;background:rgba(217,72,30,0.02);color:#1a1714'>1</div><div class='mc a pop' style='--d:2.18;background:rgba(217,72,30,0.04);color:#1a1714'>2</div><div class='mc a pop' style='--d:2.26;background:rgba(217,72,30,0.74);color:#f3efe6'>38</div><div class='mc a pop' style='--d:2.34;background:rgba(217,72,30,0.00);color:#1a1714'>0</div><div class='mc a pop' style='--d:2.42;background:rgba(217,72,30,0.12);color:#1a1714'>6</div><div class='mc rh'>MEL</div><div class='mc a pop' style='--d:2.40;background:rgba(217,72,30,0.00);color:#1a1714'>0</div><div class='mc a pop' style='--d:2.48;background:rgba(217,72,30,0.09);color:#1a1714'>1</div><div class='mc a pop' style='--d:2.56;background:rgba(217,72,30,0.64);color:#f3efe6'>7</div><div class='mc a pop' style='--d:2.64;background:rgba(217,72,30,0.00);color:#1a1714'>0</div><div class='mc a pop' style='--d:2.72;background:rgba(217,72,30,0.18);color:#1a1714'>2</div><div class='mc rh'>NEV</div><div class='mc a pop' style='--d:2.70;background:rgba(217,72,30,0.00);color:#1a1714'>0</div><div class='mc a pop' style='--d:2.78;background:rgba(217,72,30,0.13);color:#1a1714'>7</div><div class='mc a pop' style='--d:2.86;background:rgba(217,72,30,0.13);color:#1a1714'>7</div><div class='mc a pop' style='--d:2.94;background:rgba(217,72,30,0.00);color:#1a1714'>0</div><div class='mc a pop' style='--d:3.02;background:rgba(217,72,30,0.65);color:#f3efe6'>34</div></div><div class="mx-cap a fade" style='--d:5'>Hàng: nhãn thật. Mô hình nguồn SigLIP 2, test PAD</div></div>
+  <div class="er-r a" style='--d:5'><div class="k">44 ảnh SCC</div>
+    <div class="er2"><figure class='phone er-ph'><img src='assets/samples/errors/scc-as-bcc.png' alt=''></figure><b>24</b><span>đoán là BCC<br><i>sai lớp, vẫn là ác tính</i></span></div>
+    <div class="er2 bad"><figure class='phone er-ph'><img src='assets/samples/errors/scc-as-bkl-sek.png' alt=''></figure><b>17</b><span>đoán là BKL/SEK<br><i>bỏ sót ác tính</i></span></div>
+    <div class="er3"><b>38</b><span>ảnh cả 8 mô hình đều sai, <b>89%</b> đã được xác nhận bằng sinh thiết</span></div></div>
+</div>
+<div class="foot-note a" style='--d:8'><b>Giả thuyết:</b> Một số ảnh SCC chụp bằng điện thoại trong tập kiểm thử có thể có đặc điểm giống ảnh BCC trong bộ ảnh soi da dùng để huấn luyện.</div><div class='pgn'><span>SkinShift</span><b>15</b></div></section><section class='slide ' id='s16'><nav class="rail"><div class="ri past"><span>01</span></div><div class="ri past"><span>02</span></div><div class="ri past"><span>03</span></div><div class="ri on"><span>04</span><b>Kết luận</b></div></nav><h2 class='a'>Cần <em>ảnh điện thoại có nhãn</em> để đánh giá mô hình trước khi sử dụng</h2>
+<div class='cns'><div class="cn2 a" style='--d:1'><div class="cn-e">H1</div><div class="cn-q">Trên cùng tập ảnh điện thoại, mô hình nguồn có độ chính xác cân bằng thấp hơn mô hình đích</div><div class="cn-n">≈24–53%</div><div class="cn-d">BA thấp hơn so với mô hình đích</div><div class="cn-v"><span class='vd ok'><b>H1</b>được ủng hộ</span></div></div><div class="cn2 a" style='--d:2'><div class="cn-e">H2</div><div class="cn-q">Thông tin lâm sàng giúp mô hình phân loại tốt hơn, nhất là khi ảnh kém chất lượng</div><div class="cn-n">ΔBA = 4,4% / 8,0%</div><div class="cn-d">Đổi miền / cùng miền. Chưa rõ lợi ích riêng trên ảnh mờ.</div><div class="cn-v"><span class='vd part'><b>H2</b>một phần</span></div></div><div class="cn2 a" style='--d:3'><div class="cn-e">H3</div><div class="cn-q">Độ bền vững của đặc trưng ảnh khi chuyển từ ảnh soi da sang ảnh điện thoại phụ thuộc vào kiến trúc mạng và phương thức tiền huấn luyện của backbone</div><div class="cn-n">6/6 CI chứa 0</div><div class="cn-d">LR cố định, tính trên 4 lớp ngoài MEL</div><div class="cn-v"><span class='vd weak'><b>H3</b>chưa vững</span></div></div><div class="cn2 a" style='--d:4'><div class="cn-e">H4</div><div class="cn-q">Tập dự đoán hiệu chuẩn trên ảnh soi da có độ bao phủ dưới 90% trên ảnh điện thoại</div><div class="cn-n">91% → 59,2%</div><div class="cn-d">giữ ngưỡng đã chọn trên HAM</div><div class="cn-v"><span class='vd ok'><b>H4</b>được ủng hộ</span></div></div></div>
+<div class="nx a" style='--d:6'><span class="k">Hướng phát triển</span><span>Thử thêm các backbone khác nhau về kiến trúc và cách tiền huấn luyện để so sánh mức giảm hiệu năng trên ảnh điện thoại.</span></div><div class='pgn'><span>SkinShift</span><b>16</b></div></section><section class='slide cover thanks' id='s17'>
+<div class="th-l">
+  <div class="k a" style='--d:0'>SkinShift, Nhóm 03</div>
+  <h1 class="th-t a" style='--d:1'>Cảm ơn thầy<br>và các bạn<br><em>đã lắng nghe</em></h1>
+  <div class="th-q a" style='--d:3'>Q&amp;A</div>
+  <div class="th-f a" style='--d:4'><img src="assets/brand/logo-ptit.png" alt=""><span>github.com/KhangDaoz/SkinShift</span></div>
+</div>
+<div class="th-r"><div class="a pop" style='--d:2'><figure class='lens th-lens'><img src='assets/samples/ham/nev-1.jpg' alt=''></figure></div><div class="a pop" style='--d:3'><figure class='phone th-phone'><img src='assets/samples/pad/nev-1.png' alt=''></figure></div></div>
+<i class="reg r1"></i><i class="reg r2"></i><div class='pgn'><span></span><b></b></div></section></div><script>
+const slides=[...document.querySelectorAll('.slide')], st=document.getElementById('stage');
+let cur=0;
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(-50%,-50%) scale(${s})`;st.style.transformOrigin='center';}
+const fmt=(v,d)=>v.toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g,'#').replace('.',',').replace(/#/g,'.');
+function count(el){const to=+el.dataset.to,d=+el.dataset.dec,pre=el.dataset.pre,suf=el.dataset.suf,t0=performance.now(),dur=1300,delay=450;
+  el.textContent=pre+fmt(0,d)+suf;
+  const step=t=>{const p=Math.min(1,Math.max(0,(t-t0-delay)/dur)),e=1-Math.pow(1-p,3);el.textContent=pre+fmt(to*e,d)+suf;if(p<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);}
+function go(n){n=Math.max(0,Math.min(slides.length-1,n));slides[cur].classList.remove('on');cur=n;void slides[cur].offsetWidth;slides[cur].classList.add('on');
+  if(!document.body.classList.contains('static'))slides[cur].querySelectorAll('.cnt').forEach(count);history.replaceState(null,'','#'+(cur+1));}
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+addEventListener('click',e=>{go(e.clientX<innerWidth/3?cur-1:cur+1)});
+if(!location.search.includes('print')){addEventListener('resize',fit);fit();}
+const q=new URLSearchParams(location.search).get('s'),h=parseInt(location.hash.slice(1));
+if(new URLSearchParams(location.search).has('print')){document.body.classList.add('static','print');}else if(q){document.body.classList.add('static');go(+q-1);}else document.fonts.ready.then(()=>go((h||1)-1));
+</script></body></html>
